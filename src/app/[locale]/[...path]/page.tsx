@@ -49,6 +49,10 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   if (!a && p === "/guide") return { title: t("title"), description: t("lead") };
   if (!a && SECTIONS.includes(p.slice(1))) return { title: t(`sections.${p.slice(1)}`), alternates: { canonical: p }, robots: ru ? undefined : { index: false, follow: true } };
   if (!a) return {};
+  if (LANDINGS[p.slice(1)]?.ownText) {
+    const tl = await getTranslations({ locale, namespace: `landing.${p.slice(1)}` });
+    return { title: { absolute: tl("title", { year: SEASON }) }, description: tl("description"), alternates: { canonical: p } };
+  }
   // the old title carried the old site's review counter: show the real number
   const seoTitle = p === "/otzyvy"
     ? a.seoTitle.replace(/\d+ реальных отзывов/, `${(await getStayIndex()).reduce((n, s) => n + (s.reviewCount || 0), 0)} реальных отзывов`)
@@ -75,6 +79,9 @@ function sectionIntro(html: string): string {
 }
 
 const REVIEWS_PER_PAGE = 30;
+
+/** Season shown in titles like «Цены … 2026»: the summer of the current year. */
+const SEASON = new Date().getFullYear() + (new Date().getMonth() >= 9 ? 1 : 0);
 
 /** Page numbers with gaps: 1 … 4 5 [6] 7 8 … 39 */
 function pageList(cur: number, total: number): (number | "…")[] {
@@ -128,7 +135,9 @@ export default async function TextPage({ params }: P) {
         .slice(0, 8)
     : [];
   const villageTitle = villageSlug ? villageName(villages, villageSlug, locale) : "";
-  const landingList = isLanding ? landingStays(landingKey, stays, article?.relatedStays ?? []).sort(byPromotion) : [];
+  const landing = isLanding ? LANDINGS[landingKey] : undefined;
+  const landingList = isLanding ? landingStays(landingKey, stays, article?.relatedStays ?? []) : [];
+  if (isLanding && !landing?.byPrice) landingList.sort(byPromotion);
   const related = !isLanding && article?.relatedStays.length
     ? article.relatedStays.map((s) => stays.find((x) => x.slug === s)).filter((x): x is NonNullable<typeof x> => !!x).slice(0, 8)
     : [];
@@ -158,7 +167,13 @@ export default async function TextPage({ params }: P) {
             {crumbSection && crumbSection !== sectionKey && <> / <Link href={`/${crumbSection}`}>{t(`guide.sections.${crumbSection}`)}</Link></>}
           </div>
         )}
-        <h1 style={{ fontSize: "clamp(24px,3.4vw,38px)", marginBottom: 18, maxWidth: "28ch" }}>{article ? article.h1 : t("guide.title")}</h1>
+        <h1 style={{ fontSize: "clamp(24px,3.4vw,38px)", marginBottom: 18, maxWidth: "28ch" }}>{landing?.ownText ? t(`landing.${landingKey}.h1`, { year: SEASON }) : article ? article.h1 : t("guide.title")}</h1>
+        {landing?.ownText && (
+          <p className="note" style={{ fontSize: 17, margin: "0 0 18px", maxWidth: "70ch" }}>
+            {t(`landing.${landingKey}.lead`)}{" "}
+            <Link href="/transfers">{t(`landing.${landingKey}.transfers`)}</Link>
+          </p>
+        )}
         {locale !== "ru" && article && <div className="notice">{t("guide.ruOnly")}</div>}
 
         {isGuideRoot && (
@@ -225,7 +240,7 @@ export default async function TextPage({ params }: P) {
                 <div className="grid">{landingList.map((s) => <StayCard key={s.slug} stay={s} villages={villages} />)}</div>
               </div>
             )}
-            {article.html && <ArticleBody html={cardsSection ? sectionIntro(article.html) : article.html} />}
+            {article.html && !landing?.ownText && <ArticleBody html={cardsSection ? sectionIntro(article.html) : article.html} />}
             {article.albums?.length ? <ArticleAlbums albums={article.albums} name={article.h1} /> : null}
             {cardsSection && (
               <div className="acards">

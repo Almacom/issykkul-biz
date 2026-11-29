@@ -79,7 +79,16 @@
     "reset": "Reset",
     "empty": "Nothing matches these filters. Try resetting them.",
     "searchName": "Name",
-    "searchPh": "e.g. Jamaica"
+    "searchPh": "e.g. Jamaica",
+    "sortBy": "Sort by",
+    "sort": {
+      "recommended": "Recommended",
+      "cheap": "Price: low to high",
+      "expensive": "Price: high to low",
+      "rating": "Rating",
+      "reviews": "Most reviews",
+      "newest": "Newest"
+    }
   },
   "stay": {
     "perNight": "per night",
@@ -424,6 +433,15 @@
       "friends": "Friends",
       "alone": "Alone",
       "colleagues": "Colleagues"
+    }
+  },
+  "landing": {
+    "tseny": {
+      "h1": "Accommodation prices on Issyk-Kul {year}",
+      "lead": "All places from the cheapest to the most expensive: prices per night; ask the host about your dates directly, without middlemen or fees.",
+      "transfers": "Transfers and drivers →",
+      "title": "Accommodation prices on Issyk-Kul {year}",
+      "description": "Guesthouses, pansionats, hotels and sanatoriums on Issyk-Kul sorted by price. Contact hosts directly."
     }
   }
 }
