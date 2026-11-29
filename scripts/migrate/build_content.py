@@ -94,7 +94,39 @@ def find_village(*texts):
     return None
 
 # ---------- html cleanup ----------
+# The old site drew tables with <div>s and CSS classes; once classes are stripped the cells fall apart.
+# Three layouts are used: rTable/rTableRow/rTableHead/rTableCell, table/row/col and table/tr/td.
+DIV_TABLE = {"rTable": "table", "table": "table"}
+DIV_ROW = {"rTableRow", "row", "tr"}
+DIV_CELL = {"rTableHead": "th", "rTableCell": "td", "col": "td", "td": "td", "th": "th"}
+
+def div_tables(h):
+    out, stack, pos = [], [], 0
+    for m in re.finditer(r'<div\b([^>]*)>|</div\s*>', h, re.I):
+        out.append(h[pos:m.start()])
+        pos = m.end()
+        if m.group(0).startswith("</"):
+            out.append(f"</{stack.pop() if stack else 'div'}>")
+            continue
+        cls = (re.search(r'class="([^"]*)"', m.group(1) or "") or [None, ""])[1].split()
+        first = cls[0] if cls else ""
+        parent = next((t for t in reversed(stack) if t != "div"), None) if stack else None
+        top = stack[-1] if stack else None
+        if first in DIV_TABLE:
+            tag = "table"
+        elif first in DIV_ROW and top == "table":
+            tag = "tr"
+        elif first in DIV_CELL and top == "tr":
+            tag = DIV_CELL[first]
+        else:
+            tag = "div"
+        stack.append(tag)
+        out.append(m.group(0) if tag == "div" else f"<{tag}>")
+    out.append(h[pos:])
+    return "".join(out)
+
 def strip_attrs(h):
+    h = div_tables(h)
     h = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", h, flags=re.S | re.I)
     h = re.sub(r"<!--.*?-->", "", h, flags=re.S)
     h = re.sub(r"<iframe[^>]*maps\.google[^>]*>.*?</iframe>", "", h, flags=re.S | re.I)

@@ -206,8 +206,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .prose p{margin:0 0 14px}
 .prose img{max-width:100%;height:auto;border-radius:12px;margin:8px 0}
 .prose a{color:var(--lake);text-decoration-thickness:1px;text-underline-offset:2px}
-.prose table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:15px}
-.prose td,.prose th{border:1px solid var(--line);padding:6px 10px}
 .prose iframe{max-width:100%;border:0;border-radius:12px}
 .prose ul,.prose ol{padding-left:22px}
 /* reviews */
@@ -400,3 +398,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .rf-stars button.on{color:#F59E0B}
 .rf-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .rf-done{font-weight:600}
+
+/* tables in migrated texts (prices, "how to get there") */
+.prose table{width:100%;border-collapse:collapse;margin:8px 0 20px;font-size:15px;line-height:1.45}
+.prose th,.prose td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+.prose th{background:var(--lake-soft);font-weight:700}
+.prose tr:nth-child(even) td{background:#F8FAFB}
+.prose td:empty{background:transparent}
+.prose{min-width:0;max-width:100%}
+@media (max-width:700px){.prose table{display:block;max-width:100%;overflow-x:auto}.prose th,.prose td{white-space:nowrap}}
