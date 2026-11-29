@@ -10,7 +10,9 @@
     "pricing": "Plans for hosts",
     "cabinet": "Dashboard",
     "guide": "Guide",
-    "reviews": "Reviews"
+    "reviews": "Reviews",
+    "searchPh": "Find a place by name",
+    "pricingShort": "Pricing"
   },
   "home": {
     "eyebrow": "Issyk-Kul · Kyrgyzstan",
@@ -75,7 +77,9 @@
     "priceUpTo": "Price per night up to",
     "amenities": "Amenities",
     "reset": "Reset",
-    "empty": "Nothing matches these filters. Try resetting them."
+    "empty": "Nothing matches these filters. Try resetting them.",
+    "searchName": "Name",
+    "searchPh": "e.g. Jamaica"
   },
   "stay": {
     "perNight": "per night",

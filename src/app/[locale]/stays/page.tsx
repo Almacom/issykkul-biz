@@ -4,18 +4,19 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { STAY_TYPES, byPromotion, getStayIndex, getVillages, type StayType } from "@/lib/content";
 import { Money } from "@/components/Currency";
+import { matches } from "@/lib/search";
 import { LakeMap } from "@/components/LakeMap";
 import { AutoSubmitForm } from "@/components/AutoSubmit";
 import { StayList } from "@/components/StayList";
 
 const MAX_PRICE = 20000;
-type Search = { village?: string; type?: string; max?: string; view?: string; page?: string };
+type Search = { q?: string; village?: string; type?: string; max?: string; view?: string; page?: string };
 
 export async function generateMetadata({ params, searchParams }: { params: Promise<{ locale: Locale }>; searchParams: Promise<Search> }): Promise<Metadata> {
   const { locale } = await params;
   const sp = await searchParams;
   const t = await getTranslations({ locale, namespace: "stays" });
-  const filtered = !!(sp.village || sp.type || sp.max || sp.view || sp.page);
+  const filtered = !!(sp.q || sp.village || sp.type || sp.max || sp.view || sp.page);
   return {
     title: t("title"),
     alternates: { canonical: locale === "ru" ? "/stays" : `/${locale}/stays` },
@@ -30,16 +31,18 @@ export default async function StaysPage({ params, searchParams }: { params: Prom
   const t = await getTranslations();
   const [all, villages] = await Promise.all([getStayIndex(), getVillages()]);
 
+  const q = (sp.q ?? "").trim().slice(0, 60);
   const village = sp.village ?? "";
   const type = (sp.type ?? "") as StayType | "";
   const max = Math.min(Number(sp.max) || MAX_PRICE, MAX_PRICE);
   const view = sp.view === "map" ? "map" : "list";
   const stays = all
     .filter((s) => (!village || s.village === village) && (!type || s.type === type) && (max >= MAX_PRICE || (s.priceFrom ?? 0) <= max))
+    .filter((s) => !q || matches(q, s.name, ...Object.values(villages.find((v) => v.slug === s.village)?.name ?? {})))
     .sort(byPromotion);
   const base = locale === "ru" ? "/stays" : `/${locale}/stays`;
   const query: Record<string, string> = {};
-  for (const [k, v] of Object.entries({ village, type, max: sp.max, view: sp.view })) if (v) query[k] = String(v);
+  for (const [k, v] of Object.entries({ q, village, type, max: sp.max, view: sp.view })) if (v) query[k] = String(v);
   const withStays = villages.filter((v) => all.some((s) => s.village === v.slug));
 
   return (
@@ -55,6 +58,10 @@ export default async function StaysPage({ params, searchParams }: { params: Prom
         <div className="cat">
           <AutoSubmitForm className="filters" action={base}>
             {view === "map" && <input type="hidden" name="view" value="map" />}
+            <div>
+              <h4>{t("stays.searchName")}</h4>
+              <input type="search" name="q" defaultValue={q} placeholder={t("stays.searchPh")} className="f-search" />
+            </div>
             <div>
               <h4>{t("stays.village")}</h4>
               <select name="village" defaultValue={village}>

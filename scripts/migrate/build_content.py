@@ -327,6 +327,16 @@ def object_info(raw):
             info.setdefault("other", []).append({"title": title, "items": [{"name": a, "value": b} for a, b in rows], "note": note})
     return info or None
 
+def real_name(name, h1, title):
+    """Some breadcrumbs on the old site hold the URL slug (hotel_yamaika): take the quoted name from the H1 or title."""
+    if not re.fullmatch(r"[a-z0-9_\-]+", name):
+        return name
+    for src in (h1, title):
+        m = re.search(r'[«"]([^»"]+)[»"]', html.unescape(src))
+        if m:
+            return m.group(1).strip()
+    return re.sub(r"^(Частный сектор|Гостевой дом|Мини-пансионат|Пансионат|Отель|Центр отдыха)\s+", "", html.unescape(h1)).strip() or name
+
 # village pages whose names the regexes miss
 SELA_VILLAGE = {"ornok": "ornok", "korumdu": "korumdu", "balykchy": "balykchy"}
 
@@ -366,7 +376,7 @@ for p in pages:
         "oldUrl": p["url"],
         "type": CATS.get(cat, "guest"),
         "village": village,
-        "name": re.sub(r"\s+", " ", html.unescape(name)).strip(),
+        "name": real_name(re.sub(r"\s+", " ", html.unescape(name)).strip(), p["h1"] or "", p["title"] or ""),
         "h1": p["h1"],
         "seoTitle": p["title"],
         "seoDescription": p["metaDescription"],

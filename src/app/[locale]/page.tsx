@@ -109,13 +109,13 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
           <div className="sec-head"><div><div className="kicker">{t("home.catEyebrow")}</div><h2>{t("home.catTitle")}</h2></div></div>
           <div className="cats">
             {categories.map((c, i) => (
-              <Link key={c.type} className="cat" href={c.href}>
+              <Link key={c.type} className="catcard" href={c.href}>
                 <div className="ph"><Photo src={c.photo} alt={t(`types.${c.type}`)} seed={i + 3} /></div>
                 <b>{t(`home.cat.${c.type}`)}</b>
                 <span>{t("home.catCount", { n: c.count })}</span>
               </Link>
             ))}
-            <Link className="cat" href="/stays">
+            <Link className="catcard" href="/stays">
               <div className="ph"><Photo src="/site/hero-1000.jpg" alt={t("home.catAll")} /></div>
               <b>{t("home.catAll")}</b>
               <span>{t("home.catCount", { n: stays.length })}</span>

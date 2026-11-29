@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { LangSwitch } from "./LangSwitch";
 import { NavLinks } from "./NavLinks";
@@ -7,12 +7,13 @@ import { CurrencySwitch } from "./Currency";
 
 export async function Header() {
   const t = await getTranslations("nav");
+  const locale = await getLocale();
   const items = [
     { href: "/stays", label: t("stays") },
     { href: "/guide", label: t("guide") },
     { href: "/transfers", label: t("transfers") },
     { href: "/otzyvy", label: t("reviews") },
-    { href: "/pricing", label: t("pricing") },
+    { href: "/pricing", label: t("pricingShort") },
     { href: "/cabinet", label: t("cabinet") },
   ];
   return (
@@ -27,6 +28,12 @@ export async function Header() {
           <span>Issykkul<b>.Biz</b></span>
         </Link>
         <NavLinks items={items} />
+        <form className="hsearch" action={locale === "ru" ? "/stays" : `/${locale}/stays`} method="get" role="search">
+          <input type="search" name="q" placeholder={t("searchPh")} aria-label={t("searchPh")} />
+          <button type="submit" aria-label={t("searchPh")}>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          </button>
+        </form>
         <div className="top-tools">
           <CurrencySwitch />
           <Suspense fallback={<div className="langs" />}><LangSwitch /></Suspense>
