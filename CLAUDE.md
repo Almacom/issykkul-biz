@@ -23,6 +23,7 @@ Owner works with Claude Code; explain changes in Russian.
 - DB → public pages: `src/lib/listings.ts` reads published `listings` at build time (fresh every build, falls back to the JSON if Supabase is down); `getStayIndex` / `getStayBySlug` in `content.ts` merge owner edits (name, description, priceFrom, contacts), plans (expired → Start) and append listings added in the dashboard. Contacts on stay pages also refresh live in the browser (`ContactButtons live`). Start plan shows the agency WhatsApp instead of the host's. Anything other than contacts appears after the next deploy (push or retry in Cloudflare).
 - Reviews: tourists send reviews from the stay page (`src/components/ReviewForm.tsx`) into Supabase `reviews` as pending (RLS: anyone inserts pending, public reads published); the admin approves them in /admin → «Отзывы». Approved ones are merged at build time (`getDbReviews`), count and average rating are recalculated.
 - Guide section pages (`/guide/ekskursii`, `/blog`…) show the intro text and article cards (photo + excerpt from the article index); sections without their own text still get a page.
+- Transfers (like bettertransfer.co): /transfers has one request form; tourists need no account and reach their request at /transfers/trip?t=TOKEN (also remembered in the browser). Drivers (listing kind=driver) see requests in /cabinet and send prices; sending needs an active paid "driver" plan. The tourist picks an offer, then both see each other's WhatsApp. All access goes through security-definer functions in `supabase/migrations/0007_transfers.sql` (tables have no public RLS). Telegram notifications: planned.
 - Photos: `Scene` component draws placeholder landscapes until real photos exist.
 
 ## Commands
@@ -34,4 +35,4 @@ Owner works with Claude Code; explain changes in Russian.
 - `npm run deploy` — build and deploy to Cloudflare (normally done automatically from GitHub)
 
 ## Launch target: 10 January 2027
-Remaining: one-click site rebuild from the admin panel (needs a Cloudflare token with Workers Builds access), drivers from the DB on /transfers, owner photo upload, email notifications to info@ about new claims, request form for Start plan, translations of migrated content, switch DNS (domain is already on Cloudflare; Pro plan cancelled).
+Remaining: one-click site rebuild from the admin panel (needs a Cloudflare token with Workers Builds access), Telegram bot notifications for transfer requests/offers, owner photo upload, email notifications to info@ about new claims, request form for Start plan, translations of migrated content, switch DNS (domain is already on Cloudflare; Pro plan cancelled).

@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { supabase, makeSlug, type Claim, type Listing } from "@/lib/supabase";
 import { useAccount } from "./useAccount";
 import { ListingEditor } from "./ListingEditor";
+import { DriverRequests } from "./DriverRequests";
 
 const STAY_TYPE_KEYS = ["guest", "cottage", "pansionat", "minipansionat", "hotel", "resort", "sanatorium", "yurt"] as const;
 
@@ -92,6 +93,8 @@ export function Cabinet() {
         </p>
       </section>
 
+      {listings.some((l) => l.kind === "driver") && <DriverRequests listing={listings.find((l) => l.kind === "driver")!} />}
+
       {claims.length > 0 && (
         <section className="acc-sec">
           <h2>{t("myClaims")}</h2>
@@ -173,7 +176,7 @@ function NewListing({ uid, onDone }: { uid: string; onDone: () => void }) {
   const [show, setShow] = useState(false);
   const tt = useTranslations("types");
   const locale = useLocale();
-  const [f, setF] = useState({ name: "", kind: "stay", type: "guest", village: "", whatsapp: "", phone: "", priceFrom: "", description: "" });
+  const [f, setF] = useState({ name: "", kind: "stay", type: "guest", village: "", whatsapp: "", phone: "", priceFrom: "", description: "", car: "", seats: "", plate: "" });
   const [villages, setVillages] = useState<{ slug: string; name: Record<string, string> }[]>([]);
   useEffect(() => {
     if (show && !villages.length) fetch("/content/villages.json").then((r) => r.json()).then(setVillages).catch(() => {});
@@ -190,6 +193,9 @@ function NewListing({ uid, onDone }: { uid: string; onDone: () => void }) {
       whatsapp: f.whatsapp.trim() || null, phone: f.phone.trim() || null,
       data: {
         type: f.kind === "stay" ? f.type : undefined,
+        car: f.kind === "driver" ? f.car.trim() || undefined : undefined,
+        seats: f.kind === "driver" ? f.seats.trim() || undefined : undefined,
+        plate: f.kind === "driver" ? f.plate.trim() || undefined : undefined,
         village: f.village || undefined,
         priceFrom: parseInt(f.priceFrom.replace(/\D/g, ""), 10) || undefined,
         description: f.description.trim() || undefined,
@@ -197,7 +203,7 @@ function NewListing({ uid, onDone }: { uid: string; onDone: () => void }) {
     });
     setBusy(false);
     if (error) setMsg(error.message);
-    else { setMsg(t("createdPending")); setShow(false); setF({ name: "", kind: "stay", type: "guest", village: "", whatsapp: "", phone: "", priceFrom: "", description: "" }); onDone(); }
+    else { setMsg(t("createdPending")); setShow(false); setF({ name: "", kind: "stay", type: "guest", village: "", whatsapp: "", phone: "", priceFrom: "", description: "", car: "", seats: "", plate: "" }); onDone(); }
   }
 
   return (
@@ -236,6 +242,13 @@ function NewListing({ uid, onDone }: { uid: string; onDone: () => void }) {
             <label>{t("fPhone")}<input value={f.phone} onChange={set("phone")} /></label>
             {f.kind === "stay" && <label>{t("fPrice")}<input inputMode="numeric" value={f.priceFrom} onChange={set("priceFrom")} placeholder="2000" /></label>}
           </div>
+          {f.kind === "driver" && (
+            <div className="acc-row">
+              <label>{t("fCar")}<input required value={f.car} onChange={set("car")} placeholder="Toyota Alphard" /></label>
+              <label>{t("fSeats")}<input inputMode="numeric" value={f.seats} onChange={set("seats")} placeholder="6" /></label>
+              <label>{t("fPlate")}<input value={f.plate} onChange={set("plate")} placeholder="01KG123ABC" /></label>
+            </div>
+          )}
           <label>{t("fDescription")}<textarea rows={4} value={f.description} onChange={set("description")} /></label>
           <div className="acc-actions">
             <button className="btn sm" disabled={busy}>{t("create")}</button>

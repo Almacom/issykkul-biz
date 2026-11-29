@@ -14,6 +14,9 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
     phone: listing.phone ?? "",
     description: listing.data?.description ?? "",
     priceFrom: listing.data?.priceFrom ? String(listing.data.priceFrom) : "",
+    car: listing.data?.car ?? "",
+    seats: listing.data?.seats ?? "",
+    plate: listing.data?.plate ?? "",
   });
   const [free, setFree] = useState<string[]>(listing.data?.free ?? []);
   const [paid, setPaid] = useState<{ name: string; price: string }[]>(
@@ -49,6 +52,7 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
       data: {
         ...listing.data,
         description: f.description.trim() || undefined,
+        ...(listing.kind === "driver" ? { car: f.car.trim() || undefined, seats: f.seats.trim() || undefined, plate: f.plate.trim() || undefined } : {}),
         priceFrom: Number.isFinite(price) ? price : undefined,
         free,
         paid: paid.filter((p) => p.name.trim()).map((p) => ({ name: p.name.trim(), price: parseInt(p.price.replace(/\D/g, ""), 10) || null })),
@@ -67,8 +71,17 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
         <label>Telegram<input value={f.telegram} onChange={set("telegram")} placeholder="username" /></label>
         <label>{t("fPhone")}<input value={f.phone} onChange={set("phone")} placeholder="+996 555 123 456" /></label>
       </div>
-      <label>{t("fPrice")}<input inputMode="numeric" value={f.priceFrom} onChange={set("priceFrom")} placeholder="2000" /></label>
+      {listing.kind === "driver" ? (
+        <div className="acc-row">
+          <label>{t("fCar")}<input value={f.car} onChange={set("car")} placeholder="Toyota Alphard" /></label>
+          <label>{t("fSeats")}<input inputMode="numeric" value={f.seats} onChange={set("seats")} placeholder="6" /></label>
+          <label>{t("fPlate")}<input value={f.plate} onChange={set("plate")} placeholder="01KG123ABC" /></label>
+        </div>
+      ) : (
+        <label>{t("fPrice")}<input inputMode="numeric" value={f.priceFrom} onChange={set("priceFrom")} placeholder="2000" /></label>
+      )}
       <label>{t("fDescription")}<textarea rows={5} value={f.description} onChange={set("description")} /></label>
+      {listing.kind !== "driver" && <>
       <fieldset className="acc-fs">
         <legend>{t("fFree")}</legend>
         <div className="acc-checks">
@@ -92,6 +105,7 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
         ))}
         <button type="button" className="btn sm ghost" onClick={() => setPaid([...paid, { name: "", price: "" }])}>{t("fPaidAdd")}</button>
       </fieldset>
+      </>}
       <div className="acc-actions">
         <button className="btn sm" disabled={busy}>{busy ? "…" : t("save")}</button>
         {msg && <span className="muted">{msg}</span>}

@@ -31,6 +31,7 @@ export interface Listing {
   data: {
     description?: string; priceFrom?: number; village?: string; type?: string;
     free?: string[]; paid?: { name: string; price: number | null }[];
+    car?: string; seats?: string; plate?: string;
   };
   legacy_id: number | null;
   updated_at: string;

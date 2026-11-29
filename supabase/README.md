@@ -11,3 +11,4 @@ Project ref: `khsashrpjnbiywhshlan` (region eu-west-1).
 - Owner edits (`listings`: contacts, `data.description`, `data.priceFrom`, `data.type`, `data.village`) are merged into the public pages at build time (`src/lib/listings.ts`); contacts also refresh live.
 
 - `reviews` (0006): reviews written on the new site; pending → published by the admin.
+- `transfer_requests` / `transfer_offers` (0007): transfer marketplace; only RPC functions touch them.

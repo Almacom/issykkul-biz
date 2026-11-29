@@ -1,33 +1,95 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
-import { getDrivers, placeName } from "@/lib/data";
-import { TransferPicker } from "@/components/TransferPicker";
+import { Link } from "@/i18n/navigation";
+import { getArticleIndex } from "@/lib/content";
+import { TRANSFER_ROUTES } from "@/lib/transfers";
+import { TransferRequestForm } from "@/components/TransferRequestForm";
+import { TransferFormFromUrl } from "@/components/TransferFormFromUrl";
+import { MyTrips } from "@/components/MyTrips";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "transfers" });
-  return { title: t("title"), description: t("lead") };
+  const t = await getTranslations({ locale, namespace: "tr" });
+  return { title: t("metaTitle"), description: t("metaDescription"), alternates: { canonical: "/transfers" } };
 }
 
 export default async function TransfersPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations();
-  const drivers = await getDrivers();
-  const places: Record<string, string> = {};
-  drivers.forEach((d) => d.routes.forEach((r) => { places[r.from] = placeName(r.from, locale); places[r.to] = placeName(r.to, locale); }));
+  const t = await getTranslations("tr");
+  const guides = (await getArticleIndex()).filter((a) => a.section === "transfers" || a.section === "guide/kak-dobratsya").slice(0, 8);
 
   return (
-    <section className="block">
-      <div className="wrap">
-        <div className="sec-head"><div><h1 style={{ fontSize: "clamp(22px,3vw,34px)" }}>{t("transfers.title")}</h1><p>{t("transfers.lead")}</p></div></div>
-        <TransferPicker drivers={drivers} places={places} labels={{
-          from: t("transfers.from"), to: t("transfers.to"), seats: t.raw("transfers.seats"), years: t.raw("transfers.years"),
-          perCar: t("transfers.perCar"), empty: t("transfers.empty"), som: t("som"),
-          whatsapp: t("stay.whatsapp"), telegram: t("stay.telegram"), showPhone: t("stay.showPhone"),
-        }} />
-      </div>
-    </section>
+    <>
+      <section className="block tr-hero">
+        <div className="wrap">
+          <div className="kicker">{t("kicker")}</div>
+          <h1 className="tr-h1">{t("h1")}</h1>
+          <p className="tr-lead">{t("lead")}</p>
+          <div className="tr-badges">
+            <span><b>0%</b> {t("noCommission")}</span>
+            <span><b>0 сом</b> {t("noPrepay")}</span>
+            <span>{t("payDriver")}</span>
+          </div>
+          <div id="request" className="tr-box">
+            <Suspense fallback={<TransferRequestForm />}><TransferFormFromUrl /></Suspense>
+          </div>
+          <MyTrips />
+        </div>
+      </section>
+
+      <section className="block sec-tight">
+        <div className="wrap">
+          <div className="sec-head"><div><div className="kicker">{t("howKicker")}</div><h2>{t("howTitle")}</h2></div></div>
+          <ol className="tr-steps">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <li key={i}><span className="n">0{i}</span><h3>{t(`step${i}t`)}</h3><p>{t(`step${i}`)}</p></li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="block sec-tight">
+        <div className="wrap">
+          <div className="sec-head"><div><div className="kicker">{t("routesKicker")}</div><h2>{t("routesTitle")}</h2><p>{t("routesLead")}</p></div></div>
+          <div className="tr-routes">
+            {TRANSFER_ROUTES.map((r) => (
+              <Link key={r.from + r.to} className="tr-route" href={{ pathname: "/transfers", query: { from: r.from, to: r.to } }}>
+                <span className="muted small">{r.from}</span>
+                <b>→ {r.to}</b>
+                <span className="muted small">{t("kmHours", { km: r.km, h: r.hours })}</span>
+                <span className="tr-route-cta">{t("getPrices")} →</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="block sec-tight">
+        <div className="wrap">
+          <div className="cta">
+            <div>
+              <h2>{t("driversTitle")}</h2>
+              <p>{t("driversLead")}</p>
+            </div>
+            <div className="acc-actions">
+              <Link className="btn sand" href="/login">{t("driversJoin")}</Link>
+              <Link className="btn ghost" href="/pricing" style={{ color: "inherit", borderColor: "currentColor" }}>{t("driversPlan")}</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {guides.length > 0 && (
+        <section className="block sec-tight">
+          <div className="wrap">
+            <div className="sec-head"><div><h2>{t("guidesTitle")}</h2></div></div>
+            <ul className="alist">{guides.map((a) => <li key={a.path}><Link href={a.path}>{a.h1}</Link></li>)}</ul>
+          </div>
+        </section>
+      )}
+    </>
   );
 }
