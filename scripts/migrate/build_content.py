@@ -502,6 +502,12 @@ def dump(path, obj):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
 
+# review counters on old object pages were sometimes lower than the reviews actually published there
+for s in stays:
+    n = len(reviews_by_slug.get(s["slug"], []))
+    if n > (s["reviewCount"] or 0):
+        s["reviewCount"] = n
+
 index = []
 for s in stays:
     dump(f"{OUT}/stays/{s['slug']}.json", s)

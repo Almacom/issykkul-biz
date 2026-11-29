@@ -253,7 +253,7 @@
     "title": "Traveller reviews",
     "lead": "Guest reviews of hotels, pansionats and guesthouses on Issyk-Kul.",
     "about": "Reviewed place",
-    "pageLead": "{n} genuine guest reviews of hotels, pansionats and guesthouses on Issyk-Kul. Below are the latest 60; all reviews are on each listing's page.",
+    "pageLead": "{n} genuine guest reviews of hotels, pansionats and guesthouses on Issyk-Kul, newest first. All reviews of a listing are on its page.",
     "allOf": "{n, plural, one {# review} other {# reviews}}"
   },
   "guide": {
@@ -280,10 +280,13 @@
     "vInfoKicker": "About the place",
     "vInfoTitle": "Tourist info: {name}",
     "vNearKicker": "Nearby",
-    "vNearTitle": "Accommodation in nearby villages"
+    "vNearTitle": "Accommodation in nearby villages",
+    "page": "page {n}"
   },
   "pager": {
-    "page": "Page {n}"
+    "page": "Page {n}",
+    "prev": "Previous page",
+    "next": "Next page"
   },
   "account": {
     "loginMeta": "Owner sign-in",

@@ -29,6 +29,8 @@ export async function generateStaticParams() {
   const paths = new Set(idx.map((a) => a.path));
   paths.add("/guide");
   for (const sec of SECTIONS) paths.add(`/${sec}`); // section pages exist even without their own text (e.g. /blog)
+  const reviewPages = Math.ceil((await getStayIndex()).reduce((n, s) => n + (s.reviewCount || 0), 0) / REVIEWS_PER_PAGE);
+  for (let n = 2; n <= reviewPages; n++) paths.add(`/otzyvy/${n}`);
   return [...paths].map((p) => ({ locale: "ru", path: p.replace(/^\//, "").split("/") }));
 }
 
@@ -38,11 +40,21 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: "guide" });
   const a = await getArticle(p);
   const ru = locale === "ru";
+  const rp = p.match(/^\/otzyvy\/(\d+)$/);
+  if (rp) {
+    const base = await getArticle("/otzyvy");
+    const total = (await getStayIndex()).reduce((n, s) => n + (s.reviewCount || 0), 0);
+    return { title: `${(base?.seoTitle ?? "Отзывы").replace(/\d+ реальных отзывов/, `${total} реальных отзывов`)} — ${t("page", { n: rp[1] })}`, alternates: { canonical: p }, robots: ru ? undefined : { index: false, follow: true } };
+  }
   if (!a && p === "/guide") return { title: t("title"), description: t("lead") };
   if (!a && SECTIONS.includes(p.slice(1))) return { title: t(`sections.${p.slice(1)}`), alternates: { canonical: p }, robots: ru ? undefined : { index: false, follow: true } };
   if (!a) return {};
+  // the old title carried the old site's review counter: show the real number
+  const seoTitle = p === "/otzyvy"
+    ? a.seoTitle.replace(/\d+ реальных отзывов/, `${(await getStayIndex()).reduce((n, s) => n + (s.reviewCount || 0), 0)} реальных отзывов`)
+    : a.seoTitle;
   return {
-    title: { absolute: ru ? a.seoTitle : a.h1 },
+    title: { absolute: ru ? seoTitle : a.h1 },
     description: a.seoDescription || undefined,
     alternates: { canonical: p },
     robots: ru ? undefined : { index: false, follow: true },
@@ -62,11 +74,21 @@ function sectionIntro(html: string): string {
   return cut > 0 ? html.slice(0, cut) : html;
 }
 
-async function latestReviews(limit: number) {
+const REVIEWS_PER_PAGE = 30;
+
+/** Page numbers with gaps: 1 … 4 5 [6] 7 8 … 39 */
+function pageList(cur: number, total: number): (number | "…")[] {
+  const set = new Set([1, total, cur - 2, cur - 1, cur, cur + 1, cur + 2].filter((n) => n >= 1 && n <= total));
+  const out: (number | "…")[] = [];
+  [...set].sort((a, b) => a - b).forEach((n, i, arr) => { if (i && n - arr[i - 1] > 1) out.push("…"); out.push(n); });
+  return out;
+}
+
+async function latestReviews(limit = Infinity) {
   const stays = await getStayIndex();
   const withRev = stays.filter((s) => s.reviewCount > 0);
   const lists = await Promise.all(withRev.map(async (s) => (await getReviews(s.slug)).map((r) => ({ ...r, stay: s }))));
-  return lists.flat().sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, limit);
+  return lists.flat().sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, limit === Infinity ? undefined : limit);
 }
 
 export default async function TextPage({ params }: P) {
@@ -74,7 +96,9 @@ export default async function TextPage({ params }: P) {
   setRequestLocale(locale);
   const p = "/" + path.map(decodeURIComponent).join("/");
   const t = await getTranslations();
-  const [found, idx, villages] = await Promise.all([getArticle(p), getArticleIndex(), getVillages()]);
+  // /otzyvy/2, /otzyvy/3… are pages of the reviews list
+  const reviewsPageNo = Number(p.match(/^\/otzyvy\/(\d+)$/)?.[1] ?? (p === "/otzyvy" ? 1 : 0));
+  const [found, idx, villages] = await Promise.all([getArticle(reviewsPageNo > 1 ? "/otzyvy" : p), getArticleIndex(), getVillages()]);
   // a section without its own text on the old site (e.g. /blog) still gets a page with the cards of its articles
   const article: Article | null = found ?? (p !== "/guide" && SECTIONS.includes(p.slice(1))
     ? { path: p, section: p.slice(1), h1: t(`guide.sections.${p.slice(1)}`), seoTitle: "", seoDescription: "", village: null, html: "", relatedStays: [] }
@@ -108,8 +132,13 @@ export default async function TextPage({ params }: P) {
   const related = !isLanding && article?.relatedStays.length
     ? article.relatedStays.map((s) => stays.find((x) => x.slug === s)).filter((x): x is NonNullable<typeof x> => !!x).slice(0, 8)
     : [];
-  const isReviewsPage = p === "/otzyvy" || p === "/otzyvy/s-foto";
-  const reviews: (Review & { stay: StaySummary })[] = isReviewsPage ? await latestReviews(60) : [];
+  const isReviewsPage = reviewsPageNo > 0;
+  // "Reviews with photos" on the old site was the list of tourists' stories: show them as cards
+  const cardsSection = p === "/otzyvy/s-foto" ? "rasskazy" : isSectionIndex ? sectionKey : null;
+  const allReviews: (Review & { stay: StaySummary })[] = isReviewsPage ? await latestReviews() : [];
+  const reviewsPages = Math.max(1, Math.ceil(allReviews.length / REVIEWS_PER_PAGE));
+  const curReviewsPage = Math.min(Math.max(reviewsPageNo, 1), reviewsPages);
+  const reviews = allReviews.slice((curReviewsPage - 1) * REVIEWS_PER_PAGE, curReviewsPage * REVIEWS_PER_PAGE);
   const reviewsTotal = isReviewsPage ? (await getStayIndex()).reduce((n, s) => n + (s.reviewCount || 0), 0) : 0;
 
   const crumbSection = article && SECTIONS.find((s) => s !== "guide" && article.section === s);
@@ -196,11 +225,11 @@ export default async function TextPage({ params }: P) {
                 <div className="grid">{landingList.map((s) => <StayCard key={s.slug} stay={s} villages={villages} />)}</div>
               </div>
             )}
-            {article.html && <ArticleBody html={isSectionIndex ? sectionIntro(article.html) : article.html} />}
+            {article.html && <ArticleBody html={cardsSection ? sectionIntro(article.html) : article.html} />}
             {article.albums?.length ? <ArticleAlbums albums={article.albums} name={article.h1} /> : null}
-            {isSectionIndex && (
+            {cardsSection && (
               <div className="acards">
-                {childrenOf(sectionKey, idx, p).map((a, i) => (
+                {childrenOf(cardsSection, idx, p).map((a, i) => (
                   <Link key={a.path} href={a.path} className="acard">
                     <div className="ph"><Photo src={a.photo} alt={a.h1} seed={i + 7} /></div>
                     <div className="body">
@@ -219,7 +248,7 @@ export default async function TextPage({ params }: P) {
             )}
             {reviews.length > 0 && (
               <>
-                <p className="note" style={{ fontSize: 17, margin: 0 }}>{t("reviews.pageLead", { n: reviewsTotal.toLocaleString("ru-RU") })}</p>
+                <p className="note" style={{ fontSize: 17, margin: 0 }}>{t("reviews.pageLead", { n: reviewsTotal.toLocaleString("ru-RU") })}{curReviewsPage > 1 ? ` ${t("pager.page", { n: curReviewsPage })}.` : ""}</p>
                 <div className="reviews">
                   {reviews.map((r) => (
                     <div key={r.id} className="rv-item">
@@ -231,6 +260,17 @@ export default async function TextPage({ params }: P) {
                     </div>
                   ))}
                 </div>
+                {reviewsPages > 1 && (
+                  <nav className="pager" aria-label="pagination">
+                    {curReviewsPage > 1 && <Link href={curReviewsPage === 2 ? "/otzyvy" : `/otzyvy/${curReviewsPage - 1}`} aria-label={t("pager.prev")}>‹</Link>}
+                    {pageList(curReviewsPage, reviewsPages).map((n, i) =>
+                      n === "…" ? <span key={`gap${i}`} className="gap">…</span>
+                        : n === curReviewsPage ? <span key={n} aria-current="page">{n}</span>
+                        : <Link key={n} href={n === 1 ? "/otzyvy" : `/otzyvy/${n}`} aria-label={t("pager.page", { n })}>{n}</Link>,
+                    )}
+                    {curReviewsPage < reviewsPages && <Link href={`/otzyvy/${curReviewsPage + 1}`} aria-label={t("pager.next")}>›</Link>}
+                  </nav>
+                )}
               </>
             )}
           </div>
