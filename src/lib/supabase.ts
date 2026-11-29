@@ -44,6 +44,7 @@ export interface Profile {
   whatsapp: string | null;
   email: string | null;
   role: "owner" | "driver" | "admin";
+  tg_chat_id?: number | null;
 }
 
 export interface Claim {

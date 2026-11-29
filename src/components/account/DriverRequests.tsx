@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { supabase, type Listing } from "@/lib/supabase";
+import { TG_BOT } from "@/lib/transfers";
 
 interface OpenRequest {
   id: number; code: string; from: string; to: string; date: string; time: string | null; passengers: number;
@@ -17,7 +18,7 @@ const fmt = (n: number) => n.toLocaleString("ru-RU");
 const day = (d: string) => new Date(d + "T00:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "short", weekday: "short" });
 
 /** Driver dashboard: open transfer requests (send a price — paid "driver" plan required) and own offers. */
-export function DriverRequests({ listing }: { listing: Listing }) {
+export function DriverRequests({ listing, tgOn }: { listing: Listing; tgOn: boolean }) {
   const t = useTranslations("tr");
   const [open, setOpen] = useState<OpenRequest[]>([]);
   const [mine, setMine] = useState<MyOffer[]>([]);
@@ -34,6 +35,11 @@ export function DriverRequests({ listing }: { listing: Listing }) {
   }, []);
   useEffect(() => { load(); }, [load]);
 
+  async function connectTelegram() {
+    const { data } = await supabase().rpc("tg_link_driver_start");
+    if (data) window.open(`https://t.me/${TG_BOT}?start=d${data}`, "_blank");
+  }
+
   async function send(r: OpenRequest) {
     const p = parseInt((price[r.id] ?? "").replace(/\D/g, ""), 10);
     if (!p) return;
@@ -45,6 +51,12 @@ export function DriverRequests({ listing }: { listing: Listing }) {
   return (
     <section className="acc-sec">
       <h2>{t("driverTitle")}</h2>
+      <div className="tg-row">
+        {tgOn
+          ? <span className="tag st-published">✓ {t("tgOn")}</span>
+          : <button className="btn sm tg" onClick={connectTelegram}>{t("tgConnectDriver")}</button>}
+        <span className="muted small">{t("tgDriverHint")}</span>
+      </div>
       {!active && (
         <div className="notice">
           {listing.status !== "published" ? t("driverPending") : t("driverNoPlan")} <Link href="/pricing">{t("driversPlan")}</Link>

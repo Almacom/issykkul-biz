@@ -540,7 +540,13 @@
       "won": "сизди тандашты",
       "lost": "башканы тандашты",
       "cancelled": "жокко чыгарылды"
-    }
+    },
+    "tgOn": "Telegram билдирмелери кошулду",
+    "tgConnectDriver": "Арыздарды Telegramдан алуу",
+    "tgDriverHint": "@IssykkulBizBot ар бир жаңы арызды жөнөтөт жана турист сизди тандаганда билдирет.",
+    "tgOnTourist": "Баалар Telegramга келет",
+    "tgConnectTourist": "Бааларды Telegramдан алуу",
+    "tgTouristHint": "@IssykkulBizBot ар бир жаңы бааны жөнөтөт — баракты текшерүүнүн кереги жок."
   },
   "search": {
     "title": "Сайттан издөө",

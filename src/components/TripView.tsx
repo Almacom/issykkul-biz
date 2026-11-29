@@ -33,12 +33,14 @@ export function TripView() {
   const token = useSearchParams().get("t") ?? "";
   const [trip, setTrip] = useState<Trip | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
+  const [tg, setTg] = useState<{ code: string; on: boolean; bot: string } | null>(null);
 
   const load = useCallback(async () => {
     if (!/^[0-9a-f-]{36}$/i.test(token)) { setTrip(null); return; }
     try {
       const d = await rpc<Trip | null>("get_transfer_request", { p_token: token });
       setTrip(d);
+      if (d) rpc<{ code: string; on: boolean; bot: string }>("get_transfer_request_tg", { p_token: token }).then(setTg).catch(() => {});
       if (d) saveMyTrip({ code: d.code, token, from: d.from, to: d.to, date: d.date });
     } catch { setTrip(null); }
   }, [token]);
@@ -92,6 +94,15 @@ export function TripView() {
             {chosen.whatsapp && <a className="btn wa" href={wa(chosen.whatsapp)} target="_blank" rel="noopener">{t("writeDriver")}</a>}
             {chosen.phone && <a className="btn ghost" href={`tel:${chosen.phone}`}>{chosen.phone}</a>}
           </div>
+        </div>
+      )}
+
+      {tg && trip.status === "open" && (
+        <div className="tg-row">
+          {tg.on
+            ? <span className="tag st-published">✓ {t("tgOnTourist")}</span>
+            : <a className="btn sm tg" href={`https://t.me/${tg.bot}?start=r${tg.code}`} target="_blank" rel="noopener">{t("tgConnectTourist")}</a>}
+          {!tg.on && <span className="muted small">{t("tgTouristHint")}</span>}
         </div>
       )}
 

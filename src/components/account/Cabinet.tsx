@@ -93,7 +93,7 @@ export function Cabinet() {
         </p>
       </section>
 
-      {listings.some((l) => l.kind === "driver") && <DriverRequests listing={listings.find((l) => l.kind === "driver")!} />}
+      {listings.some((l) => l.kind === "driver") && <DriverRequests listing={listings.find((l) => l.kind === "driver")!} tgOn={!!profile?.tg_chat_id} />}
 
       {claims.length > 0 && (
         <section className="acc-sec">

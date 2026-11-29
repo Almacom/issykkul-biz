@@ -22,6 +22,9 @@ export const TRANSFER_ROUTES: { from: string; to: string; km: number; hours: str
   { from: "Чолпон-Ата", to: "Каракол", km: 150, hours: "2.5" },
 ];
 
+/** Telegram bot for notifications (supabase/migrations/0008_telegram.sql). */
+export const TG_BOT = "IssykkulBizBot";
+
 /** Requests this browser created: { code, token } — so the tourist can reopen them ("My trips"). */
 export const MY_TRIPS_KEY = "myTrips";
 

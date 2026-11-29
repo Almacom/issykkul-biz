@@ -482,3 +482,5 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .search-item .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .search-item b{display:block;font-size:15px;line-height:1.3}
 .search-item small{display:block;color:var(--muted);font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+.tg-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}

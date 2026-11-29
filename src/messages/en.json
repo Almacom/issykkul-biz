@@ -540,7 +540,13 @@
       "won": "you were chosen",
       "lost": "another driver chosen",
       "cancelled": "cancelled"
-    }
+    },
+    "tgOn": "Telegram notifications are on",
+    "tgConnectDriver": "Get requests in Telegram",
+    "tgDriverHint": "@IssykkulBizBot sends every new request and tells you when a traveller chooses you.",
+    "tgOnTourist": "Prices will come to Telegram",
+    "tgConnectTourist": "Get prices in Telegram",
+    "tgTouristHint": "@IssykkulBizBot sends every new price — no need to check this page."
   },
   "search": {
     "title": "Search",
