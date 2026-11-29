@@ -11,7 +11,7 @@
     "cabinet": "Dashboard",
     "guide": "Guide",
     "reviews": "Reviews",
-    "searchPh": "Find a place by name",
+    "searchPh": "Search the site",
     "pricingShort": "Pricing"
   },
   "home": {
@@ -540,6 +540,23 @@
       "won": "you were chosen",
       "lost": "another driver chosen",
       "cancelled": "cancelled"
+    }
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Hotel, village, beach, excursion, cafe…",
+    "find": "Search",
+    "found": "{n} results for “{q}”",
+    "nothing": "Nothing found for “{q}”. Try another word.",
+    "hint": "Search places to stay, villages, beaches, excursions and guide articles.",
+    "showAll": "Show all ({n})",
+    "kind": {
+      "stay": "Places to stay",
+      "village": "Villages and towns",
+      "excursion": "Excursions",
+      "beach": "Beaches",
+      "route": "Getting there and transfers",
+      "article": "Articles and stories"
     }
   }
 }

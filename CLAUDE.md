@@ -24,6 +24,7 @@ Owner works with Claude Code; explain changes in Russian.
 - Reviews: tourists send reviews from the stay page (`src/components/ReviewForm.tsx`) into Supabase `reviews` as pending (RLS: anyone inserts pending, public reads published); the admin approves them in /admin → «Отзывы». Approved ones are merged at build time (`getDbReviews`), count and average rating are recalculated.
 - Guide section pages (`/guide/ekskursii`, `/blog`…) show the intro text and article cards (photo + excerpt from the article index); sections without their own text still get a page.
 - Transfers (like bettertransfer.co): /transfers has one request form; tourists need no account and reach their request at /transfers/trip?t=TOKEN (also remembered in the browser). Drivers (listing kind=driver) see requests in /cabinet and send prices; sending needs an active paid "driver" plan. The tourist picks an offer, then both see each other's WhatsApp. All access goes through security-definer functions in `supabase/migrations/0007_transfers.sql` (tables have no public RLS). Telegram notifications: planned.
+- Site search: the header box goes to /search; `src/app/search-index.json/route.ts` builds a static index at build time (stays with village/amenities, articles by section) and `src/components/SiteSearch.tsx` searches it in the browser (Cyrillic/Latin-insensitive, `src/lib/search.ts`). The catalogue also has its own name filter (?q=) and sorting (?sort=).
 - Photos: `Scene` component draws placeholder landscapes until real photos exist.
 
 ## Commands

@@ -28,7 +28,7 @@ export async function Header() {
           <span>Issykkul<b>.Biz</b></span>
         </Link>
         <NavLinks items={items} />
-        <form className="hsearch" action={locale === "ru" ? "/stays" : `/${locale}/stays`} method="get" role="search">
+        <form className="hsearch" action={locale === "ru" ? "/search" : `/${locale}/search`} method="get" role="search">
           <input type="search" name="q" placeholder={t("searchPh")} aria-label={t("searchPh")} />
           <button type="submit" aria-label={t("searchPh")}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
