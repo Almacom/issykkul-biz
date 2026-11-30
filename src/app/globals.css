@@ -517,3 +517,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .acc-prices{display:grid;gap:6px}
 .acc-price{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:6px}
 @media (max-width:700px){.acc-price{grid-template-columns:1fr 1fr auto}.acc-price input:first-child{grid-column:1/-1}}
+
+/* review photos: in the form, in the list and in the admin panel */
+.review-photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.review-photos img{width:96px;height:72px;object-fit:cover;border-radius:8px;display:block;border:1px solid var(--line)}
+.rf-photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.rf-photo{position:relative}
+.rf-photo img{width:96px;height:72px;object-fit:cover;border-radius:8px;display:block}
+.rf-photo button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:12px;cursor:pointer;line-height:22px;padding:0}
+.rf-add{width:96px;height:72px;border:1.5px dashed var(--line);border-radius:8px;display:grid;place-items:center;font-size:26px;color:var(--muted);cursor:pointer}
+.rf-add input{display:none}

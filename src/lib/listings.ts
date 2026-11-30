@@ -82,7 +82,7 @@ export const textToHtml = (t: string) =>
 
 export interface DbReview {
   id: number; listing_slug: string; author: string; from_place: string | null; traveled_with: string | null;
-  stay_month: string | null; rating: number; title: string | null; text: string; created_at: string;
+  stay_month: string | null; rating: number; title: string | null; text: string; created_at: string; photos?: string[];
 }
 
 let reviewsCache: Promise<Map<string, DbReview[]>> | null = null;

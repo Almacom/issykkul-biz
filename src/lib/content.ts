@@ -8,6 +8,7 @@
  */
 import type { Locale } from "@/i18n/routing";
 import { sanitizeHtml } from "./sanitize";
+import { reviewFromDb } from "./review-photos";
 import { ARTICLE_FIELDS, INDEX_FIELDS, STAY_FIELDS, localize, translator } from "./i18n-content";
 import { effectivePlan, getDbListings, getDbReviews, getHiddenSlugs, getPageOverrides, textToHtml, visibleContacts, type DbListing, type DbReview } from "./listings";
 
@@ -102,6 +103,8 @@ export interface Stay extends StaySummary {
 
 export interface Review {
   id: number; author: string; from: string; rating: number; date: string; title: string; text: string; with: string;
+  /** Photo URLs (reviews written on the new site). */
+  photos?: string[];
 }
 
 export interface ArticleSummary {
@@ -228,10 +231,7 @@ export const getStayBySlug = async (slug: string, locale: Locale = "ru"): Promis
 };
 export const getReviews = async (slug: string): Promise<Review[]> => {
   const [old, db] = await Promise.all([readContent<Review[]>(`/content/reviews/${slug}.json`), getDbReviews()]);
-  const fresh: Review[] = (db.get(slug) ?? []).map((r) => ({
-    id: 1_000_000_000 + r.id, author: r.author, from: r.from_place ?? "", rating: r.rating, date: r.created_at.slice(0, 10),
-    title: r.title ?? "", text: r.text, with: r.traveled_with ?? "",
-  }));
+  const fresh: Review[] = (db.get(slug) ?? []).map(reviewFromDb);
   return [...fresh, ...(old ?? [])];
 };
 const plainText = (h: string) => h.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();

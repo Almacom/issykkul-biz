@@ -3,6 +3,23 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
 
+const MAX_PHOTOS = 6;
+
+/** Phone photos are large: scale to at most 1600 px and re-encode as JPEG (well under the 3 MB bucket limit). */
+async function shrink(file: File): Promise<Blob | null> {
+  try {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * k);
+    c.height = Math.round(bmp.height * k);
+    c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise((res) => c.toBlob((b) => res(b), "image/jpeg", 0.85));
+  } catch {
+    return null;
+  }
+}
+
 /** Tourist review form on the stay page. Reviews are stored as "pending" and appear after the admin approves them. */
 export function ReviewForm({ slug }: { slug: string }) {
   const t = useTranslations("reviewForm");
@@ -12,6 +29,15 @@ export function ReviewForm({ slug }: { slug: string }) {
   const [hover, setHover] = useState(0);
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
   const [err, setErr] = useState("");
+  const [photos, setPhotos] = useState<{ blob: Blob; url: string }[]>([]);
+  const addPhotos = async (files: FileList | null) => {
+    if (!files) return;
+    const room = MAX_PHOTOS - photos.length;
+    const picked = [...files].filter((f) => f.type.startsWith("image/")).slice(0, room);
+    if (files.length > room) setErr(t("photosMax", { n: MAX_PHOTOS }));
+    const ready = (await Promise.all(picked.map(shrink))).filter((b): b is Blob => !!b);
+    setPhotos((xs) => [...xs, ...ready.map((blob) => ({ blob, url: URL.createObjectURL(blob) }))]);
+  };
   // the "Have you stayed here?" link at the top points to #write-review: open the form
   useEffect(() => {
     const check = () => { if (location.hash === "#write-review") setOpen(true); };
@@ -28,12 +54,21 @@ export function ReviewForm({ slug }: { slug: string }) {
     setErr("");
     if (f.website) { setState("done"); return; } // honeypot: bots fill hidden fields
     setState("busy");
+    // photos first (Storage, public bucket, random names under pending/), then the review with their keys
+    const keys: string[] = [];
+    for (const p of photos) {
+      const key = `pending/${crypto.randomUUID()}.jpg`;
+      const up = await fetch(`${SUPABASE_URL}/storage/v1/object/review-photos/${key}`, {
+        method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "image/jpeg" }, body: p.blob,
+      }).catch(() => null);
+      if (up?.ok) keys.push(key);
+    }
     const res = await fetch(`${SUPABASE_URL}/rest/v1/reviews`, {
       method: "POST",
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" },
       body: JSON.stringify({
         listing_slug: slug, author: f.author.trim(), from_place: f.from.trim() || null, traveled_with: f.with || null,
-        stay_month: f.month.trim() || null, rating, title: f.title.trim() || null, text: f.text.trim(),
+        stay_month: f.month.trim() || null, rating, title: f.title.trim() || null, text: f.text.trim(), photos: keys,
       }),
     }).catch(() => null);
     if (res?.ok) setState("done");
@@ -72,6 +107,21 @@ export function ReviewForm({ slug }: { slug: string }) {
           </div>
           <label>{t("headline")}<input maxLength={120} value={f.title} onChange={set("title")} /></label>
           <label>{t("text")}<textarea required rows={6} maxLength={5000} value={f.text} onChange={set("text")} placeholder={t("textPh")} /></label>
+          <div>
+            <span className="rf-label">{t("photos", { n: MAX_PHOTOS })}</span>
+            <div className="rf-photos">
+              {photos.map((p, i) => (
+                <span key={p.url} className="rf-photo">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.url} alt="" />
+                  <button type="button" onClick={() => setPhotos(photos.filter((_, j) => j !== i))} aria-label={t("photoRemove")}>✕</button>
+                </span>
+              ))}
+              {photos.length < MAX_PHOTOS && (
+                <label className="rf-add">＋<input type="file" accept="image/*" multiple onChange={(e) => { addPhotos(e.target.files); e.target.value = ""; }} /></label>
+              )}
+            </div>
+          </div>
           <input className="rf-hp" tabIndex={-1} autoComplete="off" value={f.website} onChange={set("website")} aria-hidden="true" />
           {err && <p className="acc-error" style={{ margin: 0 }}>{err}</p>}
           <div className="acc-actions">

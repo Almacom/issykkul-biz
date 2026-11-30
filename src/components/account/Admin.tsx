@@ -1,4 +1,5 @@
 "use client";
+import { reviewPhotoUrl } from "@/lib/review-photos";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -13,7 +14,7 @@ const TABS: Tab[] = ["all", "pages", "claims", "pending", "reviews", "admins"];
 
 interface PendingReview {
   id: number; listing_slug: string; author: string; from_place: string | null; traveled_with: string | null;
-  stay_month: string | null; rating: number; title: string | null; text: string; created_at: string;
+  stay_month: string | null; rating: number; title: string | null; text: string; created_at: string; photos?: string[];
 }
 
 export function Admin() {
@@ -69,7 +70,11 @@ export function Admin() {
   }
 
   async function setReview(id: number, status: "published" | "rejected") {
-    const { error } = await supabase().from("reviews").update({ status }).eq("id", id);
+    const sb = supabase();
+    const photos = revs.find((r) => r.id === id)?.photos ?? [];
+    const { error } = await sb.from("reviews").update({ status, ...(status === "rejected" ? { photos: [] } : {}) }).eq("id", id);
+    // a rejected review's photos are not needed: delete the files too
+    if (!error && status === "rejected" && photos.length) await sb.storage.from("review-photos").remove(photos);
     if (error) alert(error.message); else load();
   }
 
@@ -137,6 +142,16 @@ export function Admin() {
               <p><b>{r.author}</b>{[r.from_place, r.traveled_with, r.stay_month].filter(Boolean).map((x) => ` · ${x}`).join("")}</p>
               {r.title && <p><b>{r.title}</b></p>}
               <p className="acc-quote">{r.text}</p>
+              {r.photos && r.photos.length > 0 && (
+                <div className="review-photos">
+                  {r.photos.map((k) => (
+                    <a key={k} href={reviewPhotoUrl(k)} target="_blank" rel="noopener">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={reviewPhotoUrl(k)} alt="" />
+                    </a>
+                  ))}
+                </div>
+              )}
               <p className="muted small">{new Date(r.created_at).toLocaleString("ru-RU")}</p>
               <div className="acc-actions">
                 <button className="btn sm" onClick={() => setReview(r.id, "published")}>{t("publish")}</button>

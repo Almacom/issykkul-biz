@@ -8,6 +8,7 @@ import { LANDINGS } from "@/lib/landings";
 import { FromPrice, Money } from "@/components/Currency";
 import { StayFeatures } from "@/components/StayFeatures";
 import { ReviewForm } from "@/components/ReviewForm";
+import { LiveReviews } from "@/components/LiveReviews";
 import { GalleryViewer, type PhotoGroup } from "@/components/GalleryViewer";
 import { SITE_URL } from "@/lib/site";
 import { contentMeta } from "@/lib/i18n-content";
@@ -161,6 +162,7 @@ export default async function StayPage({ params }: P) {
             </div>
             <div>
               <h2 id="reviews" style={{ fontSize: 22, marginBottom: 10, scrollMarginTop: 90 }}>{t("stay.reviews")}{reviews.length ? ` (${stay.reviewCount})` : ""}</h2>
+              <LiveReviews slug={slug} known={reviews.filter((r) => r.id >= 1_000_000_000).map((r) => r.id)} />
               {reviews.length > 0 ? <Reviews reviews={reviews} /> : <p className="note">{t("reviewForm.first")}</p>}
               <div style={{ marginTop: 16 }}><ReviewForm slug={slug} /></div>
             </div>

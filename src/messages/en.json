@@ -472,7 +472,10 @@
       "friends": "Friends",
       "alone": "Alone",
       "colleagues": "Colleagues"
-    }
+    },
+    "photos": "Photos (up to {n})",
+    "photosMax": "You can add up to {n} photos",
+    "photoRemove": "Remove photo"
   },
   "landing": {
     "tseny": {
