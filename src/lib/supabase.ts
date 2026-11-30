@@ -32,6 +32,10 @@ export interface Listing {
     description?: string; descriptionHtml?: string; priceFrom?: number; village?: string; type?: string;
     free?: string[]; paid?: { name: string; price: number | null }[];
     car?: string; seats?: string; plate?: string;
+    /** Owner-edited "Distances", "Room stock" and rooms; replace the migrated ones when set. */
+    location?: { name: string; value: string }[]; locationNote?: string;
+    roomStock?: { name: string; value: string }[]; roomsNote?: string;
+    rooms?: { name: string; description: string; photos: string[]; prices: { period: string; price: number; per: string }[] }[];
   };
   legacy_id: number | null;
   updated_at: string;

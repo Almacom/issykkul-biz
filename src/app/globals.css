@@ -511,3 +511,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .more-reviews > .tms{margin-top:14px}
 .foot-links{display:flex;gap:16px;flex-wrap:wrap}
 @media (max-width:700px){.about-stats{grid-template-columns:1fr}.tms{grid-template-columns:1fr}}
+
+/* listing editor: rooms and prices */
+.acc-room{display:grid;gap:8px}
+.acc-prices{display:grid;gap:6px}
+.acc-price{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:6px}
+@media (max-width:700px){.acc-price{grid-template-columns:1fr 1fr auto}.acc-price input:first-child{grid-column:1/-1}}

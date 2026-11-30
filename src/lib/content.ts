@@ -202,6 +202,22 @@ export const getStayBySlug = async (slug: string, locale: Locale = "ru"): Promis
       ...(r.data.paid ? { paid: r.data.paid.map((p) => ({ name: t(p.name), price: p.price, text: "" })) } : {}),
     };
   }
+  const dd = r?.data;
+  if (dd?.location || dd?.roomStock) {
+    stay.info = {
+      ...(stay.info ?? {}),
+      ...(dd.location ? { location: dd.location.map((x) => ({ name: t(x.name), value: t(x.value) })), locationNote: dd.locationNote ? t(dd.locationNote) : undefined } : {}),
+      ...(dd.roomStock ? { rooms: dd.roomStock.map((x) => ({ name: t(x.name), value: t(x.value) })), roomsNote: dd.roomsNote ? t(dd.roomsNote) : undefined } : {}),
+    };
+  }
+  if (dd?.rooms) {
+    stay.rooms = dd.rooms.map((x) => ({
+      name: t(x.name), description: x.description ? t(x.description) : "", photos: x.photos ?? [],
+      prices: (x.prices ?? []).map((p) => ({ period: t(p.period), price: p.price, per: t(p.per) })),
+    }));
+    const min = Math.min(...stay.rooms.flatMap((x) => x.prices.map((p) => p.price)).filter((n) => n > 0));
+    if (!dd.priceFrom && Number.isFinite(min)) stay.priceFrom = min;
+  }
   if (tr) {
     const main = r?.data?.descriptionHtml || r?.data?.description || ruBase?.descriptionHtml || "";
     stay.translated = main ? !!tr(main) : !!tr(ruBase?.h1 ?? "");

@@ -219,7 +219,7 @@ function AllListings({ uid, isSuper }: { uid: string; isSuper: boolean }) {
   const [rows, setRows] = useState<Listing[]>([]);
   const [open, setOpen] = useState<{ id: number; mode: "edit" | "plan" } | null>(null);
   const [page, setPage] = useState(0);
-  const [total, setTotal] = useState(0);
+  const [total, setTotal] = useState<number | null>(null);
   const [status, setStatus] = useState("");
   const [plan, setPlan] = useState("");
   const [term, setTerm] = useState("");
@@ -236,7 +236,7 @@ function AllListings({ uid, isSuper }: { uid: string; isSuper: boolean }) {
   }, [page, term, status, plan]);
 
   useEffect(() => { load(); }, [load]);
-  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+  const pages = Math.max(1, Math.ceil((total ?? 0) / PER_PAGE));
   const pager = pages > 1 && (
     <div className="acc-actions" style={{ alignItems: "center" }}>
       <button className="btn sm ghost" disabled={page === 0} onClick={() => setPage(page - 1)}>←</button>
@@ -275,7 +275,7 @@ function AllListings({ uid, isSuper }: { uid: string; isSuper: boolean }) {
         <button className="btn sm">{t("find")}</button>
       </form>
       <div className="acc-actions" style={{ justifyContent: "space-between", alignItems: "center" }}>
-        <span className="muted small">{t("foundN", { n: total })}</span>
+        <span className="muted small">{total === null ? "…" : t("foundN", { n: total })}</span>
         {pager}
       </div>
       {rows.map((l) => (

@@ -130,6 +130,12 @@ def sources(only):
         d = r.get("data") or {}
         texts = [t for t in (d.get("descriptionHtml"), d.get("description")) if t]
         texts += [x for x in d.get("free") or []] + [p.get("name", "") for p in d.get("paid") or []]
+        for key in ("location", "roomStock"):
+            texts += [v for row in d.get(key) or [] for v in (row.get("name", ""), row.get("value", ""))]
+        texts += [t for t in (d.get("locationNote"), d.get("roomsNote")) if t]
+        for room in d.get("rooms") or []:
+            texts += [room.get("name", ""), room.get("description", "")]
+            texts += [v for p in room.get("prices") or [] for v in (p.get("period", ""), p.get("per", ""))]
         out.append((f"stays/{r['slug']}", texts))
     for o in supabase("page_overrides?select=path,h1,seo_title,seo_description,html,hidden"):
         stem = o["path"].strip("/").replace("/", "__")

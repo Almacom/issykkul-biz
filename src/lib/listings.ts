@@ -21,6 +21,9 @@ export interface DbListing {
     description?: string; descriptionHtml?: string; priceFrom?: number; village?: string; type?: string;
     /** Owner-edited amenities and paid services; override the migrated ones when set. */
     free?: string[]; paid?: { name: string; price: number | null }[];
+    location?: { name: string; value: string }[]; locationNote?: string;
+    roomStock?: { name: string; value: string }[]; roomsNote?: string;
+    rooms?: { name: string; description: string; photos: string[]; prices: { period: string; price: number; per: string }[] }[];
   };
   legacy_id: number | null;
   created_at: string;

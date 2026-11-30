@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { AMENITY_OPTIONS } from "@/lib/amenities";
 import { RichEditor } from "./RichEditor";
+import { NameValueEditor, RoomsEditor, type NameValue, type RoomDraft } from "./StayDetailsEditor";
 import { useTranslations } from "next-intl";
 import { supabase, type Listing } from "@/lib/supabase";
 
@@ -34,22 +35,43 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
     (listing.data?.paid ?? []).map((p) => ({ name: p.name, price: p.price ? String(p.price) : "" })),
   );
   const [custom, setCustom] = useState("");
-  // Migrated listings: start from what the old site had, until the owner saves their own list.
+  const d = listing.data ?? {};
+  const toDraft = (rs: NonNullable<Listing["data"]["rooms"]>): RoomDraft[] =>
+    rs.map((r) => ({ name: r.name, description: r.description ?? "", photos: r.photos ?? [], prices: (r.prices ?? []).map((p) => ({ period: p.period, price: p.price ? String(p.price) : "", per: p.per ?? "" })) }));
+  const [location, setLocation] = useState<NameValue[]>(d.location ?? []);
+  const [locationNote, setLocationNote] = useState(d.locationNote ?? "");
+  const [stock, setStock] = useState<NameValue[]>(d.roomStock ?? []);
+  const [stockNote, setStockNote] = useState(d.roomsNote ?? "");
+  const [rooms, setRooms] = useState<RoomDraft[]>(toDraft(d.rooms ?? []));
+  // Migrated listings: each section starts from what the old site had, until the owner saves their own.
   useEffect(() => {
-    if (listing.data?.free || listing.data?.paid || listing.legacy_id == null) return;
+    if (listing.legacy_id == null) return;
     fetch(`/content/stays/${listing.slug}.json`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((st: { info?: { free?: string[]; paid?: { name: string; price: number | null }[] } } | null) => {
-        if (st?.info?.free) setFree(st.info.free);
-        if (st?.info?.paid) setPaid(st.info.paid.map((p) => ({ name: p.name, price: p.price ? String(p.price) : "" })));
+      .then((st: {
+        info?: { free?: string[]; paid?: { name: string; price: number | null }[]; location?: NameValue[]; locationNote?: string; rooms?: NameValue[]; roomsNote?: string };
+        rooms?: NonNullable<Listing["data"]["rooms"]>;
+      } | null) => {
+        if (!st) return;
+        const dd = listing.data ?? {};
+        if (!dd.free && !dd.paid) {
+          if (st.info?.free) setFree(st.info.free);
+          if (st.info?.paid) setPaid(st.info.paid.map((p) => ({ name: p.name, price: p.price ? String(p.price) : "" })));
+        }
+        if (!dd.location) { setLocation(st.info?.location ?? []); setLocationNote(st.info?.locationNote ?? ""); }
+        if (!dd.roomStock) { setStock(st.info?.rooms ?? []); setStockNote(st.info?.roomsNote ?? ""); }
+        if (!dd.rooms) setRooms(toDraft(st.rooms ?? []));
       })
       .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listing]);
   const toggle = (a: string) => setFree((xs) => (xs.includes(a) ? xs.filter((x) => x !== a) : [...xs, a]));
   const options = [...AMENITY_OPTIONS, ...free.filter((x) => !AMENITY_OPTIONS.includes(x))];
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
+
+  const clean = (rows: NameValue[]) => rows.filter((r) => r.name.trim()).map((r) => ({ name: r.name.trim(), value: r.value.trim() }));
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -68,6 +90,15 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
         priceFrom: Number.isFinite(price) ? price : undefined,
         free,
         paid: paid.filter((p) => p.name.trim()).map((p) => ({ name: p.name.trim(), price: parseInt(p.price.replace(/\D/g, ""), 10) || null })),
+        ...(listing.kind !== "driver" ? {
+          location: clean(location), locationNote: locationNote.trim() || undefined,
+          roomStock: clean(stock), roomsNote: stockNote.trim() || undefined,
+          rooms: rooms.filter((r) => r.name.trim()).map((r) => ({
+            name: r.name.trim(), description: r.description.trim(), photos: r.photos,
+            prices: r.prices.filter((p) => p.period.trim() || p.price.trim())
+              .map((p) => ({ period: p.period.trim(), price: parseInt(p.price.replace(/\D/g, ""), 10) || 0, per: p.per.trim() })),
+          })),
+        } : {}),
       },
     }).eq("id", listing.id).select().single();
     setBusy(false);
@@ -118,6 +149,9 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
         ))}
         <button type="button" className="btn sm ghost" onClick={() => setPaid([...paid, { name: "", price: "" }])}>{t("fPaidAdd")}</button>
       </fieldset>
+      <NameValueEditor title={t("fLocation")} rows={location} onRows={setLocation} note={locationNote} onNote={setLocationNote} namePh={t("fPlace")} valuePh={t("fDistance")} />
+      <NameValueEditor title={t("fStock")} rows={stock} onRows={setStock} note={stockNote} onNote={setStockNote} namePh={t("fStockName")} valuePh={t("fStockValue")} />
+      <RoomsEditor rooms={rooms} onRooms={setRooms} />
       </>}
       <div className="acc-actions">
         <button className="btn sm" disabled={busy}>{busy ? "…" : t("save")}</button>
