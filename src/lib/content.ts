@@ -115,6 +115,10 @@ export interface Article extends ArticleSummary {
 
 /* ---------- accessors ---------- */
 
+export interface Testimonial { id: number; author: string; date: string; about: string; text: string; photo: string | null }
+/** Thanks from the agency's clients on the old site (scripts/migrate/collect_testimonials.py). */
+export const getTestimonials = async () => (await readContent<Testimonial[]>("/content/testimonials.json")) ?? [];
+
 export const getVillages = async () => (await readContent<Village[]>("/content/villages.json")) ?? [];
 /* Migrated JSON + Supabase: owner edits and plans override the JSON; listings added on the new site are appended. */
 

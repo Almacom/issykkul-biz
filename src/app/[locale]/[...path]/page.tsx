@@ -9,10 +9,11 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import {
-  byPromotion, getArticle, getArticleIndex, getReviews, getStayIndex, getVillages, villageName, type Article, type ArticleSummary, type Review, type StaySummary,
+  byPromotion, getArticle, getArticleIndex, getReviews, getStayIndex, getTestimonials, getVillages, villageName, type Article, type ArticleSummary, type Review, type StaySummary,
 } from "@/lib/content";
 import { LANDINGS, landingStays } from "@/lib/landings";
 import { ArticleBody } from "@/components/ArticleBody";
+import { Testimonials } from "@/components/Testimonials";
 import { ArticleAlbums } from "@/components/ArticleAlbums";
 import { Photo } from "@/components/Photo";
 import { Scene } from "@/components/Scene";
@@ -241,6 +242,12 @@ export default async function TextPage({ params }: P) {
               </div>
             )}
             {article.html && !landing?.ownText && <ArticleBody html={cardsSection ? sectionIntro(article.html) : article.html} />}
+            {p === "/o-nas" && (
+              <Testimonials
+                items={await getTestimonials()}
+                stats={{ years: Math.max(17, new Date().getFullYear() - 2010), reviews: (await getStayIndex()).reduce((n, s) => n + (s.reviewCount || 0), 0) }}
+              />
+            )}
             {article.albums?.length ? <ArticleAlbums albums={article.albums} name={article.h1} /> : null}
             {cardsSection && (
               <div className="acards">

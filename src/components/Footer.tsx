@@ -7,7 +7,11 @@ export async function Footer() {
     <footer>
       <div className="wrap">
         <span>{t("about")}</span>
-        <Link href="/pricing">{t("owners")}</Link>
+        <span className="foot-links">
+          <Link href="/o-nas">{t("aboutUs")}</Link>
+          <Link href="/faq">FAQ</Link>
+          <Link href="/pricing">{t("owners")}</Link>
+        </span>
       </div>
     </footer>
   );

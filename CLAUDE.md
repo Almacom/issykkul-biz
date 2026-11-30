@@ -27,6 +27,7 @@ Owner works with Claude Code; explain changes in Russian.
 - Guide section pages (`/guide/ekskursii`, `/blog`…) show the intro text and article cards (photo + excerpt from the article index); sections without their own text still get a page.
 - Transfers (like bettertransfer.co): /transfers has one request form; tourists need no account and reach their request at /transfers/trip?t=TOKEN (also remembered in the browser). Drivers (listing kind=driver) see requests in /cabinet and send prices; sending needs an active paid "driver" plan. The tourist picks an offer, then both see each other's WhatsApp. All access goes through security-definer functions in `supabase/migrations/0007_transfers.sql` (tables have no public RLS). Telegram notifications via @IssykkulBizBot (`0008_telegram.sql`): token only in Supabase Vault, the DB sends messages with pg_net (new request → drivers, new price → tourist, chosen → driver). Telegram posts to /api/telegram, forwarded to `tg_webhook()` which checks the secret from `app_settings`. After the domain switch: update `app_settings.site_url` and run `select public.tg_set_webhook();`.
 - Site search: the header box goes to /search; `src/app/search-index.json/route.ts` builds a static index at build time (stays with village/amenities, articles by section) and `src/components/SiteSearch.tsx` searches it in the browser (Cyrillic/Latin-insensitive, `src/lib/search.ts`). The catalogue also has its own name filter (?q=) and sorting (?sort=).
+- «О нас» (`/o-nas`, old «Отзывы наших клиентов»): intro article + 270 agency testimonials from `public/content/testimonials.json` (`scripts/migrate/collect_testimonials.py`), rendered by `src/components/Testimonials.tsx`.
 - Photos: `Scene` component draws placeholder landscapes until real photos exist.
 
 ## Commands
@@ -38,4 +39,4 @@ Owner works with Claude Code; explain changes in Russian.
 - `npm run deploy` — build and deploy to Cloudflare (normally done automatically from GitHub)
 
 ## Launch target: 10 January 2027
-Remaining: translations EN/KY via Claude Haiku (owner agreed, ~$5–10), «О нас» page with the agency testimonials, one-click site rebuild from the admin panel (needs a Cloudflare token with Workers Builds access), owner photo upload, email notifications to info@ about new claims, request form for Start plan, switch DNS (domain is already on Cloudflare; Pro plan cancelled).
+Remaining: translations EN/KY via Claude Haiku (owner agreed, ~$5–10), one-click site rebuild from the admin panel (needs a Cloudflare token with Workers Builds access), owner photo upload, email notifications to info@ about new claims, request form for Start plan, switch DNS (domain is already on Cloudflare; Pro plan cancelled).

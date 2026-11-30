@@ -258,7 +258,8 @@
   },
   "footer": {
     "about": "© 2010–2027 Issykkul.Biz · Stays and transfers on Lake Issyk-Kul",
-    "owners": "For hosts and drivers"
+    "owners": "For hosts and drivers",
+    "aboutUs": "About us"
   },
   "som": "som",
   "reviews": {
@@ -626,5 +627,13 @@
     "resetConfirm": "Restore the original text? Your edits will be removed.",
     "deleteConfirm": "Delete this page?",
     "afterBuild": "Edits are stored in the database and reach the site with the next site update."
+  },
+  "about": {
+    "years": "helping with holidays on Issyk-Kul",
+    "yearsN": "{n} years",
+    "thanks": "thank-you notes from clients",
+    "reviews": "hotel reviews on the site",
+    "title": "What our clients say",
+    "more": "{n} more reviews"
   }
 }

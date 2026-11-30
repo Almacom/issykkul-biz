@@ -495,3 +495,19 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .rte-bar button:hover,.rte-bar button.on{background:var(--lake-soft)}
 .rte-area{padding:14px 16px;outline:none;font-size:16px}
 .rte-src{width:100%;border:0;padding:12px;font-family:ui-monospace,Menlo,monospace;font-size:13px;resize:vertical;outline:none;background:var(--surface);color:var(--ink)}
+
+/* «О нас»: stats and client testimonials */
+.about{display:grid;gap:18px}
+.about-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.about-stats div{border:1px solid var(--line);border-radius:var(--r);padding:18px;background:var(--surface);display:grid;gap:4px}
+.about-stats b{font-family:var(--f-display);font-size:clamp(24px,3vw,34px);color:var(--lake)}
+.about-stats span{color:var(--muted);font-size:14px}
+.tms{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.tm{border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;background:var(--surface);display:grid;gap:10px;align-content:start}
+.tm header{display:flex;gap:12px;align-items:center}
+.tm-ph{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;background:var(--lake-soft)}
+.tm-ini{display:grid;place-items:center;font-weight:800;color:var(--lake)}
+.tm p{margin:0;white-space:pre-line;font-size:15px;line-height:1.6}
+.more-reviews > .tms{margin-top:14px}
+.foot-links{display:flex;gap:16px;flex-wrap:wrap}
+@media (max-width:700px){.about-stats{grid-template-columns:1fr}.tms{grid-template-columns:1fr}}

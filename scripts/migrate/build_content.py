@@ -441,7 +441,7 @@ for p in pages:
     if p["kind"] != "page":
         continue
     new = MAP.get(p["url"].lower())
-    if not new or not re.match(r"^/(guide|blog|rasskazy|transfers/|stays/[^/]+/|faq$|terms$|otzyvy|chastnyy-sektor$|pansionaty$|sanatorii$|oteli|kottedzhi$|mini-pansionaty$|tsentry-otdykha$|gostevye-doma|vse-vklyucheno$|tseny$)", new):
+    if not new or not re.match(r"^/(guide|blog|rasskazy|transfers/|stays/[^/]+/|faq$|terms$|otzyvy|chastnyy-sektor$|pansionaty$|sanatorii$|oteli|kottedzhi$|mini-pansionaty$|tsentry-otdykha$|gostevye-doma|vse-vklyucheno$|tseny$|o-nas$)", new):
         continue
     raw_html = open(f"{CRAWL}/html/{crawl[p['url']]['file']}", encoding="utf-8", errors="ignore").read()
     i = raw_html.find('id="dnn_ContentPane"')
