@@ -459,7 +459,21 @@
     "fPer": "Per (person, room)",
     "fPriceAdd": "+ Price for a period",
     "fRoomAdd": "+ Add room",
-    "fRoomRemoveConfirm": "Delete this room with its prices?"
+    "fRoomRemoveConfirm": "Delete this room with its prices?",
+    "revPending": "Awaiting approval",
+    "revAll": "All reviews",
+    "revPickStay": "Choose a property…",
+    "revSearch": "Search by name or text",
+    "revNew": "new",
+    "revReset": "Restore original",
+    "revResetConfirm": "Restore the review as it was on the old site?",
+    "revAuthor": "Name",
+    "revRating": "Rating",
+    "revTitle": "Title",
+    "revText": "Review text",
+    "afterBuildReviews": "Edits appear on the site after the next build.",
+    "open": "Open on the site",
+    "edited": "edited"
   },
   "currency": {
     "label": "Currency",

@@ -1,5 +1,4 @@
 "use client";
-import { reviewPhotoUrl } from "@/lib/review-photos";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -8,14 +7,11 @@ import { PLAN_PRICES, formatSom } from "@/lib/data";
 import { useAccount } from "./useAccount";
 import { ListingEditor } from "./ListingEditor";
 import { PagesAdmin } from "./PagesAdmin";
+import { ReviewsAdmin, type PendingReview } from "./ReviewsAdmin";
 
 type Tab = "claims" | "pending" | "reviews" | "all" | "admins" | "pages";
 const TABS: Tab[] = ["all", "pages", "claims", "pending", "reviews", "admins"];
 
-interface PendingReview {
-  id: number; listing_slug: string; author: string; from_place: string | null; traveled_with: string | null;
-  stay_month: string | null; rating: number; title: string | null; text: string; created_at: string; photos?: string[];
-}
 
 export function Admin() {
   const t = useTranslations("account");
@@ -35,6 +31,7 @@ export function Admin() {
   const [claims, setClaims] = useState<Claim[]>([]);
   const [pending, setPending] = useState<Listing[]>([]);
   const [revs, setRevs] = useState<PendingReview[]>([]);
+  const [counts, setCounts] = useState({ all: 0, pages: 0, admins: 0, reviews: 0 });
 
   const load = useCallback(async () => {
     const sb = supabase();
@@ -44,6 +41,19 @@ export function Admin() {
       sb.from("reviews").select("*").eq("status", "pending").order("created_at"),
     ]);
     setRevs((rs as PendingReview[]) ?? []);
+    // numbers for the other tabs
+    const [all, admins, newPages, newReviews, idx, stays] = await Promise.all([
+      sb.from("listings").select("id", { count: "exact", head: true }),
+      sb.from("admin_emails").select("email", { count: "exact", head: true }),
+      sb.from("page_overrides").select("path", { count: "exact", head: true }).eq("is_new", true),
+      sb.from("reviews").select("id", { count: "exact", head: true }).eq("status", "published"),
+      fetch("/content/articles/index.json").then((r) => r.json()).catch(() => []) as Promise<unknown[]>,
+      fetch("/content/stays/index.json").then((r) => r.json()).catch(() => []) as Promise<{ reviewCount: number }[]>,
+    ]);
+    setCounts({
+      all: all.count ?? 0, admins: admins.count ?? 0, pages: idx.length + (newPages.count ?? 0),
+      reviews: stays.reduce((n, x) => n + (x.reviewCount || 0), 0) + (newReviews.count ?? 0),
+    });
     setClaims((cs as Claim[]) ?? []);
     setPending((ps as Listing[]) ?? []);
   }, []);
@@ -92,10 +102,10 @@ export function Admin() {
       <div className="acc-tabs">
         <button className={tab === "claims" ? "on" : ""} onClick={() => setTab("claims")}>{t("tabClaims")} ({claims.length})</button>
         <button className={tab === "pending" ? "on" : ""} onClick={() => setTab("pending")}>{t("tabPending")} ({pending.length})</button>
-        <button className={tab === "reviews" ? "on" : ""} onClick={() => setTab("reviews")}>{t("tabReviews")} ({revs.length})</button>
-        <button className={tab === "all" ? "on" : ""} onClick={() => setTab("all")}>{t("tabAll")}</button>
-        <button className={tab === "pages" ? "on" : ""} onClick={() => setTab("pages")}>{t("tabPages")}</button>
-        {isSuper && <button className={tab === "admins" ? "on" : ""} onClick={() => setTab("admins")}>{t("tabAdmins")}</button>}
+        <button className={tab === "reviews" ? "on" : ""} onClick={() => setTab("reviews")}>{t("tabReviews")} ({revs.length ? `${revs.length} / ` : ""}{counts.reviews.toLocaleString("ru-RU")})</button>
+        <button className={tab === "all" ? "on" : ""} onClick={() => setTab("all")}>{t("tabAll")} ({counts.all})</button>
+        <button className={tab === "pages" ? "on" : ""} onClick={() => setTab("pages")}>{t("tabPages")} ({counts.pages})</button>
+        {isSuper && <button className={tab === "admins" ? "on" : ""} onClick={() => setTab("admins")}>{t("tabAdmins")} ({counts.admins})</button>}
       </div>
 
       {tab === "claims" && (
@@ -133,35 +143,7 @@ export function Admin() {
         </section>
       )}
 
-      {tab === "reviews" && (
-        <section className="acc-sec">
-          {revs.length === 0 && <p className="muted">{t("empty")}</p>}
-          {revs.map((r) => (
-            <div key={r.id} className="acc-card">
-              <h3><Link href={`/stays/${r.listing_slug}`} target="_blank">{r.listing_slug}</Link> · {"★".repeat(r.rating)}<span className="muted">{"★".repeat(5 - r.rating)}</span></h3>
-              <p><b>{r.author}</b>{[r.from_place, r.traveled_with, r.stay_month].filter(Boolean).map((x) => ` · ${x}`).join("")}</p>
-              {r.title && <p><b>{r.title}</b></p>}
-              <p className="acc-quote">{r.text}</p>
-              {r.photos && r.photos.length > 0 && (
-                <div className="review-photos">
-                  {r.photos.map((k) => (
-                    <a key={k} href={reviewPhotoUrl(k)} target="_blank" rel="noopener">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={reviewPhotoUrl(k)} alt="" />
-                    </a>
-                  ))}
-                </div>
-              )}
-              <p className="muted small">{new Date(r.created_at).toLocaleString("ru-RU")}</p>
-              <div className="acc-actions">
-                <button className="btn sm" onClick={() => setReview(r.id, "published")}>{t("publish")}</button>
-                <button className="btn sm ghost" onClick={() => setReview(r.id, "rejected")}>{t("reject")}</button>
-              </div>
-            </div>
-          ))}
-          {revs.length > 0 && <p className="muted small">{t("reviewsHint")}</p>}
-        </section>
-      )}
+      {tab === "reviews" && <ReviewsAdmin uid={session.user.id} pending={revs} onDecide={setReview} total={counts.reviews} />}
 
       {tab === "all" && <AllListings uid={session.user.id} isSuper={isSuper} />}
       {tab === "admins" && isSuper && <Admins />}

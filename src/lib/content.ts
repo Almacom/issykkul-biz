@@ -10,7 +10,7 @@ import type { Locale } from "@/i18n/routing";
 import { sanitizeHtml } from "./sanitize";
 import { reviewFromDb } from "./review-photos";
 import { ARTICLE_FIELDS, INDEX_FIELDS, STAY_FIELDS, localize, translator } from "./i18n-content";
-import { effectivePlan, getDbListings, getDbReviews, getHiddenSlugs, getPageOverrides, textToHtml, visibleContacts, type DbListing, type DbReview } from "./listings";
+import { effectivePlan, getDbListings, getDbReviews, getHiddenSlugs, getPageOverrides, getReviewOverrides, textToHtml, visibleContacts, type DbListing, type DbReview } from "./listings";
 
 const memo = new Map<string, Promise<unknown>>();
 
@@ -169,7 +169,8 @@ export const getStayIndex = async (): Promise<StaySummary[]> => {
   const list = (base ?? []).filter((s) => !hidden.has(s.slug)).map((s) => applyDb(s, db.get(s.slug)));
   const known = new Set(list.map((s) => s.slug));
   for (const r of db.values()) if (r.kind === "stay" && !known.has(r.slug)) list.push(summaryFromDb(r));
-  return list.map((s) => withNewReviews(s, revs.get(s.slug)));
+  const edited = await editedReviewSlugs();
+  return Promise.all(list.map((s) => withEditedReviews(s, edited, revs.get(s.slug))));
 };
 
 export const getStayBySlug = async (slug: string, locale: Locale = "ru"): Promise<Stay | null> => {
@@ -227,13 +228,30 @@ export const getStayBySlug = async (slug: string, locale: Locale = "ru"): Promis
   }
   const c = visibleContacts(stay.plan, r ?? { whatsapp: base?.whatsapp });
   const revs = (await getDbReviews()).get(slug);
-  return { ...withNewReviews(stay, revs), whatsapp: c.whatsapp, telegram: c.telegram, phone: c.phone, directContacts: c.direct };
+  return { ...(await withEditedReviews(stay, await editedReviewSlugs(), revs)), whatsapp: c.whatsapp, telegram: c.telegram, phone: c.phone, directContacts: c.direct };
 };
 export const getReviews = async (slug: string): Promise<Review[]> => {
-  const [old, db] = await Promise.all([readContent<Review[]>(`/content/reviews/${slug}.json`), getDbReviews()]);
+  const [old, db, over] = await Promise.all([readContent<Review[]>(`/content/reviews/${slug}.json`), getDbReviews(), getReviewOverrides()]);
   const fresh: Review[] = (db.get(slug) ?? []).map(reviewFromDb);
-  return [...fresh, ...(old ?? [])];
+  // admin edits of migrated reviews: changed text / name / rating, or hidden
+  const edited = (old ?? []).flatMap((r) => {
+    const o = over.get(r.id);
+    if (!o) return [r];
+    if (o.hidden) return [];
+    return [{ ...r, author: o.author ?? r.author, title: o.title ?? r.title, text: o.text ?? r.text, rating: o.rating ?? r.rating }];
+  });
+  return [...fresh, ...edited];
 };
+
+/** Count and average rating from the reviews themselves, for stays whose migrated reviews an admin edited. */
+async function withEditedReviews<T extends StaySummary>(s: T, editedSlugs: Set<string>, revs: DbReview[] | undefined): Promise<T> {
+  if (!editedSlugs.has(s.slug)) return withNewReviews(s, revs);
+  const all = await getReviews(s.slug);
+  const rated = all.filter((r) => r.rating > 0);
+  const rating = rated.length ? Math.round((rated.reduce((n, r) => n + r.rating, 0) / rated.length) * 100) / 100 : null;
+  return { ...s, reviewCount: all.length, rating };
+}
+const editedReviewSlugs = async () => new Set([...(await getReviewOverrides()).values()].map((o) => o.listing_slug));
 const plainText = (h: string) => h.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 
 /** Migrated article index + admin edits (title, photo, hidden) + pages created in the admin panel. */

@@ -156,3 +156,29 @@ export function getPageOverrides(): Promise<Map<string, PageOverride>> {
   })();
   return pagesCache;
 }
+
+export interface ReviewOverride {
+  review_id: number; listing_slug: string; author: string | null; title: string | null; text: string | null;
+  rating: number | null; hidden: boolean;
+}
+
+let reviewOverridesCache: Promise<Map<number, ReviewOverride>> | null = null;
+
+/** Admin edits of migrated reviews (review_overrides), by review id. */
+export function getReviewOverrides(): Promise<Map<number, ReviewOverride>> {
+  reviewOverridesCache ??= (async () => {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/review_overrides?select=*&limit=10000`, {
+        cache: "force-cache",
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "x-build": STAMP },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return new Map(((await res.json()) as ReviewOverride[]).map((o) => [o.review_id, o]));
+    } catch (e) {
+      console.warn("[reviews] overrides unavailable:", e);
+      return new Map<number, ReviewOverride>();
+    }
+  })();
+  return reviewOverridesCache;
+}
