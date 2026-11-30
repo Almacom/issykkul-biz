@@ -399,7 +399,20 @@
     "reviewsHint": "Published reviews appear on the site after the next site update.",
     "fCar": "Car",
     "fSeats": "Seats",
-    "fPlate": "Plate number"
+    "fPlate": "Plate number",
+    "tabAdmins": "Admins",
+    "adminsLead": "These emails get rights when they sign in. A super admin can do everything, including naming admins and deleting listings.",
+    "adminAdd": "Add",
+    "adminAdded": "Saved. If the person has signed in before, the rights apply right away.",
+    "adminRemoveConfirm": "Remove rights from {email}?",
+    "delete": "Delete",
+    "deleteConfirm": "Delete “{name}” from the site? It disappears from all lists after the next site update.",
+    "role": {
+      "admin": "Admin",
+      "superadmin": "Super admin",
+      "owner": "Host",
+      "driver": "Driver"
+    }
   },
   "currency": {
     "label": "Currency",

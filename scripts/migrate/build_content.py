@@ -136,6 +136,8 @@ def strip_attrs(h):
     h = re.sub(r"<h1[^>]*>.*?</h1>", "", h, flags=re.S)
     for _ in range(3):
         h = re.sub(r"<(div|p|strong|b|em|ul|li)>\s*(&nbsp;)?\s*</\1>", "", h)
+    # "Назад" (back) links of the old site, some even pointing to "self.close ()"
+    h = re.sub(r"<a\b[^>]*>\s*(?:<[^>]+>\s*)*(?:«|&laquo;|&lt;&lt;|<<)?\s*[Нн]азад\s*(?:</(?:b|strong|span)>\s*)*</a>(\s*<br\s*/?>)?", "", h)
     h = re.sub(r"(<br\s*/?>\s*){3,}", "<br /><br />", h)
     return re.sub(r"\s+", " ", h).strip()
 

@@ -43,7 +43,7 @@ export interface Profile {
   phone: string | null;
   whatsapp: string | null;
   email: string | null;
-  role: "owner" | "driver" | "admin";
+  role: "owner" | "driver" | "admin" | "superadmin";
   tg_chat_id?: number | null;
 }
 

@@ -59,7 +59,7 @@ export function Cabinet() {
           <p className="muted">{session.user.email}</p>
         </div>
         <div className="acc-actions">
-          {profile?.role === "admin" && <Link className="btn sm sand" href="/admin">{t("admin")}</Link>}
+          {(profile?.role === "admin" || profile?.role === "superadmin") && <Link className="btn sm sand" href="/admin">{t("admin")}</Link>}
           <button className="btn sm ghost" onClick={() => supabase().auth.signOut()}>{t("signOut")}</button>
         </div>
       </div>

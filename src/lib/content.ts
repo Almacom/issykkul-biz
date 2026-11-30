@@ -7,7 +7,7 @@
  * - During `next build` / `next dev`: read from disk.
  */
 import type { Locale } from "@/i18n/routing";
-import { effectivePlan, getDbListings, getDbReviews, textToHtml, visibleContacts, type DbListing, type DbReview } from "./listings";
+import { effectivePlan, getDbListings, getDbReviews, getHiddenSlugs, textToHtml, visibleContacts, type DbListing, type DbReview } from "./listings";
 
 const memo = new Map<string, Promise<unknown>>();
 
@@ -152,15 +152,16 @@ function summaryFromDb(r: DbListing): StaySummary {
 }
 
 export const getStayIndex = async (): Promise<StaySummary[]> => {
-  const [base, db, revs] = await Promise.all([readContent<StaySummary[]>("/content/stays/index.json"), getDbListings(), getDbReviews()]);
-  const list = (base ?? []).map((s) => applyDb(s, db.get(s.slug)));
+  const [base, db, revs, hidden] = await Promise.all([readContent<StaySummary[]>("/content/stays/index.json"), getDbListings(), getDbReviews(), getHiddenSlugs()]);
+  const list = (base ?? []).filter((s) => !hidden.has(s.slug)).map((s) => applyDb(s, db.get(s.slug)));
   const known = new Set(list.map((s) => s.slug));
   for (const r of db.values()) if (r.kind === "stay" && !known.has(r.slug)) list.push(summaryFromDb(r));
   return list.map((s) => withNewReviews(s, revs.get(s.slug)));
 };
 
 export const getStayBySlug = async (slug: string): Promise<Stay | null> => {
-  const [base, db] = await Promise.all([readContent<Stay>(`/content/stays/${slug}.json`), getDbListings()]);
+  const [base, db, hidden] = await Promise.all([readContent<Stay>(`/content/stays/${slug}.json`), getDbListings(), getHiddenSlugs()]);
+  if (hidden.has(slug)) return null;
   const r = db.get(slug);
   if (!base && !(r && r.kind === "stay")) return null;
   const stay: Stay = base

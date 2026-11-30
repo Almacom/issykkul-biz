@@ -104,3 +104,26 @@ export function getDbReviews(): Promise<Map<string, DbReview[]>> {
   })();
   return reviewsCache;
 }
+
+let hiddenCache: Promise<Set<string>> | null = null;
+
+/** Listings an admin hid or deleted: migrated stays among them must disappear from the site too. */
+export function getHiddenSlugs(): Promise<Set<string>> {
+  hiddenCache ??= (async () => {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/hidden_listing_slugs`, {
+        method: "POST",
+        cache: "force-cache",
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", "x-build": STAMP },
+        body: "{}",
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return new Set((await res.json()) as string[]);
+    } catch (e) {
+      console.warn("[listings] hidden slugs unavailable:", e);
+      return new Set<string>();
+    }
+  })();
+  return hiddenCache;
+}

@@ -7,7 +7,7 @@ import { PLAN_PRICES, formatSom } from "@/lib/data";
 import { useAccount } from "./useAccount";
 import { ListingEditor } from "./ListingEditor";
 
-type Tab = "claims" | "pending" | "reviews" | "all";
+type Tab = "claims" | "pending" | "reviews" | "all" | "admins";
 
 interface PendingReview {
   id: number; listing_slug: string; author: string; from_place: string | null; traveled_with: string | null;
@@ -34,10 +34,12 @@ export function Admin() {
     setPending((ps as Listing[]) ?? []);
   }, []);
 
-  useEffect(() => { if (profile?.role === "admin") load(); }, [profile, load]);
+  const isAdmin = profile?.role === "admin" || profile?.role === "superadmin";
+  const isSuper = profile?.role === "superadmin";
+  useEffect(() => { if (isAdmin) load(); }, [isAdmin, load]);
 
   if (loading) return <p className="muted">…</p>;
-  if (!session || profile?.role !== "admin") return (
+  if (!session || !isAdmin) return (
     <div className="acc-box">
       <h1>{t("admin")}</h1>
       <p className="muted">{t("adminOnly")}</p>
@@ -74,6 +76,7 @@ export function Admin() {
         <button className={tab === "pending" ? "on" : ""} onClick={() => setTab("pending")}>{t("tabPending")} ({pending.length})</button>
         <button className={tab === "reviews" ? "on" : ""} onClick={() => setTab("reviews")}>{t("tabReviews")} ({revs.length})</button>
         <button className={tab === "all" ? "on" : ""} onClick={() => setTab("all")}>{t("tabAll")}</button>
+        {isSuper && <button className={tab === "admins" ? "on" : ""} onClick={() => setTab("admins")}>{t("tabAdmins")}</button>}
       </div>
 
       {tab === "claims" && (
@@ -131,12 +134,68 @@ export function Admin() {
         </section>
       )}
 
-      {tab === "all" && <AllListings uid={session.user.id} />}
+      {tab === "all" && <AllListings uid={session.user.id} isSuper={isSuper} />}
+      {tab === "admins" && isSuper && <Admins />}
     </div>
   );
 }
 
-function AllListings({ uid }: { uid: string }) {
+function Admins() {
+  const t = useTranslations("account");
+  const [rows, setRows] = useState<{ email: string; role: string }[]>([]);
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState("admin");
+  const [msg, setMsg] = useState("");
+  const load = useCallback(async () => {
+    const { data } = await supabase().from("admin_emails").select("email, role").order("email");
+    setRows((data as { email: string; role: string }[]) ?? []);
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  async function add(e: React.FormEvent) {
+    e.preventDefault();
+    const em = email.trim().toLowerCase();
+    if (!em.includes("@")) return;
+    const sb = supabase();
+    const { error } = await sb.from("admin_emails").upsert({ email: em, role });
+    if (!error) await sb.rpc("set_user_role", { p_email: em, p_role: role }); // if the person has already signed in
+    setMsg(error ? error.message : t("adminAdded"));
+    setEmail("");
+    load();
+  }
+  async function remove(em: string) {
+    if (!confirm(t("adminRemoveConfirm", { email: em }))) return;
+    const sb = supabase();
+    await sb.from("admin_emails").delete().eq("email", em);
+    await sb.rpc("set_user_role", { p_email: em, p_role: "owner" });
+    load();
+  }
+
+  return (
+    <section className="acc-sec">
+      <p className="muted">{t("adminsLead")}</p>
+      <ul className="acc-list">
+        {rows.map((r) => (
+          <li key={r.email} style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "center" }}>
+            <span><b>{r.email}</b> · {t(`role.${r.role}`)}</span>
+            <button className="btn sm ghost" onClick={() => remove(r.email)}>{t("remove")}</button>
+          </li>
+        ))}
+      </ul>
+      <form className="acc-inline" onSubmit={add} style={{ maxWidth: 640 }}>
+        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@example.com" />
+        <select value={role} onChange={(e) => setRole(e.target.value)} className="f-search" style={{ maxWidth: 170 }}>
+          <option value="admin">{t("role.admin")}</option>
+          <option value="superadmin">{t("role.superadmin")}</option>
+        </select>
+        <button className="btn sm">{t("adminAdd")}</button>
+      </form>
+      {msg && <p className="muted small">{msg}</p>}
+    </section>
+  );
+}
+
+function AllListings({ uid, isSuper }: { uid: string; isSuper: boolean }) {
   const t = useTranslations("account");
   const tp = useTranslations("pricing.plans");
   const [q, setQ] = useState("");
@@ -152,6 +211,20 @@ function AllListings({ uid }: { uid: string }) {
   }, []);
 
   useEffect(() => { search(""); }, [search]);
+
+  async function setVisible(l: Listing, show: boolean) {
+    const { data, error } = await supabase().from("listings").update({ status: show ? "published" : "hidden" }).eq("id", l.id).select().single();
+    if (error) alert(error.message); else replace(data as Listing);
+  }
+  // Migrated listings also live in the site's files: "delete" hides them for good; new ones are removed from the DB.
+  async function removeListing(l: Listing) {
+    if (!confirm(t("deleteConfirm", { name: l.name }))) return;
+    const sb = supabase();
+    const { error } = l.legacy_id != null
+      ? await sb.from("listings").update({ status: "hidden" }).eq("id", l.id)
+      : await sb.from("listings").delete().eq("id", l.id);
+    if (error) alert(error.message); else setRows((xs) => (l.legacy_id != null ? xs.map((x) => (x.id === l.id ? { ...x, status: "hidden" } : x)) : xs.filter((x) => x.id !== l.id)));
+  }
   const replace = (l: Listing) => setRows((xs) => xs.map((x) => (x.id === l.id ? l : x)));
 
   return (
@@ -172,6 +245,8 @@ function AllListings({ uid }: { uid: string }) {
               </p>
             </div>
             <div className="acc-actions">
+              <button className="btn sm ghost" onClick={() => setVisible(l, l.status !== "published")}>{l.status === "published" ? t("hide") : t("publish")}</button>
+              {isSuper && <button className="btn sm ghost" onClick={() => removeListing(l)}>{t("delete")}</button>}
               <button className="btn sm ghost" onClick={() => setOpen(open?.id === l.id && open.mode === "plan" ? null : { id: l.id, mode: "plan" })}>{t("addPlan")}</button>
               <button className="btn sm" onClick={() => setOpen(open?.id === l.id && open.mode === "edit" ? null : { id: l.id, mode: "edit" })}>{t("edit")}</button>
             </div>
