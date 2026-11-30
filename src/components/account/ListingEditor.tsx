@@ -151,7 +151,7 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
       </fieldset>
       <NameValueEditor title={t("fLocation")} rows={location} onRows={setLocation} note={locationNote} onNote={setLocationNote} namePh={t("fPlace")} valuePh={t("fDistance")} />
       <NameValueEditor title={t("fStock")} rows={stock} onRows={setStock} note={stockNote} onNote={setStockNote} namePh={t("fStockName")} valuePh={t("fStockValue")} />
-      <RoomsEditor rooms={rooms} onRooms={setRooms} />
+      <RoomsEditor slug={listing.slug} rooms={rooms} onRooms={setRooms} />
       </>}
       <div className="acc-actions">
         <button className="btn sm" disabled={busy}>{busy ? "…" : t("save")}</button>

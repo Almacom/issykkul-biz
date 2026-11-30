@@ -603,3 +603,14 @@ input[type=range]{width:100%;accent-color:var(--lake)}
 .prose a.teaser > span{padding:12px 14px 16px;display:grid;gap:6px}
 .prose a.teaser b{font-size:17px;line-height:1.3;color:var(--lake)}
 .prose a.teaser span span{color:var(--muted);font-size:14px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* listing editor: room photos */
+.pe-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pe-item{position:relative;width:120px;height:90px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.pe-item img{width:100%;height:100%;object-fit:cover;display:block}
+.pe-main{position:absolute;left:4px;top:4px;background:var(--lake);color:#fff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px}
+.pe-tools{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;background:linear-gradient(transparent,rgba(0,0,0,.55));padding:14px 4px 4px}
+.pe-tools button{border:0;background:rgba(255,255,255,.9);border-radius:6px;width:26px;height:22px;font-size:12px;cursor:pointer;padding:0}
+.pe-tools button:disabled{opacity:.35;cursor:default}
+.pe-add{width:120px;height:90px;border:1.5px dashed var(--line);border-radius:8px;display:grid;place-items:center;font-size:26px;color:var(--muted);cursor:pointer}
+.pe-add input{display:none}

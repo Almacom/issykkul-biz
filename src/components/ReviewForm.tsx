@@ -2,23 +2,9 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
+import { shrinkImage } from "@/lib/image";
 
 const MAX_PHOTOS = 6;
-
-/** Phone photos are large: scale to at most 1600 px and re-encode as JPEG (well under the 3 MB bucket limit). */
-async function shrink(file: File): Promise<Blob | null> {
-  try {
-    const bmp = await createImageBitmap(file);
-    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
-    const c = document.createElement("canvas");
-    c.width = Math.round(bmp.width * k);
-    c.height = Math.round(bmp.height * k);
-    c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
-    return await new Promise((res) => c.toBlob((b) => res(b), "image/jpeg", 0.85));
-  } catch {
-    return null;
-  }
-}
 
 /** Tourist review form on the stay page. Reviews are stored as "pending" and appear after the admin approves them. */
 export function ReviewForm({ slug }: { slug: string }) {
@@ -35,7 +21,7 @@ export function ReviewForm({ slug }: { slug: string }) {
     const room = MAX_PHOTOS - photos.length;
     const picked = [...files].filter((f) => f.type.startsWith("image/")).slice(0, room);
     if (files.length > room) setErr(t("photosMax", { n: MAX_PHOTOS }));
-    const ready = (await Promise.all(picked.map(shrink))).filter((b): b is Blob => !!b);
+    const ready = (await Promise.all(picked.map((f) => shrinkImage(f)))).filter((b): b is Blob => !!b);
     setPhotos((xs) => [...xs, ...ready.map((blob) => ({ blob, url: URL.createObjectURL(blob) }))]);
   };
   // the "Have you stayed here?" link at the top points to #write-review: open the form

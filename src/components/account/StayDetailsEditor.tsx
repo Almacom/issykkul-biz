@@ -1,5 +1,13 @@
 "use client";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { supabase } from "@/lib/supabase";
+import { SUPABASE_URL } from "@/lib/supabase-config";
+import { shrinkImage } from "@/lib/image";
+
+const IMAGE_BASE = process.env.NEXT_PUBLIC_IMAGE_BASE ?? "https://img.issykkul.biz";
+/** Migrated photos are paths on the photo host (/portals/…); uploaded ones are full Storage URLs. */
+const photoSrc = (p: string) => (p.startsWith("http") ? p : IMAGE_BASE + p);
 
 export type NameValue = { name: string; value: string };
 export type RoomDraft = { name: string; description: string; photos: string[]; prices: { period: string; price: string; per: string }[] };
@@ -27,7 +35,7 @@ export function NameValueEditor({ title, rows, onRows, note, onNote, namePh, val
 }
 
 /** Rooms with their description and seasonal prices; photos are kept as they are. */
-export function RoomsEditor({ rooms, onRooms }: { rooms: RoomDraft[]; onRooms: (r: RoomDraft[]) => void }) {
+export function RoomsEditor({ slug, rooms, onRooms }: { slug: string; rooms: RoomDraft[]; onRooms: (r: RoomDraft[]) => void }) {
   const t = useTranslations("account");
   const upd = (i: number, patch: Partial<RoomDraft>) => onRooms(rooms.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const move = (i: number, d: -1 | 1) => {
@@ -49,7 +57,7 @@ export function RoomsEditor({ rooms, onRooms }: { rooms: RoomDraft[]; onRooms: (
             <button type="button" className="btn sm ghost" onClick={() => { if (confirm(t("fRoomRemoveConfirm"))) onRooms(rooms.filter((_, j) => j !== i)); }} aria-label={t("remove")}>✕</button>
           </div>
           <textarea rows={3} value={r.description} onChange={(e) => upd(i, { description: e.target.value })} placeholder={t("fRoomDescription")} />
-          {r.photos.length > 0 && <p className="muted small" style={{ margin: 0 }}>{t("fRoomPhotos", { n: r.photos.length })}</p>}
+          <PhotosEditor slug={slug} photos={r.photos} onPhotos={(photos) => upd(i, { photos })} />
           <div className="acc-prices">
             {r.prices.map((p, k) => (
               <div key={k} className="acc-price">
@@ -65,5 +73,60 @@ export function RoomsEditor({ rooms, onRooms }: { rooms: RoomDraft[]; onRooms: (
       ))}
       <button type="button" className="btn sm ghost" onClick={() => onRooms([...rooms, { name: "", description: "", photos: [], prices: [{ period: "", price: "", per: "" }] }])}>{t("fRoomAdd")}</button>
     </fieldset>
+  );
+}
+
+/** Photos of one room: reorder, remove, upload new ones (Storage bucket "listing-photos", folder = listing slug). */
+export function PhotosEditor({ slug, photos, onPhotos }: { slug: string; photos: string[]; onPhotos: (p: string[]) => void }) {
+  const t = useTranslations("account");
+  const [busy, setBusy] = useState(0);
+  const [err, setErr] = useState("");
+  const move = (i: number, d: -1 | 1) => {
+    const j = i + d;
+    if (j < 0 || j >= photos.length) return;
+    const next = [...photos];
+    [next[i], next[j]] = [next[j], next[i]];
+    onPhotos(next);
+  };
+  async function upload(files: FileList | null) {
+    if (!files?.length) return;
+    setErr("");
+    const list = [...files].filter((f) => f.type.startsWith("image/"));
+    setBusy(list.length);
+    const added: string[] = [];
+    for (const f of list) {
+      const blob = await shrinkImage(f);
+      if (blob) {
+        const key = `${slug}/${crypto.randomUUID()}.jpg`;
+        const { error } = await supabase().storage.from("listing-photos").upload(key, blob, { contentType: "image/jpeg" });
+        if (error) setErr(error.message);
+        else added.push(`${SUPABASE_URL}/storage/v1/object/public/listing-photos/${key}`);
+      }
+      setBusy((n) => n - 1);
+    }
+    onPhotos([...photos, ...added]);
+  }
+  return (
+    <div>
+      <span className="muted small">{t("fRoomPhotos", { n: photos.length })}</span>
+      <div className="pe-grid">
+        {photos.map((p, i) => (
+          <span key={p} className="pe-item">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photoSrc(p)} alt="" loading="lazy" />
+            {i === 0 && <span className="pe-main">{t("fMainPhoto")}</span>}
+            <span className="pe-tools">
+              <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label="←">←</button>
+              <button type="button" onClick={() => move(i, 1)} disabled={i === photos.length - 1} aria-label="→">→</button>
+              <button type="button" onClick={() => onPhotos(photos.filter((_, j) => j !== i))} aria-label={t("remove")}>✕</button>
+            </span>
+          </span>
+        ))}
+        <label className="pe-add">{busy ? `… ${busy}` : "＋"}
+          <input type="file" accept="image/*" multiple disabled={busy > 0} onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
+        </label>
+      </div>
+      {err && <p className="acc-error" style={{ margin: "6px 0 0" }}>{err}</p>}
+    </div>
   );
 }

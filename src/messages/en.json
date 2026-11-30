@@ -454,7 +454,7 @@
     "fRooms": "Rooms and prices",
     "fRoomName": "Room name",
     "fRoomDescription": "Description: what the room has",
-    "fRoomPhotos": "Photos: {n} (uploading new photos — soon)",
+    "fRoomPhotos": "Photos: {n}. The first is the main one; use the arrows to reorder, ＋ to upload.",
     "fPriceSom": "Price, som",
     "fPer": "Per (person, room)",
     "fPriceAdd": "+ Price for a period",
@@ -473,7 +473,8 @@
     "revText": "Review text",
     "afterBuildReviews": "Edits appear on the site after the next build.",
     "open": "Open on the site",
-    "edited": "edited"
+    "edited": "edited",
+    "fMainPhoto": "main"
   },
   "currency": {
     "label": "Currency",
