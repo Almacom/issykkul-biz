@@ -4,11 +4,38 @@
  */
 
 /** Typical pick-up / drop-off points; the form also accepts any free text. */
-export const TRANSFER_PLACES = [
-  "Аэропорт Манас (Бишкек)", "Бишкек", "Аэропорт Алматы", "Алматы", "Аэропорт Иссык-Куль (Тамчы)",
-  "Чолпон-Ата", "Бостери", "Каракол", "Балыкчы", "Тамчы", "Чок-Тал", "Кара-Ой", "Булан-Сёгётту",
-  "Ананьево", "Тамга", "Бокомбаево", "Каджы-Сай", "Джети-Огуз", "Каракол (горнолыжная база)",
+/** Places offered in the request form. Requests store the Russian name (drivers read it); visitors see their language. */
+export const PLACES: { ru: string; en: string; ky: string }[] = [
+  { ru: "Аэропорт Манас (Бишкек)", en: "Manas Airport (Bishkek)", ky: "Манас аэропорту (Бишкек)" },
+  { ru: "Бишкек", en: "Bishkek", ky: "Бишкек" },
+  { ru: "Аэропорт Алматы", en: "Almaty Airport", ky: "Алматы аэропорту" },
+  { ru: "Алматы", en: "Almaty", ky: "Алматы" },
+  { ru: "Аэропорт Иссык-Куль (Тамчы)", en: "Issyk-Kul Airport (Tamchy)", ky: "Ысык-Көл аэропорту (Тамчы)" },
+  { ru: "Чолпон-Ата", en: "Cholpon-Ata", ky: "Чолпон-Ата" },
+  { ru: "Бостери", en: "Bosteri", ky: "Бостери" },
+  { ru: "Каракол", en: "Karakol", ky: "Каракол" },
+  { ru: "Балыкчы", en: "Balykchy", ky: "Балыкчы" },
+  { ru: "Тамчы", en: "Tamchy", ky: "Тамчы" },
+  { ru: "Чок-Тал", en: "Chok-Tal", ky: "Чок-Тал" },
+  { ru: "Кара-Ой", en: "Kara-Oi", ky: "Кара-Ой" },
+  { ru: "Булан-Сёгётту", en: "Bulan-Sogottu", ky: "Булан-Сөгөттү" },
+  { ru: "Ананьево", en: "Ananyevo", ky: "Ананьево" },
+  { ru: "Тамга", en: "Tamga", ky: "Тамга" },
+  { ru: "Бокомбаево", en: "Bokonbaevo", ky: "Боконбаев" },
+  { ru: "Каджы-Сай", en: "Kaji-Say", ky: "Кажы-Сай" },
+  { ru: "Джети-Огуз", en: "Jeti-Oguz", ky: "Жети-Өгүз" },
+  { ru: "Каракол (горнолыжная база)", en: "Karakol (ski base)", ky: "Каракол (тоо лыжа базасы)" },
 ];
+export const TRANSFER_PLACES = PLACES.map((p) => p.ru);
+
+type Lang = "ru" | "en" | "ky";
+/** Russian name → the visitor's language (free text stays as typed). */
+export const placeLabel = (name: string, locale: string) => PLACES.find((p) => p.ru === name)?.[locale as Lang] ?? name;
+/** What the visitor typed or picked → the Russian name stored in the request (if it is one of ours). */
+export const placeCanonical = (label: string) => {
+  const s = label.trim().toLowerCase();
+  return PLACES.find((p) => [p.ru, p.en, p.ky].some((x) => x.toLowerCase() === s))?.ru ?? label.trim();
+};
 
 /** Popular routes: approximate distance and driving time (shown as a guide, prices come from drivers). */
 export const TRANSFER_ROUTES: { from: string; to: string; km: number; hours: string }[] = [

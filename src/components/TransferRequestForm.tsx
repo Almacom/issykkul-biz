@@ -1,18 +1,19 @@
 "use client";
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
-import { TRANSFER_PLACES, saveMyTrip } from "@/lib/transfers";
+import { PLACES, placeCanonical, placeLabel, saveMyTrip } from "@/lib/transfers";
 
 const TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
 
 /** One request → drivers reply with prices. Calls the public Supabase function create_transfer_request. */
 export function TransferRequestForm({ initialFrom = "", initialTo = "" }: { initialFrom?: string; initialTo?: string }) {
   const t = useTranslations("tr");
+  const locale = useLocale() as "ru" | "en" | "ky";
   const router = useRouter();
   const today = new Date().toISOString().slice(0, 10);
-  const [f, setF] = useState({ from: initialFrom, to: initialTo, date: "", time: "", passengers: "2", name: "", whatsapp: "", email: "", note: "" });
+  const [f, setF] = useState({ from: placeLabel(initialFrom, locale), to: placeLabel(initialTo, locale), date: "", time: "", passengers: "2", name: "", whatsapp: "", email: "", note: "" });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
@@ -25,7 +26,7 @@ export function TransferRequestForm({ initialFrom = "", initialTo = "" }: { init
       method: "POST",
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        p_from: f.from, p_to: f.to, p_date: f.date, p_time: f.time, p_passengers: Number(f.passengers),
+        p_from: placeCanonical(f.from), p_to: placeCanonical(f.to), p_date: f.date, p_time: f.time, p_passengers: Number(f.passengers),
         p_note: f.note, p_name: f.name, p_whatsapp: f.whatsapp, p_email: f.email || null,
       }),
     }).catch(() => null);
@@ -37,13 +38,13 @@ export function TransferRequestForm({ initialFrom = "", initialTo = "" }: { init
       return;
     }
     const { code, token } = data[0] as { code: string; token: string };
-    saveMyTrip({ code, token, from: f.from, to: f.to, date: f.date });
+    saveMyTrip({ code, token, from: placeCanonical(f.from), to: placeCanonical(f.to), date: f.date });
     router.push(`/transfers/trip?t=${token}`);
   }
 
   return (
     <form onSubmit={send} className="tr-form">
-      <datalist id="tr-places">{TRANSFER_PLACES.map((p) => <option key={p} value={p} />)}</datalist>
+      <datalist id="tr-places">{PLACES.map((p) => <option key={p.ru} value={p[locale]} />)}</datalist>
       <div className="tr-grid">
         <label className="tr-wide">{t("from")}<input required list="tr-places" value={f.from} onChange={set("from")} placeholder={t("fromPh")} /></label>
         <label className="tr-wide">{t("to")}<input required list="tr-places" value={f.to} onChange={set("to")} placeholder={t("toPh")} /></label>

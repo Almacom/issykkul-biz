@@ -1,10 +1,10 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
-import { saveMyTrip } from "@/lib/transfers";
+import { placeLabel, saveMyTrip } from "@/lib/transfers";
 import { useMoney } from "./Currency";
 
 interface Offer {
@@ -29,6 +29,7 @@ async function rpc<T>(fn: string, body: object): Promise<T> {
 /** The tourist's request page (/transfers/trip?t=TOKEN): offers cheapest first, choose a driver, see their contacts. */
 export function TripView() {
   const t = useTranslations("tr");
+  const locale = useLocale();
   const money = useMoney();
   const token = useSearchParams().get("t") ?? "";
   const [trip, setTrip] = useState<Trip | null | undefined>(undefined);
@@ -77,7 +78,7 @@ export function TripView() {
           <span className="trip-code">{trip.code}</span>
           <span className={`tag tr-${trip.status}`}>{t(`status.${trip.status}`)}</span>
         </div>
-        <div className="trip-route"><b>{trip.from}</b><span aria-hidden="true">→</span><b>{trip.to}</b></div>
+        <div className="trip-route"><b>{placeLabel(trip.from, locale)}</b><span aria-hidden="true">→</span><b>{placeLabel(trip.to, locale)}</b></div>
         <div className="trip-meta">
           <span>{date}{trip.time ? `, ${trip.time}` : ""}</span>
           <span>{t("paxN", { n: trip.passengers })}</span>

@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { getArticleIndex } from "@/lib/content";
-import { TRANSFER_ROUTES } from "@/lib/transfers";
+import { TRANSFER_ROUTES, placeLabel } from "@/lib/transfers";
 import { TransferRequestForm } from "@/components/TransferRequestForm";
 import { TransferFormFromUrl } from "@/components/TransferFormFromUrl";
 import { MyTrips } from "@/components/MyTrips";
@@ -57,8 +57,8 @@ export default async function TransfersPage({ params }: { params: Promise<{ loca
           <div className="tr-routes">
             {TRANSFER_ROUTES.map((r) => (
               <Link key={r.from + r.to} className="tr-route" href={{ pathname: "/transfers", query: { from: r.from, to: r.to } }}>
-                <span className="muted small">{r.from}</span>
-                <b>→ {r.to}</b>
+                <span className="muted small">{placeLabel(r.from, locale)}</span>
+                <b>→ {placeLabel(r.to, locale)}</b>
                 <span className="muted small">{t("kmHours", { km: r.km, h: r.hours })}</span>
                 <span className="tr-route-cta">{t("getPrices")} →</span>
               </Link>
