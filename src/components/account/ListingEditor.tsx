@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { AMENITY_OPTIONS } from "@/lib/amenities";
+import { RichEditor } from "./RichEditor";
 import { useTranslations } from "next-intl";
 import { supabase, type Listing } from "@/lib/supabase";
 
@@ -12,12 +13,22 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
     whatsapp: listing.whatsapp ?? "",
     telegram: listing.telegram ?? "",
     phone: listing.phone ?? "",
-    description: listing.data?.description ?? "",
+    description: "",
     priceFrom: listing.data?.priceFrom ? String(listing.data.priceFrom) : "",
     car: listing.data?.car ?? "",
     seats: listing.data?.seats ?? "",
     plate: listing.data?.plate ?? "",
   });
+  // description: rich HTML (owner's own, else the old site's text, loaded below)
+  const [descHtml, setDescHtml] = useState<string | null>(
+    listing.data?.descriptionHtml ?? (listing.data?.description ? listing.data.description.split(/\n{2,}/).map((p) => `<p>${p}</p>`).join("") : null),
+  );
+  useEffect(() => {
+    if (descHtml !== null) return;
+    if (listing.legacy_id == null) { setDescHtml(""); return; }
+    fetch(`/content/stays/${listing.slug}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      .then((st: { descriptionHtml?: string } | null) => setDescHtml(st?.descriptionHtml ?? ""));
+  }, [descHtml, listing]);
   const [free, setFree] = useState<string[]>(listing.data?.free ?? []);
   const [paid, setPaid] = useState<{ name: string; price: string }[]>(
     (listing.data?.paid ?? []).map((p) => ({ name: p.name, price: p.price ? String(p.price) : "" })),
@@ -51,7 +62,8 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
       phone: f.phone.trim() || null,
       data: {
         ...listing.data,
-        description: f.description.trim() || undefined,
+        description: undefined,
+        descriptionHtml: descHtml || undefined,
         ...(listing.kind === "driver" ? { car: f.car.trim() || undefined, seats: f.seats.trim() || undefined, plate: f.plate.trim() || undefined } : {}),
         priceFrom: Number.isFinite(price) ? price : undefined,
         free,
@@ -80,7 +92,8 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
       ) : (
         <label>{t("fPrice")}<input inputMode="numeric" value={f.priceFrom} onChange={set("priceFrom")} placeholder="2000" /></label>
       )}
-      <label>{t("fDescription")}<textarea rows={5} value={f.description} onChange={set("description")} /></label>
+      <label>{t("fDescription")}</label>
+      {descHtml === null ? <p className="muted">…</p> : <RichEditor key={listing.id} value={descHtml} onChange={setDescHtml} minHeight={200} />}
       {listing.kind !== "driver" && <>
       <fieldset className="acc-fs">
         <legend>{t("fFree")}</legend>

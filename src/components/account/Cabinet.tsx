@@ -14,6 +14,7 @@ const AGENCY_WA = "996505581681";
 export function Cabinet() {
   const t = useTranslations("account");
   const tp = useTranslations("pricing.plans");
+  const locale = useLocale();
   const { session, profile, loading } = useAccount();
   const [listings, setListings] = useState<Listing[]>([]);
   const [claims, setClaims] = useState<Claim[]>([]);
@@ -49,6 +50,8 @@ export function Cabinet() {
     </div>
   );
 
+  const isAdmin = profile?.role === "admin" || profile?.role === "superadmin";
+  const adminHref = locale === "ru" ? "/admin" : `/${locale}/admin`;
   const replace = (l: Listing) => setListings((xs) => xs.map((x) => (x.id === l.id ? l : x)));
 
   return (
@@ -63,6 +66,18 @@ export function Cabinet() {
           <button className="btn sm ghost" onClick={() => supabase().auth.signOut()}>{t("signOut")}</button>
         </div>
       </div>
+
+      {isAdmin && (
+        <section className="acc-sec">
+          <h2>{t("manageSite")}</h2>
+          <div className="admin-tiles">
+            {([["all", "tabAll"], ["pages", "tabPages"], ["claims", "tabClaims"], ["pending", "tabPending"], ["reviews", "tabReviews"]] as const).map(([h, k]) => (
+              <a key={h} className="admin-tile" href={`${adminHref}#${h}`}>{t(k)}</a>
+            ))}
+            {profile?.role === "superadmin" && <a className="admin-tile" href={`${adminHref}#admins`}>{t("tabAdmins")}</a>}
+          </div>
+        </section>
+      )}
 
       <section className="acc-sec">
         <h2>{t("myListings")}</h2>

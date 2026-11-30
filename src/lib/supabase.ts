@@ -29,7 +29,7 @@ export interface Listing {
   telegram: string | null;
   phone: string | null;
   data: {
-    description?: string; priceFrom?: number; village?: string; type?: string;
+    description?: string; descriptionHtml?: string; priceFrom?: number; village?: string; type?: string;
     free?: string[]; paid?: { name: string; price: number | null }[];
     car?: string; seats?: string; plate?: string;
   };

@@ -6,8 +6,10 @@ import { supabase, type Claim, type Listing, type ListingPlan, type ListingStatu
 import { PLAN_PRICES, formatSom } from "@/lib/data";
 import { useAccount } from "./useAccount";
 import { ListingEditor } from "./ListingEditor";
+import { PagesAdmin } from "./PagesAdmin";
 
-type Tab = "claims" | "pending" | "reviews" | "all" | "admins";
+type Tab = "claims" | "pending" | "reviews" | "all" | "admins" | "pages";
+const TABS: Tab[] = ["all", "pages", "claims", "pending", "reviews", "admins"];
 
 interface PendingReview {
   id: number; listing_slug: string; author: string; from_place: string | null; traveled_with: string | null;
@@ -17,7 +19,18 @@ interface PendingReview {
 export function Admin() {
   const t = useTranslations("account");
   const { session, profile, loading } = useAccount();
-  const [tab, setTab] = useState<Tab>("claims");
+  const [tab, setTabState] = useState<Tab>("all");
+  // /admin#pages etc. opens a tab directly (links from the dashboard)
+  useEffect(() => {
+    const fromHash = () => {
+      const h = location.hash.slice(1) as Tab;
+      if (TABS.includes(h)) setTabState(h);
+    };
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+    return () => window.removeEventListener("hashchange", fromHash);
+  }, []);
+  const setTab = (x: Tab) => { setTabState(x); history.replaceState(null, "", `#${x}`); };
   const [claims, setClaims] = useState<Claim[]>([]);
   const [pending, setPending] = useState<Listing[]>([]);
   const [revs, setRevs] = useState<PendingReview[]>([]);
@@ -76,6 +89,7 @@ export function Admin() {
         <button className={tab === "pending" ? "on" : ""} onClick={() => setTab("pending")}>{t("tabPending")} ({pending.length})</button>
         <button className={tab === "reviews" ? "on" : ""} onClick={() => setTab("reviews")}>{t("tabReviews")} ({revs.length})</button>
         <button className={tab === "all" ? "on" : ""} onClick={() => setTab("all")}>{t("tabAll")}</button>
+        <button className={tab === "pages" ? "on" : ""} onClick={() => setTab("pages")}>{t("tabPages")}</button>
         {isSuper && <button className={tab === "admins" ? "on" : ""} onClick={() => setTab("admins")}>{t("tabAdmins")}</button>}
       </div>
 
@@ -136,6 +150,7 @@ export function Admin() {
 
       {tab === "all" && <AllListings uid={session.user.id} isSuper={isSuper} />}
       {tab === "admins" && isSuper && <Admins />}
+      {tab === "pages" && <PagesAdmin uid={session.user.id} />}
     </div>
   );
 }

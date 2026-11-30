@@ -18,7 +18,7 @@ export interface DbListing {
   telegram: string | null;
   phone: string | null;
   data: {
-    description?: string; priceFrom?: number; village?: string; type?: string;
+    description?: string; descriptionHtml?: string; priceFrom?: number; village?: string; type?: string;
     /** Owner-edited amenities and paid services; override the migrated ones when set. */
     free?: string[]; paid?: { name: string; price: number | null }[];
   };
@@ -126,4 +126,30 @@ export function getHiddenSlugs(): Promise<Set<string>> {
     }
   })();
   return hiddenCache;
+}
+
+export interface PageOverride {
+  path: string; section: string | null; h1: string | null; seo_title: string | null; seo_description: string | null;
+  html: string | null; photo: string | null; hidden: boolean; is_new: boolean; updated_at: string;
+}
+
+let pagesCache: Promise<Map<string, PageOverride>> | null = null;
+
+/** Text pages edited or created in the admin panel (page_overrides), by path. */
+export function getPageOverrides(): Promise<Map<string, PageOverride>> {
+  pagesCache ??= (async () => {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/page_overrides?select=*`, {
+        cache: "force-cache",
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "x-build": STAMP },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return new Map(((await res.json()) as PageOverride[]).map((p) => [p.path, p]));
+    } catch (e) {
+      console.warn("[pages] Supabase unavailable, using migrated pages only:", e);
+      return new Map<string, PageOverride>();
+    }
+  })();
+  return pagesCache;
 }

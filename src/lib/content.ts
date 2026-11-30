@@ -7,7 +7,8 @@
  * - During `next build` / `next dev`: read from disk.
  */
 import type { Locale } from "@/i18n/routing";
-import { effectivePlan, getDbListings, getDbReviews, getHiddenSlugs, textToHtml, visibleContacts, type DbListing, type DbReview } from "./listings";
+import { sanitizeHtml } from "./sanitize";
+import { effectivePlan, getDbListings, getDbReviews, getHiddenSlugs, getPageOverrides, textToHtml, visibleContacts, type DbListing, type DbReview } from "./listings";
 
 const memo = new Map<string, Promise<unknown>>();
 
@@ -179,7 +180,8 @@ export const getStayBySlug = async (slug: string): Promise<Stay | null> => {
         photos: [],
         whatsapp: "",
       };
-  if (r?.data?.description) stay.descriptionHtml = textToHtml(r.data.description);
+  if (r?.data?.descriptionHtml) stay.descriptionHtml = sanitizeHtml(r.data.descriptionHtml);
+  else if (r?.data?.description) stay.descriptionHtml = textToHtml(r.data.description);
   if (r?.data?.free || r?.data?.paid) {
     stay.info = {
       ...(stay.info ?? {}),
@@ -199,9 +201,48 @@ export const getReviews = async (slug: string): Promise<Review[]> => {
   }));
   return [...fresh, ...(old ?? [])];
 };
-export const getArticleIndex = async () => (await readContent<ArticleSummary[]>("/content/articles/index.json")) ?? [];
-export const getArticle = (path: string) =>
-  readContent<Article>(`/content/articles/${path.replace(/^\//, "").replace(/\//g, "__")}.json`);
+const plainText = (h: string) => h.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+
+/** Migrated article index + admin edits (title, photo, hidden) + pages created in the admin panel. */
+export const getArticleIndex = async (): Promise<ArticleSummary[]> => {
+  const [base, over] = await Promise.all([readContent<ArticleSummary[]>("/content/articles/index.json"), getPageOverrides()]);
+  const list = (base ?? []).filter((a) => !over.get(a.path)?.hidden).map((a) => {
+    const o = over.get(a.path);
+    if (!o) return a;
+    return {
+      ...a,
+      h1: o.h1 || a.h1, seoTitle: o.seo_title || a.seoTitle, seoDescription: o.seo_description || a.seoDescription,
+      photo: o.photo || a.photo, excerpt: o.html ? plainText(o.html).slice(0, 180) : a.excerpt,
+    };
+  });
+  for (const o of over.values()) {
+    if (!o.is_new || o.hidden || list.some((a) => a.path === o.path)) continue;
+    list.push({
+      path: o.path, section: o.section ?? "guide", h1: o.h1 ?? o.path, seoTitle: o.seo_title || o.h1 || "", seoDescription: o.seo_description ?? "",
+      village: null, photo: o.photo, excerpt: plainText(o.html ?? "").slice(0, 180),
+    });
+  }
+  return list;
+};
+
+export const getArticle = async (path: string): Promise<Article | null> => {
+  const [base, over] = await Promise.all([
+    readContent<Article>(`/content/articles/${path.replace(/^\//, "").replace(/\//g, "__")}.json`),
+    getPageOverrides(),
+  ]);
+  const o = over.get(path);
+  if (o?.hidden) return null;
+  if (!base && !o?.is_new) return base;
+  const a: Article = base ?? {
+    path, section: o!.section ?? "guide", h1: o!.h1 ?? "", seoTitle: "", seoDescription: "", village: null, html: "", relatedStays: [],
+  };
+  if (!o) return a;
+  return {
+    ...a,
+    h1: o.h1 || a.h1, seoTitle: o.seo_title || o.h1 || a.seoTitle, seoDescription: o.seo_description || a.seoDescription,
+    html: o.html != null ? sanitizeHtml(o.html) : a.html,
+  };
+};
 
 const planRank = { premium: 2, standard: 1, start: 0 } as const;
 export const byPromotion = (a: StaySummary, b: StaySummary) =>

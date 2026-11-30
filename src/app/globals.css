@@ -484,3 +484,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .search-item small{display:block;color:var(--muted);font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 .tg-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+
+/* admin: dashboard tiles, rich editor */
+.admin-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.admin-tile{display:block;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);text-decoration:none;color:var(--ink);font-weight:700}
+.admin-tile:hover{border-color:var(--lake);color:var(--lake)}
+.rte{border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.rte-bar{display:flex;flex-wrap:wrap;gap:2px;padding:6px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:1}
+.rte-bar button{border:0;background:none;min-width:34px;height:32px;border-radius:8px;cursor:pointer;font-size:14px;color:var(--ink)}
+.rte-bar button:hover,.rte-bar button.on{background:var(--lake-soft)}
+.rte-area{padding:14px 16px;outline:none;font-size:16px}
+.rte-src{width:100%;border:0;padding:12px;font-family:ui-monospace,Menlo,monospace;font-size:13px;resize:vertical;outline:none;background:var(--surface);color:var(--ink)}

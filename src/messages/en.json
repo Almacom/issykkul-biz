@@ -412,7 +412,9 @@
       "superadmin": "Super admin",
       "owner": "Host",
       "driver": "Driver"
-    }
+    },
+    "tabPages": "Pages",
+    "manageSite": "Manage the site"
   },
   "currency": {
     "label": "Currency",
@@ -577,5 +579,52 @@
       "route": "Getting there and transfers",
       "article": "Articles and stories"
     }
+  },
+  "editor": {
+    "bold": "Bold",
+    "italic": "Italic",
+    "h2": "Heading",
+    "h3": "Subheading",
+    "p": "Normal text",
+    "ul": "List",
+    "ol": "Numbered list",
+    "link": "Link",
+    "unlink": "Remove link",
+    "image": "Image by URL",
+    "clear": "Clear formatting",
+    "linkPrompt": "Link address",
+    "imagePrompt": "Image address"
+  },
+  "pagesAdmin": {
+    "lead": "Edit, hide or add any page of the site. Changes appear after the next site update.",
+    "search": "Page title or address",
+    "allSections": "All sections",
+    "new": "new",
+    "edited": "edited",
+    "hidden": "hidden",
+    "open": "View",
+    "edit": "Edit",
+    "narrow": "First 80 of {n} shown — refine the search.",
+    "newPage": "+ New page",
+    "section": "Section",
+    "title": "Title",
+    "slug": "Address (Latin letters)",
+    "slugHint": "Use Latin letters, digits and hyphens.",
+    "address": "Page address",
+    "exists": "A page with this address exists.",
+    "create": "Create",
+    "cancel": "Cancel",
+    "back": "Back to list",
+    "seoTitle": "Title for Google",
+    "seoDescription": "Description for Google",
+    "content": "Text",
+    "hideOnSite": "Hide the page from the site",
+    "save": "Save",
+    "saved": "Saved. On the site after the next update.",
+    "reset": "Restore original text",
+    "delete": "Delete page",
+    "resetConfirm": "Restore the original text? Your edits will be removed.",
+    "deleteConfirm": "Delete this page?",
+    "afterBuild": "Edits are stored in the database and reach the site with the next site update."
   }
 }
