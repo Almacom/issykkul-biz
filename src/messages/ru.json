@@ -415,7 +415,11 @@
       "driver": "Водитель"
     },
     "tabPages": "Страницы",
-    "manageSite": "Управление сайтом"
+    "manageSite": "Управление сайтом",
+    "pageOf": "Стр. {n} из {of}",
+    "foundN": "Найдено: {n}",
+    "anyStatus": "Любой статус",
+    "anyPlan": "Любой тариф"
   },
   "currency": {
     "label": "Валюта",

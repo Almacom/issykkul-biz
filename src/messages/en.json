@@ -415,7 +415,11 @@
       "driver": "Driver"
     },
     "tabPages": "Pages",
-    "manageSite": "Manage the site"
+    "manageSite": "Manage the site",
+    "pageOf": "Page {n} of {of}",
+    "foundN": "Found: {n}",
+    "anyStatus": "Any status",
+    "anyPlan": "Any plan"
   },
   "currency": {
     "label": "Currency",

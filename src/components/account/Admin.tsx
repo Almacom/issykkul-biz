@@ -210,22 +210,40 @@ function Admins() {
   );
 }
 
+const PER_PAGE = 30;
+
 function AllListings({ uid, isSuper }: { uid: string; isSuper: boolean }) {
   const t = useTranslations("account");
   const tp = useTranslations("pricing.plans");
   const [q, setQ] = useState("");
   const [rows, setRows] = useState<Listing[]>([]);
   const [open, setOpen] = useState<{ id: number; mode: "edit" | "plan" } | null>(null);
+  const [page, setPage] = useState(0);
+  const [total, setTotal] = useState(0);
+  const [status, setStatus] = useState("");
+  const [plan, setPlan] = useState("");
+  const [term, setTerm] = useState("");
 
-  const search = useCallback(async (term: string) => {
-    let req = supabase().from("listings").select("*").order("name").limit(50);
+  const load = useCallback(async () => {
+    let req = supabase().from("listings").select("*", { count: "exact" }).order("name").range(page * PER_PAGE, page * PER_PAGE + PER_PAGE - 1);
     const s = term.trim().replace(/[%,()]/g, " ");
     if (s) req = req.ilike("name", `%${s}%`);
-    const { data } = await req;
+    if (status) req = req.eq("status", status);
+    if (plan) req = req.eq("plan", plan);
+    const { data, count } = await req;
     setRows((data as Listing[]) ?? []);
-  }, []);
+    setTotal(count ?? 0);
+  }, [page, term, status, plan]);
 
-  useEffect(() => { search(""); }, [search]);
+  useEffect(() => { load(); }, [load]);
+  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+  const pager = pages > 1 && (
+    <div className="acc-actions" style={{ alignItems: "center" }}>
+      <button className="btn sm ghost" disabled={page === 0} onClick={() => setPage(page - 1)}>←</button>
+      <span className="muted small">{t("pageOf", { n: page + 1, of: pages })}</span>
+      <button className="btn sm ghost" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>→</button>
+    </div>
+  );
 
   async function setVisible(l: Listing, show: boolean) {
     const { data, error } = await supabase().from("listings").update({ status: show ? "published" : "hidden" }).eq("id", l.id).select().single();
@@ -244,10 +262,22 @@ function AllListings({ uid, isSuper }: { uid: string; isSuper: boolean }) {
 
   return (
     <section className="acc-sec">
-      <form className="acc-inline" onSubmit={(e) => { e.preventDefault(); search(q); }}>
+      <form className="acc-inline" style={{ flexWrap: "wrap" }} onSubmit={(e) => { e.preventDefault(); setPage(0); setTerm(q); }}>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("claimSearch")} />
+        <select className="f-search" style={{ maxWidth: 180 }} value={status} onChange={(e) => { setPage(0); setStatus(e.target.value); }}>
+          <option value="">{t("anyStatus")}</option>
+          {["published", "pending", "hidden"].map((x) => <option key={x} value={x}>{t(`status.${x}`)}</option>)}
+        </select>
+        <select className="f-search" style={{ maxWidth: 180 }} value={plan} onChange={(e) => { setPage(0); setPlan(e.target.value); }}>
+          <option value="">{t("anyPlan")}</option>
+          {["start", "standard", "premium", "driver"].map((x) => <option key={x} value={x}>{tp(`${x}.name`)}</option>)}
+        </select>
         <button className="btn sm">{t("find")}</button>
       </form>
+      <div className="acc-actions" style={{ justifyContent: "space-between", alignItems: "center" }}>
+        <span className="muted small">{t("foundN", { n: total })}</span>
+        {pager}
+      </div>
       {rows.map((l) => (
         <div key={l.id} className="acc-card">
           <div className="acc-card-head">
@@ -276,6 +306,7 @@ function AllListings({ uid, isSuper }: { uid: string; isSuper: boolean }) {
           )}
         </div>
       ))}
+      {pager && <div style={{ justifySelf: "end" }}>{pager}</div>}
     </section>
   );
 }

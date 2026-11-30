@@ -415,7 +415,11 @@
       "driver": "Айдоочу"
     },
     "tabPages": "Барактар",
-    "manageSite": "Сайтты башкаруу"
+    "manageSite": "Сайтты башкаруу",
+    "pageOf": "{of} ичинен {n}-бет",
+    "foundN": "Табылды: {n}",
+    "anyStatus": "Каалаган статус",
+    "anyPlan": "Каалаган тариф"
   },
   "currency": {
     "label": "Валюта",

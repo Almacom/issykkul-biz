@@ -1,13 +1,14 @@
 /**
  * One route for all migrated text pages: guide articles, blog, travellers' stories,
  * category landings (/chastnyy-sektor, /oteli-v-bosteri ...), FAQ, terms, reviews.
- * Russian pages are pre-rendered; EN/KY show the Russian text with a notice and noindex.
+ * All languages are pre-rendered; EN/KY pages not translated yet (scripts/translate) show the Russian text with a notice and noindex.
  */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import type { Locale } from "@/i18n/routing";
+import { routing, type Locale } from "@/i18n/routing";
+import { contentMeta } from "@/lib/i18n-content";
 import {
   byPromotion, getArticle, getArticleIndex, getReviews, getStayIndex, getTestimonials, getVillages, villageName, type Article, type ArticleSummary, type Review, type StaySummary,
 } from "@/lib/content";
@@ -32,14 +33,14 @@ export async function generateStaticParams() {
   for (const sec of SECTIONS) paths.add(`/${sec}`); // section pages exist even without their own text (e.g. /blog)
   const reviewPages = Math.ceil((await getStayIndex()).reduce((n, s) => n + (s.reviewCount || 0), 0) / REVIEWS_PER_PAGE);
   for (let n = 2; n <= reviewPages; n++) paths.add(`/otzyvy/${n}`);
-  return [...paths].map((p) => ({ locale: "ru", path: p.replace(/^\//, "").split("/") }));
+  return routing.locales.flatMap((locale) => [...paths].map((p) => ({ locale, path: p.replace(/^\//, "").split("/") })));
 }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { locale, path } = await params;
   const p = "/" + path.map(decodeURIComponent).join("/");
   const t = await getTranslations({ locale, namespace: "guide" });
-  const a = await getArticle(p);
+  const a = await getArticle(p, locale);
   const ru = locale === "ru";
   const rp = p.match(/^\/otzyvy\/(\d+)$/);
   if (rp) {
@@ -59,10 +60,9 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
     ? a.seoTitle.replace(/\d+ реальных отзывов/, `${(await getStayIndex()).reduce((n, s) => n + (s.reviewCount || 0), 0)} реальных отзывов`)
     : a.seoTitle;
   return {
-    title: { absolute: ru ? seoTitle : a.h1 },
+    title: { absolute: ru || a.translated ? seoTitle : a.h1 },
     description: a.seoDescription || undefined,
-    alternates: { canonical: p },
-    robots: ru ? undefined : { index: false, follow: true },
+    ...(await contentMeta(p, locale, async (l) => !!(await getArticle(p, l))?.translated)),
   };
 }
 
@@ -106,7 +106,7 @@ export default async function TextPage({ params }: P) {
   const t = await getTranslations();
   // /otzyvy/2, /otzyvy/3… are pages of the reviews list
   const reviewsPageNo = Number(p.match(/^\/otzyvy\/(\d+)$/)?.[1] ?? (p === "/otzyvy" ? 1 : 0));
-  const [found, idx, villages] = await Promise.all([getArticle(reviewsPageNo > 1 ? "/otzyvy" : p), getArticleIndex(), getVillages()]);
+  const [found, idx, villages] = await Promise.all([getArticle(reviewsPageNo > 1 ? "/otzyvy" : p, locale), getArticleIndex(locale), getVillages()]);
   // a section without its own text on the old site (e.g. /blog) still gets a page with the cards of its articles
   const article: Article | null = found ?? (p !== "/guide" && SECTIONS.includes(p.slice(1))
     ? { path: p, section: p.slice(1), h1: t(`guide.sections.${p.slice(1)}`), seoTitle: "", seoDescription: "", village: null, html: "", relatedStays: [] }
@@ -175,7 +175,7 @@ export default async function TextPage({ params }: P) {
             <Link href="/transfers">{t(`landing.${landingKey}.transfers`)}</Link>
           </p>
         )}
-        {locale !== "ru" && article && <div className="notice">{t("guide.ruOnly")}</div>}
+        {locale !== "ru" && article && !article.translated && !isSectionIndex && <div className="notice">{t("guide.ruOnly")}</div>}
 
         {isGuideRoot && (
           <div style={{ display: "grid", gap: 34 }}>

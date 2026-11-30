@@ -506,9 +506,11 @@ if os.path.exists(f"{CRAWL}/faq.json"):
             a["relatedStays"] = []
 
 # ---------- write ----------
-if os.path.exists(OUT):
-    shutil.rmtree(OUT)
-os.makedirs(f"{OUT}/stays"); os.makedirs(f"{OUT}/articles"); os.makedirs(f"{OUT}/reviews")
+# only the folders this script owns: testimonials.json (collect_testimonials.py) stays
+for sub in ("stays", "articles", "reviews"):
+    if os.path.exists(f"{OUT}/{sub}"):
+        shutil.rmtree(f"{OUT}/{sub}")
+    os.makedirs(f"{OUT}/{sub}")
 
 def dump(path, obj):
     with open(path, "w", encoding="utf-8") as f:

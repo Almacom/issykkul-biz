@@ -1,0 +1,56 @@
+# Translate the site content into English and Kyrgyz with Claude (scripts/translate/translate.py).
+# Run it from GitHub → Actions → "Translate content" → Run workflow. The translations are committed
+# to main, which starts the usual Cloudflare build. Needs the ANTHROPIC_API_KEY repository secret.
+name: Translate content
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Only these files, comma-separated (e.g. adilet,o-nas). Empty = everything not translated yet"
+        required: false
+        default: ""
+      locales:
+        description: "Languages"
+        required: false
+        default: "en,ky"
+      max_requests:
+        description: "Safety cap on API requests (0 = no cap)"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: translate
+  cancel-in-progress: false
+
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "anthropic>=0.70"
+      - name: Translate
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ONLY: ${{ inputs.only }}
+          LOCALES: ${{ inputs.locales }}
+          MAX_REQUESTS: ${{ inputs.max_requests }}
+        run: python scripts/translate/translate.py --only "$ONLY" --locales "$LOCALES" --max-requests "$MAX_REQUESTS"
+      - name: Commit translations
+        run: |
+          git config user.name "translate-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/i18n
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git commit -m "Translations update (${LOCALES:-en,ky})"
+          git pull --rebase origin main
+          git push origin HEAD:main
+        env:
+          LOCALES: ${{ inputs.locales }}

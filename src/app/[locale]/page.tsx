@@ -40,7 +40,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations();
-  const [stays, villages, articles] = await Promise.all([getStayIndex(), getVillages(), getArticleIndex()]);
+  const [stays, villages, articles] = await Promise.all([getStayIndex(), getVillages(), getArticleIndex(locale)]);
   // Home "Popular with tourists": Premium listings only once there are enough of them (a paid perk);
   // until then Premium first, the rest filled by number of reviews and rating.
   const sorted = [...stays].sort(byPromotion);

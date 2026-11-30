@@ -19,7 +19,7 @@ export default async function TransfersPage({ params }: { params: Promise<{ loca
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("tr");
-  const guides = (await getArticleIndex()).filter((a) => a.section === "transfers" || a.section === "guide/kak-dobratsya").slice(0, 8);
+  const guides = (await getArticleIndex(locale)).filter((a) => a.section === "transfers" || a.section === "guide/kak-dobratsya").slice(0, 8);
 
   return (
     <>

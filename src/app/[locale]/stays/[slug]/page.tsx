@@ -10,6 +10,7 @@ import { StayFeatures } from "@/components/StayFeatures";
 import { ReviewForm } from "@/components/ReviewForm";
 import { GalleryViewer, type PhotoGroup } from "@/components/GalleryViewer";
 import { SITE_URL } from "@/lib/site";
+import { contentMeta } from "@/lib/i18n-content";
 import { Photo } from "@/components/Photo";
 import { LakeMap } from "@/components/LakeMap";
 import { ContactButtons } from "@/components/ContactButtons";
@@ -32,14 +33,13 @@ const TYPE_LANDING: Record<string, string> = Object.fromEntries(
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { locale, slug } = await params;
-  const s = await getStayBySlug(slug);
+  const s = await getStayBySlug(slug, locale);
   if (!s) return {};
-  const ru = locale === "ru";
+  const full = locale === "ru" || s.translated;
   return {
-    title: { absolute: ru ? s.seoTitle : `${s.name} — Issyk-Kul` },
-    description: ru ? s.seoDescription : undefined,
-    alternates: { canonical: `/stays/${slug}` },
-    robots: ru ? undefined : { index: false, follow: true },
+    title: { absolute: full ? s.seoTitle : `${s.name} — Issyk-Kul` },
+    description: full ? s.seoDescription : undefined,
+    ...(await contentMeta(`/stays/${slug}`, locale, async (l) => !!(await getStayBySlug(slug, l))?.translated)),
     openGraph: { images: s.photos[0] ? [img(s.photos[0])!] : undefined },
   };
 }
@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function StayPage({ params }: P) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-  const [stay, villages, reviews] = await Promise.all([getStayBySlug(slug), getVillages(), getReviews(slug)]);
+  const [stay, villages, reviews] = await Promise.all([getStayBySlug(slug, locale), getVillages(), getReviews(slug)]);
   if (!stay) notFound();
   const t = await getTranslations();
   const vName = villageName(villages, stay.village, locale);
@@ -102,7 +102,7 @@ export default async function StayPage({ params }: P) {
                 <div className="meta" style={{ color: "var(--muted)", fontWeight: 700, fontSize: 14 }}>
                   {t(`types.${stay.type}`)} · {vName}{v ? ` · ${t(`shore.${v.shore}`)}` : ""}
                 </div>
-                <h1 style={{ marginTop: 6 }}>{locale === "ru" ? stay.h1 : stay.name}</h1>
+                <h1 style={{ marginTop: 6 }}>{locale === "ru" || stay.translated ? stay.h1 : stay.name}</h1>
               </div>
               <div className="head-side">
               {stay.reviewCount > 0 && stay.rating ? (
@@ -120,7 +120,7 @@ export default async function StayPage({ params }: P) {
                 </a>
               </div>
             </div>
-            {locale !== "ru" && <div className="notice">{t("guide.ruOnly")}</div>}
+            {locale !== "ru" && !stay.translated && <div className="notice">{t("guide.ruOnly")}</div>}
             <div className="prose" dangerouslySetInnerHTML={{ __html: withImageBase(stay.descriptionHtml) }} />
             {stay.info && <StayFeatures info={stay.info} />}
             {stay.rooms.length > 0 && (

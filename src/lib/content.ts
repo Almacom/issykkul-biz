@@ -8,6 +8,7 @@
  */
 import type { Locale } from "@/i18n/routing";
 import { sanitizeHtml } from "./sanitize";
+import { ARTICLE_FIELDS, INDEX_FIELDS, STAY_FIELDS, localize, translator } from "./i18n-content";
 import { effectivePlan, getDbListings, getDbReviews, getHiddenSlugs, getPageOverrides, textToHtml, visibleContacts, type DbListing, type DbReview } from "./listings";
 
 const memo = new Map<string, Promise<unknown>>();
@@ -95,6 +96,8 @@ export interface Stay extends StaySummary {
   phone?: string;
   /** false on the Start plan: the agency's contacts are shown instead of the host's. */
   directContacts?: boolean;
+  /** EN/KY: the main text is translated (the page is indexed in that language). */
+  translated?: boolean;
 }
 
 export interface Review {
@@ -111,6 +114,8 @@ export interface Article extends ArticleSummary {
   relatedStays: string[];
   faq?: { q: string; a: string }[];
   albums?: { title: string; photos: string[] }[];
+  /** EN/KY: the text is translated (the page is indexed in that language). */
+  translated?: boolean;
 }
 
 /* ---------- accessors ---------- */
@@ -164,8 +169,12 @@ export const getStayIndex = async (): Promise<StaySummary[]> => {
   return list.map((s) => withNewReviews(s, revs.get(s.slug)));
 };
 
-export const getStayBySlug = async (slug: string): Promise<Stay | null> => {
-  const [base, db, hidden] = await Promise.all([readContent<Stay>(`/content/stays/${slug}.json`), getDbListings(), getHiddenSlugs()]);
+export const getStayBySlug = async (slug: string, locale: Locale = "ru"): Promise<Stay | null> => {
+  const [ruBase, db, hidden, tr] = await Promise.all([
+    readContent<Stay>(`/content/stays/${slug}.json`), getDbListings(), getHiddenSlugs(), translator(locale, `stays/${slug}`),
+  ]);
+  const base = ruBase && tr ? localize(ruBase, STAY_FIELDS, tr) : ruBase;
+  const t = (x: string) => tr?.(x) ?? x;
   if (hidden.has(slug)) return null;
   const r = db.get(slug);
   if (!base && !(r && r.kind === "stay")) return null;
@@ -184,14 +193,18 @@ export const getStayBySlug = async (slug: string): Promise<Stay | null> => {
         photos: [],
         whatsapp: "",
       };
-  if (r?.data?.descriptionHtml) stay.descriptionHtml = sanitizeHtml(r.data.descriptionHtml);
-  else if (r?.data?.description) stay.descriptionHtml = textToHtml(r.data.description);
+  if (r?.data?.descriptionHtml) stay.descriptionHtml = sanitizeHtml(t(r.data.descriptionHtml));
+  else if (r?.data?.description) stay.descriptionHtml = textToHtml(t(r.data.description));
   if (r?.data?.free || r?.data?.paid) {
     stay.info = {
       ...(stay.info ?? {}),
-      ...(r.data.free ? { free: r.data.free } : {}),
-      ...(r.data.paid ? { paid: r.data.paid.map((p) => ({ name: p.name, price: p.price, text: "" })) } : {}),
+      ...(r.data.free ? { free: r.data.free.map(t) } : {}),
+      ...(r.data.paid ? { paid: r.data.paid.map((p) => ({ name: t(p.name), price: p.price, text: "" })) } : {}),
     };
+  }
+  if (tr) {
+    const main = r?.data?.descriptionHtml || r?.data?.description || ruBase?.descriptionHtml || "";
+    stay.translated = main ? !!tr(main) : !!tr(ruBase?.h1 ?? "");
   }
   const c = visibleContacts(stay.plan, r ?? { whatsapp: base?.whatsapp });
   const revs = (await getDbReviews()).get(slug);
@@ -208,8 +221,9 @@ export const getReviews = async (slug: string): Promise<Review[]> => {
 const plainText = (h: string) => h.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 
 /** Migrated article index + admin edits (title, photo, hidden) + pages created in the admin panel. */
-export const getArticleIndex = async (): Promise<ArticleSummary[]> => {
-  const [base, over] = await Promise.all([readContent<ArticleSummary[]>("/content/articles/index.json"), getPageOverrides()]);
+export const getArticleIndex = async (locale: Locale = "ru"): Promise<ArticleSummary[]> => {
+  const [ruBase, over, tr] = await Promise.all([readContent<ArticleSummary[]>("/content/articles/index.json"), getPageOverrides(), translator(locale)]);
+  const base = ruBase && tr ? ruBase.map((a) => localize(a, INDEX_FIELDS, tr)) : ruBase;
   const list = (base ?? []).filter((a) => !over.get(a.path)?.hidden).map((a) => {
     const o = over.get(a.path);
     if (!o) return a;
@@ -229,22 +243,26 @@ export const getArticleIndex = async (): Promise<ArticleSummary[]> => {
   return list;
 };
 
-export const getArticle = async (path: string): Promise<Article | null> => {
-  const [base, over] = await Promise.all([
-    readContent<Article>(`/content/articles/${path.replace(/^\//, "").replace(/\//g, "__")}.json`),
-    getPageOverrides(),
-  ]);
+export const getArticle = async (path: string, locale: Locale = "ru"): Promise<Article | null> => {
+  const file = path.replace(/^\//, "").replace(/\//g, "__");
+  const [ruBase, over, tr] = await Promise.all([readContent<Article>(`/content/articles/${file}.json`), getPageOverrides(), translator(locale, `articles/${file}`)]);
   const o = over.get(path);
   if (o?.hidden) return null;
-  if (!base && !o?.is_new) return base;
+  if (!ruBase && !o?.is_new) return ruBase;
+  const base = ruBase && tr ? localize(ruBase, ARTICLE_FIELDS, tr) : ruBase;
+  const t = (x: string | null | undefined) => (x ? tr?.(x) ?? x : x);
   const a: Article = base ?? {
-    path, section: o!.section ?? "guide", h1: o!.h1 ?? "", seoTitle: "", seoDescription: "", village: null, html: "", relatedStays: [],
+    path, section: o!.section ?? "guide", h1: t(o!.h1) ?? "", seoTitle: "", seoDescription: "", village: null, html: "", relatedStays: [],
   };
+  if (tr) {
+    const main = o?.html || ruBase?.html || "";
+    a.translated = main ? !!tr(main) : !!tr(o?.h1 || ruBase?.h1 || "");
+  }
   if (!o) return a;
   return {
     ...a,
-    h1: o.h1 || a.h1, seoTitle: o.seo_title || o.h1 || a.seoTitle, seoDescription: o.seo_description || a.seoDescription,
-    html: o.html != null ? sanitizeHtml(o.html) : a.html,
+    h1: t(o.h1) || a.h1, seoTitle: t(o.seo_title) || t(o.h1) || a.seoTitle, seoDescription: t(o.seo_description) || a.seoDescription,
+    html: o.html != null ? sanitizeHtml(t(o.html)!) : a.html,
   };
 };
 
