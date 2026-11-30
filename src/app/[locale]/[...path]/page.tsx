@@ -75,7 +75,7 @@ function childrenOf(section: string, idx: ArticleSummary[], self: string) {
  * The new page shows cards instead, so only the introduction before that list is kept.
  */
 function sectionIntro(html: string): string {
-  const cut = html.search(/<img|<ul|<ol|<table/i);
+  const cut = html.search(/<div class="teasers"|<a class="teaser"|<img|<ul|<ol|<table/i);
   return cut > 0 ? html.slice(0, cut) : html;
 }
 

@@ -146,6 +146,26 @@ def keep_layout_classes(h):
         return f'<{name}{before} xclass="{" ".join(kept)}"{after}>' if kept else m.group(0)
     return re.sub(r'<(div|ul|p|h2|h3|a|details)\b([^>]*?)\sclass="([^"]+)"([^>]*)>', tag, h)
 
+TEASER = re.compile(
+    r'(?:<div>\s*)?<div>\s*<a href="([^"]+)">\s*(<img [^>]*?/?>)\s*</a>\s*(?:<br\s*/?>\s*)*([^<]*?)\s*</div>\s*'
+    r'<div>\s*<a href="\1">([^<]*)</a>\s*(?:<br\s*/?>\s*)*((?:(?!</div>).)*?)\s*(?:<br\s*/?>\s*)*</div>(\s*</div>)?', re.S)
+
+def teaser_cards(h):
+    """Old lists of article teasers (picture | link + excerpt, in nested divs) → a grid of cards (.prose .teasers)."""
+    def card(m):
+        href, img, lead_text, title, text, closing = m.groups()
+        text = text or lead_text
+        text = re.sub(r"<[^>]+>", " ", text)
+        # the optional outer <div> is consumed only together with its </div>, so the markup stays balanced
+        whole = m.group(0)
+        opened = whole.lstrip().startswith("<div>") and re.match(r"<div>\s*<div>", whole.lstrip()) is not None
+        lead = "" if (opened and closing) else ("<div>" if opened else "")
+        tail = "" if (opened and closing) else (closing or "")
+        return f'{lead}<a xclass="teaser" href="{href}">{img}<span><b>{title.strip()}</b><span>{text.strip()}</span></span></a>{tail}'
+    h = TEASER.sub(card, h)
+    # wrap each run of adjacent cards in one grid
+    return re.sub(r'(?:<a xclass="teaser" .*?</a>\s*){2,}', lambda m: f'<div xclass="teasers">{m.group(0)}</div>', h, flags=re.S)
+
 def strip_attrs(h):
     h = div_tables(h)
     h = keep_layout_classes(h)
@@ -156,6 +176,7 @@ def strip_attrs(h):
     h = re.sub(r"<a name=\"[^\"]*\">\s*</a>", "", h)
     h = re.sub(r'\s(style|class|id|data-[\w-]+|align|width|height|border|cellpadding|cellspacing|target|onclick)="[^"]*"', "", h)
     h = re.sub(r"<h1[^>]*>.*?</h1>", "", h, flags=re.S)
+    h = teaser_cards(h)
     for _ in range(3):
         h = re.sub(r"<(div|p|strong|b|em|ul|li)>\s*(&nbsp;)?\s*</\1>", "", h)
     # "Назад" (back) links of the old site, some even pointing to "self.close ()"
