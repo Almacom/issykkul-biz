@@ -75,7 +75,7 @@ export default async function TransfersPage({ params }: { params: Promise<{ loca
               <p>{t("driversLead")}</p>
             </div>
             <div className="acc-actions">
-              <Link className="btn sand" href="/login">{t("driversJoin")}</Link>
+              <Link className="btn sand" href="/become-driver">{t("driversJoin")}</Link>
               <Link className="btn ghost" href="/pricing" style={{ color: "inherit", borderColor: "currentColor" }}>{t("driversPlan")}</Link>
             </div>
           </div>

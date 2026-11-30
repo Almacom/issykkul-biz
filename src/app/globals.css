@@ -614,3 +614,35 @@ input[type=range]{width:100%;accent-color:var(--lake)}
 .pe-tools button:disabled{opacity:.35;cursor:default}
 .pe-add{width:120px;height:90px;border:1.5px dashed var(--line);border-radius:8px;display:grid;place-items:center;font-size:26px;color:var(--muted);cursor:pointer}
 .pe-add input{display:none}
+
+/* /become-driver */
+.dj-hero{padding-top:36px}
+.dj-hero-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center}
+.dj-hero h1{font-size:clamp(30px,4.4vw,52px);margin:8px 0 14px}
+.dj-hero .eyebrow{color:var(--lake)}
+.dj-hero .lead{font-size:clamp(16px,1.8vw,19px);color:var(--muted);max-width:56ch;margin:0 0 22px}
+.dj-sample{border:1px solid var(--line);border-radius:18px;padding:20px 22px;background:var(--surface);box-shadow:0 18px 40px rgba(16,40,60,.12);display:grid;gap:10px;transform:rotate(-1.5deg)}
+.dj-sample-head{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--muted);font-size:14px}
+.dj-sample-route{font-size:20px}
+.dj-sample p{margin:0}
+.dj-sample-price{display:flex;justify-content:space-between;align-items:center;border:1.5px solid var(--lake);border-radius:12px;padding:10px 14px}
+.dj-sample-price b{font-size:20px;color:var(--lake)}
+.dj-sample .btn{justify-self:start;pointer-events:none}
+.dj-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.dj-card{border:1px solid var(--line);border-radius:var(--r);padding:18px;background:var(--surface)}
+.dj-card h3{margin:10px 0 6px}
+.dj-card p{margin:0}
+.dj-ico{width:44px;height:44px;border-radius:12px;background:var(--lake-soft);color:var(--lake);display:grid;place-items:center;font-weight:800}
+.dj-steps{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.dj-steps li{display:flex;gap:12px;align-items:flex-start}
+.dj-steps p{margin:4px 0 0}
+.dj-num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--lake);color:#fff;display:inline-grid;place-items:center;font-weight:800}
+.dj-num.sm{width:26px;height:26px;font-size:14px;margin-right:6px}
+.dj-form legend{display:flex;align-items:center;font-weight:700}
+.dj-radio{display:flex;gap:18px;flex-wrap:wrap}
+.dj-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}
+.dj-chips button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit;font-size:14px}
+.dj-chips button.on{background:var(--lake);border-color:var(--lake);color:#fff}
+.dj-done{display:grid;gap:8px}
+@media (max-width:900px){.dj-hero-grid,.dj-cards,.dj-steps{grid-template-columns:1fr 1fr}.dj-sample{transform:none}}
+@media (max-width:600px){.dj-hero-grid,.dj-cards,.dj-steps{grid-template-columns:1fr}}

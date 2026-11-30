@@ -283,7 +283,8 @@
     "advertise": "List your property",
     "login": "Sign in",
     "register": "Sign up",
-    "note": "Issykkul.Biz is a catalogue of guest houses, resorts, hotels and transfers on Lake Issyk-Kul since 2010. Travellers contact hosts and drivers directly — no middlemen, no commission."
+    "note": "Issykkul.Biz is a catalogue of guest houses, resorts, hotels and transfers on Lake Issyk-Kul since 2010. Travellers contact hosts and drivers directly — no middlemen, no commission.",
+    "becomeDriver": "Become a driver"
   },
   "som": "som",
   "reviews": {
@@ -474,7 +475,9 @@
     "afterBuildReviews": "Edits appear on the site after the next build.",
     "open": "Open on the site",
     "edited": "edited",
-    "fMainPhoto": "main"
+    "fMainPhoto": "main",
+    "driverCompany": "company",
+    "seatsShort": "seats"
   },
   "currency": {
     "label": "Currency",
@@ -697,5 +700,92 @@
     "reviews": "hotel reviews on the site",
     "title": "What our clients say",
     "more": "{n} more reviews"
+  },
+  "driverJoin": {
+    "metaTitle": "Become a driver — Issyk-Kul transfers, no commission",
+    "metaDescription": "Get travellers' transfer requests around Issyk-Kul, Bishkek and Almaty. You set the price; we take no commission.",
+    "eyebrow": "For drivers",
+    "title": "Become an Issykkul.Biz driver",
+    "lead": "Travellers post transfer requests — you see them and name your price. No commission: other platforms take 20–30% of every fare, we take nothing.",
+    "ctaApply": "Apply now",
+    "ctaLogin": "Driver sign in",
+    "ctaSend": "Send application",
+    "sampleTitle": "Request #K7M2",
+    "sampleNew": "new",
+    "sampleWhen": "12 July, 14:30 · 4 passengers · 3 suitcases",
+    "samplePrice": "Your price",
+    "sampleSend": "Send price",
+    "b": {
+      "noCommission": {
+        "title": "No commission",
+        "text": "The whole fare is yours. The traveller pays you directly."
+      },
+      "yourPrice": {
+        "title": "Your price",
+        "text": "See the route, date and passengers, and decide what the trip costs."
+      },
+      "direct": {
+        "title": "Direct contact",
+        "text": "When the traveller picks your price, you both see each other's WhatsApp."
+      },
+      "telegram": {
+        "title": "Telegram alerts",
+        "text": "New requests come to the Telegram bot and your dashboard. Driver plan: {price} a month."
+      }
+    },
+    "howTitle": "How it works",
+    "s": {
+      "apply": {
+        "title": "Apply",
+        "text": "Fill in the form below: contacts, car, photos and where you drive."
+      },
+      "check": {
+        "title": "Review",
+        "text": "We check your application and car and message you on WhatsApp."
+      },
+      "plan": {
+        "title": "Dashboard and plan",
+        "text": "Sign in with the same e-mail and switch on the Driver plan — {price} a month."
+      },
+      "requests": {
+        "title": "Requests",
+        "text": "New requests arrive in your dashboard and Telegram. Name a price — the traveller chooses — you talk directly."
+      }
+    },
+    "formTitle": "Driver application",
+    "formLead": "No account needed yet: after the review, sign in with this e-mail and your application will be there.",
+    "fContact": "Contact",
+    "fName": "Full name",
+    "fEmail": "E-mail",
+    "fEmailHint": "For signing in and request notifications.",
+    "fCar": "Your car",
+    "fSolo": "I am a solo driver",
+    "fCompany": "I have a company (several cars)",
+    "fVehicle": "Vehicle type",
+    "fSeats": "Passenger seats",
+    "fModel": "Make and model",
+    "fPlate": "License plate",
+    "fPhotos": "Car photos (1 to {n})",
+    "v": {
+      "sedan": "Sedan",
+      "suv": "SUV / crossover",
+      "minivan": "Minivan",
+      "van": "Van (Sprinter)",
+      "bus": "Bus"
+    },
+    "fWhere": "Languages and places",
+    "fLangs": "Languages you speak",
+    "fCities": "Where you drive",
+    "fCitiesHint": "Pick every place: you only get requests for these.",
+    "fSend": "Agree and send",
+    "fAgree": "I agree to the <terms>site terms</terms>",
+    "errCities": "Pick at least one place where you drive.",
+    "errPhotos": "Add at least one photo of the car.",
+    "errTooMany": "You have already sent several applications today — we will contact you.",
+    "errWhatsapp": "Check the WhatsApp number.",
+    "errEmail": "Check the e-mail.",
+    "errSend": "Could not send. Try again or message us on WhatsApp.",
+    "doneTitle": "Application sent!",
+    "doneText": "We will review it and message you on WhatsApp. Then sign in with {email} — your application will be there."
   }
 }

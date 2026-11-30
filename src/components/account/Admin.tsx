@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { supabase, type Claim, type Listing, type ListingPlan, type ListingStatus } from "@/lib/supabase";
 import { PLAN_PRICES, formatSom } from "@/lib/data";
+import { SUPABASE_URL } from "@/lib/supabase-config";
 import { useAccount } from "./useAccount";
 import { ListingEditor } from "./ListingEditor";
 import { PagesAdmin } from "./PagesAdmin";
@@ -134,6 +135,22 @@ export function Admin() {
               <h3>{l.name} <span className="muted small">({l.kind === "stay" ? t("kindStay") : t("kindDriver")})</span></h3>
               <p className="muted">{[l.data?.village, l.whatsapp, l.phone].filter(Boolean).join(" · ")}</p>
               {l.data?.description && <p className="acc-quote">{l.data.description}</p>}
+              {l.kind === "driver" && (
+                <>
+                  <p className="small">{[l.data?.email, l.data?.company ? t("driverCompany") : null, l.data?.vehicle, l.data?.car, l.data?.seats && `${l.data.seats} ${t("seatsShort")}`, l.data?.plate].filter(Boolean).join(" · ")}</p>
+                  {l.data?.languages?.length ? <p className="small muted">{l.data.languages.join(", ")}</p> : null}
+                  {l.data?.cities?.length ? <p className="small">{l.data.cities.join(" · ")}</p> : null}
+                  {l.data?.photos?.length ? (
+                    <div className="review-photos">
+                      {l.data.photos.map((k) => {
+                        const u = `${SUPABASE_URL}/storage/v1/object/public/listing-photos/${k}`;
+                        // eslint-disable-next-line @next/next/no-img-element
+                        return <a key={k} href={u} target="_blank" rel="noopener"><img src={u} alt="" /></a>;
+                      })}
+                    </div>
+                  ) : null}
+                </>
+              )}
               <div className="acc-actions">
                 <button className="btn sm" onClick={() => setStatus(l, "published")}>{t("publish")}</button>
                 <button className="btn sm ghost" onClick={() => setStatus(l, "hidden")}>{t("hide")}</button>

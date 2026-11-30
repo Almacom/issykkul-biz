@@ -39,7 +39,11 @@ export function Cabinet() {
     }
   }, []);
 
-  useEffect(() => { if (session) load(session.user.id); }, [session, load]);
+  // a driver who applied on /become-driver before having an account: link the application first
+  useEffect(() => {
+    if (!session) return;
+    supabase().rpc("claim_driver_applications").then(() => load(session.user.id), () => load(session.user.id));
+  }, [session, load]);
 
   if (loading) return <p className="muted">…</p>;
   if (!session) return (

@@ -32,6 +32,8 @@ export interface Listing {
     description?: string; descriptionHtml?: string; priceFrom?: number; village?: string; type?: string;
     free?: string[]; paid?: { name: string; price: number | null }[];
     car?: string; seats?: string; plate?: string;
+    /** Driver application (/become-driver). */
+    email?: string; company?: boolean; vehicle?: string; languages?: string[]; cities?: string[]; photos?: string[];
     /** Owner-edited "Distances", "Room stock" and rooms; replace the migrated ones when set. */
     location?: { name: string; value: string }[]; locationNote?: string;
     roomStock?: { name: string; value: string }[]; roomsNote?: string;
