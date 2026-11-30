@@ -543,3 +543,53 @@ input[type=range]{width:100%;accent-color:var(--lake)}
 .foot-note{border-top:1px solid rgba(255,255,255,.14);margin-top:12px;padding-top:16px;font-size:13px;text-align:center;color:#93A3B1}
 @media (max-width:900px){.foot-cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.foot-cols{grid-template-columns:1fr}}
+
+/* Tour pages made on the old site in 2025–26 (classes kept by build_content.py: KEEP_CLASS) */
+.prose .tour-section,.prose .pricetrans-wrap{margin:28px 0}
+.prose .tour-program{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+.prose .tour-program__right{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;top:90px}
+.prose .tour-photo img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;margin:0;display:block}
+.prose .program-day{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.prose .program-day:last-child{border-bottom:0}
+.prose .program-day__badge{width:64px;height:64px;border-radius:14px;background:var(--lake);color:#fff;display:grid;place-content:center;text-align:center;line-height:1.1}
+.prose .program-day__badge em{font-style:normal;display:block}
+.prose .program-day__badge .lbl{font-size:12px;opacity:.85}
+.prose .program-day__badge .num{font-size:24px;font-weight:800}
+.prose .program-day__title{margin:0 0 6px}
+.prose .program-day__text,.prose .tour-muted{color:var(--muted)}
+.prose .program-day__list{margin:8px 0 0}
+.prose .pricetrans-title{margin-bottom:4px}
+.prose .pricetrans-sub{color:var(--muted);margin-top:0}
+.prose .pricetrans-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.prose .price-list{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.prose .price-row{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+.prose .price-row:nth-child(even){background:var(--lake-soft)}
+.prose .price-left{display:flex;gap:6px;align-items:baseline}
+.prose .price-som{font-weight:800;font-size:17px}
+.prose .price-usd{color:var(--muted)}
+.prose .price-right{font-weight:600}
+.prose .price-note{padding:10px 16px;color:var(--muted);font-size:14px}
+.prose .transport-box{border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;background:var(--surface)}
+.prose .transport-title{margin-top:0}
+.prose .transport-desc,.prose .transport-foot{color:var(--muted);font-size:15px}
+.prose .transport-cards{display:grid;gap:8px;margin:12px 0}
+.prose .tcard{border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.prose .tcard-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.prose .tpeople{font-weight:700}
+.prose .tbadge{font-size:12px;padding:2px 10px;border-radius:999px;background:var(--lake-soft);color:var(--lake);font-weight:700}
+.prose .tcar{color:var(--muted);margin-top:2px}
+.prose .tour-book{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:18px 0}
+.prose .tour-book a,.prose a.whatsapp-btn{display:inline-flex;align-items:center;gap:8px;background:#25D366;color:#fff;font-weight:700;padding:11px 20px;border-radius:999px;text-decoration:none}
+.prose .tour-book .sub{font-style:normal;color:var(--muted)}
+.prose .tour-3pack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.prose .tour-card{border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;background:var(--surface)}
+.prose .tour-card h3{margin-top:0}
+.prose .tour-card--in{border-top:4px solid #2E9E5B}
+.prose .tour-card--out{border-top:4px solid #C0392B}
+.prose .tour-card--faq{border-top:4px solid var(--lake)}
+.prose .tour-faq details{border-bottom:1px solid var(--line);padding:8px 0}
+.prose .tour-faq summary{cursor:pointer;font-weight:600}
+@media (max-width:860px){
+  .prose .tour-program,.prose .pricetrans-grid,.prose .tour-3pack{grid-template-columns:1fr}
+  .prose .tour-program__right{position:static}
+}

@@ -127,8 +127,28 @@ def div_tables(h):
     out.append(h[pos:])
     return "".join(out)
 
+# Pages made on the old site in 2025–26 (tours, "Этно-Иссык-Куль") are laid out with their own classes:
+# keep those (as xclass, renamed back to class at the end) and style them in globals.css (.prose .tour-…).
+KEEP_CLASS = re.compile(r"^(tour-[\w-]+|program-day[\w-]*|price-[\w-]+|pricetrans-[\w-]+|transport-[\w-]+|tcard[\w-]*|tcar|tbadge|tpeople|whatsapp-btn|lbl|num|sub)$")
+
+def keep_layout_classes(h):
+    if not re.search(r'class="[^"]*\b(tour-|program-day|pricetrans)', h):
+        return h
+    # these pages use section/article/header/aside as boxes: keep them as divs (open and close, so it stays balanced)
+    h = re.sub(r"<(/?)(section|article|header|aside)\b", r"<\1div", h, flags=re.I)
+    def span(m):
+        kept = [c for c in m.group(1).split() if KEEP_CLASS.match(c)]
+        return f'<em xclass="{" ".join(kept)}">{m.group(2)}</em>' if kept else m.group(0)
+    h = re.sub(r'<span[^>]*\sclass="([^"]+)"[^>]*>([^<]*)</span>', span, h)
+    def tag(m):
+        name, before, classes, after = m.groups()
+        kept = [c for c in classes.split() if KEEP_CLASS.match(c)]
+        return f'<{name}{before} xclass="{" ".join(kept)}"{after}>' if kept else m.group(0)
+    return re.sub(r'<(div|ul|p|h2|h3|a|details)\b([^>]*?)\sclass="([^"]+)"([^>]*)>', tag, h)
+
 def strip_attrs(h):
     h = div_tables(h)
+    h = keep_layout_classes(h)
     h = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", h, flags=re.S | re.I)
     h = re.sub(r"<!--.*?-->", "", h, flags=re.S)
     h = re.sub(r"<iframe[^>]*maps\.google[^>]*>.*?</iframe>", "", h, flags=re.S | re.I)
@@ -141,6 +161,7 @@ def strip_attrs(h):
     # "Назад" (back) links of the old site, some even pointing to "self.close ()"
     h = re.sub(r"<a\b[^>]*>\s*(?:<[^>]+>\s*)*(?:«|&laquo;|&lt;&lt;|<<)?\s*[Нн]азад\s*(?:</(?:b|strong|span)>\s*)*</a>(\s*<br\s*/?>)?", "", h)
     h = re.sub(r"(<br\s*/?>\s*){3,}", "<br /><br />", h)
+    h = h.replace(' xclass="', ' class="')
     return re.sub(r"\s+", " ", h).strip()
 
 images = set()
