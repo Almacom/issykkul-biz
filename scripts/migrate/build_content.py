@@ -10,6 +10,8 @@ Writes <repo_dir>/public/content/** and <repo_dir>/migration/images.txt.
 """
 import hashlib
 import json, re, os, sys, html, collections, shutil
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from manager_name import deep_replace
 
 CRAWL, REPO = sys.argv[1], sys.argv[2]
 B = "https://www.issykkul.biz"
@@ -513,6 +515,7 @@ for sub in ("stays", "articles", "reviews"):
     os.makedirs(f"{OUT}/{sub}")
 
 def dump(path, obj):
+    obj = deep_replace(obj)  # the manager's name in reviews → "сервис Issykkul.Biz" (manager_name.py)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
 

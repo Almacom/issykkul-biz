@@ -4,7 +4,9 @@ Usage: python3 -I scripts/migrate/collect_testimonials.py <crawl_dir> <repo_dir>
 Reads <crawl_dir>/testimonials/p1..p27.html, writes <repo_dir>/public/content/testimonials.json and adds the
 photo paths to migration/images-testimonials.txt (uploaded to R2 like migration/images.txt).
 """
-import glob, html, json, re, sys, urllib.parse
+import glob, html, json, os, re, sys, urllib.parse
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from manager_name import deep_replace
 
 CRAWL, REPO = sys.argv[1], sys.argv[2]
 
@@ -52,7 +54,7 @@ for f in files:
         out.append({"id": int(num), "author": who, "date": iso, "about": what, "text": text, "photo": img_key(photo) if photo else None})
 
 out.sort(key=lambda r: r["date"], reverse=True)
-json.dump(out, open(f"{REPO}/public/content/testimonials.json", "w"), ensure_ascii=False, separators=(",", ":"))
+json.dump(deep_replace(out), open(f"{REPO}/public/content/testimonials.json", "w"), ensure_ascii=False, separators=(",", ":"))
 # own list: migration/images.txt is rewritten by build_content.py
 with open(f"{REPO}/migration/images-testimonials.txt", "w") as fh:
     fh.write("\n".join(sorted(photos)) + "\n")
