@@ -1,4 +1,5 @@
 "use client";
+import agency from "@/lib/agency.json";
 import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -9,7 +10,7 @@ import { DriverRequests } from "./DriverRequests";
 
 const STAY_TYPE_KEYS = ["guest", "cottage", "pansionat", "minipansionat", "hotel", "resort", "sanatorium", "yurt"] as const;
 
-const AGENCY_WA = "996505581681";
+const AGENCY_WA = agency.whatsapp.replace(/\D/g, "");
 
 export function Cabinet() {
   const t = useTranslations("account");

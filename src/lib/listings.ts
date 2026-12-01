@@ -6,6 +6,7 @@
  * so a build never fails because of the database.
  */
 import { SUPABASE_KEY, SUPABASE_URL } from "./supabase-config";
+import agency from "./agency.json";
 
 export interface DbListing {
   slug: string;
@@ -34,7 +35,7 @@ export interface DbListing {
 }
 
 /** The agency number: shown instead of the host's own contacts on the free Start plan. */
-export const AGENCY_WHATSAPP = "+996505581681";
+export const AGENCY_WHATSAPP = agency.whatsapp; // src/lib/agency.json
 
 const FIELDS = "slug,kind,name,status,plan,plan_until,whatsapp,telegram,phone,data,legacy_id,created_at";
 

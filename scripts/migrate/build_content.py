@@ -17,7 +17,7 @@ from concept import apply_concept
 CRAWL, REPO = sys.argv[1], sys.argv[2]
 B = "https://www.issykkul.biz"
 OUT = os.path.join(REPO, "public", "content")
-WHATSAPP = "+996505581681"  # agency WhatsApp, used until hosts claim their listings
+WHATSAPP = json.load(open(os.path.join(REPO, "src", "lib", "agency.json")))["whatsapp"]  # agency WhatsApp, used until hosts claim their listings
 
 pages = json.load(open(f"{CRAWL}/pages.json"))
 crawl = json.load(open(f"{CRAWL}/crawl.json"))

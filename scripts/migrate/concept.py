@@ -7,7 +7,12 @@ These rules rewrite the old wording; build_content.py applies them to every page
 Hosts' own conditions ("минимальный срок от 3 дней", "предоплата 30%") stay: they still apply when you
 contact the host directly. Tours (/guide/tury/...) are the agency's own product and keep their booking text.
 """
-import re
+import json, os, re
+
+AGENCY = json.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "src", "lib", "agency.json")))["whatsapp"]
+AGENCY_DIGITS = re.sub(r"\D", "", AGENCY)
+AGENCY_PRETTY = re.sub(r"^\+996(\d{3})(\d{3})(\d{3})$", r"+996 \1 \2 \3", AGENCY)
+OLD_NUMBER = re.compile(r"(?:\+?996|\b0)[\s(-]*505[\s)-]*581[\s-]*681")
 
 # (pattern, replacement) — applied to every string of articles and stays (HTML, titles, descriptions)
 RULES = [
@@ -86,7 +91,7 @@ RULES = [(re.compile(p, re.S), r) for p, r in RULES]
 # The agency's clients' thank-you notes were embedded in the transfer pages; they now live on «О нас».
 TESTIMONIAL_WIDGET = re.compile(r'<div>(?:\s*<div[^>]*>)*\s*<img src="/portals/0/people_comments/.*?<a href="/o-nas">[^<]*</a>\s*\d*\s*</p>', re.S)
 
-TERMS_HTML = """<h2>1. Общие положения</h2>
+TERMS_HTML = f"""<h2>1. Общие положения</h2>
 <p>Issykkul.Biz (далее — Сайт) — каталог жилья, трансферов и путеводитель по Иссык-Кулю. Пользуясь Сайтом, вы соглашаетесь с этими правилами. Сайт может изменять их, новая редакция действует с момента публикации.</p>
 <h2>2. Чем занимается Сайт</h2>
 <p>Сайт публикует информацию о гостевых домах, пансионатах, отелях, санаториях, водителях и экскурсиях, а также контакты их владельцев. Сайт не бронирует жильё и трансферы, не принимает оплату за проживание и поездки и не берёт комиссию.</p>
@@ -101,10 +106,19 @@ TERMS_HTML = """<h2>1. Общие положения</h2>
 <h2>6. Персональные данные</h2>
 <p>Мы храним только то, что нужно для работы Сайта: e-mail для входа в кабинет, данные заявок на трансфер и отзывы. Мы не передаём их третьим лицам, кроме хозяев и водителей, с которыми вы сами решили связаться.</p>
 <h2>7. Контакты</h2>
-<p>Вопросы по работе Сайта: WhatsApp <a href="https://wa.me/996505581681">+996 505 581 681</a>, e-mail <a href="mailto:info@issykkul.biz">info@issykkul.biz</a>.</p>"""
+<p>Вопросы по работе Сайта: WhatsApp <a href="https://wa.me/{AGENCY_DIGITS}">{AGENCY_PRETTY}</a>, e-mail <a href="mailto:info@issykkul.biz">info@issykkul.biz</a>.</p>"""
+
+
+def replace_number(s: str) -> str:
+    """The old manager's number (also in wa.me links) → the agency's current number (src/lib/agency.json)."""
+    if AGENCY_DIGITS != "996505581681" and "581" in s:
+        s = s.replace("wa.me/996505581681", f"wa.me/{AGENCY_DIGITS}").replace("phone=996505581681", f"phone={AGENCY_DIGITS}")
+        s = OLD_NUMBER.sub(AGENCY_PRETTY, s)
+    return s
 
 
 def rewrite_text(s: str) -> str:
+    s = replace_number(s)
     if not s or not re.search(r"брон|Брон|заказ|менеджер|скидки|Самые низкие|zakaz-taxi|Личный|yandex", s):
         return s
     for p, r in RULES:
@@ -123,7 +137,10 @@ def apply_concept(path: str, obj):
             return {k: walk(v) for k, v in o.items()}
         return o
     if "/guide__tury__" in path or "/guide__etno-" in path:
-        return obj  # tours: the agency's own product
+        # tours: the agency's own product — keep their text, only update the contact number
+        def num(o):
+            return replace_number(o) if isinstance(o, str) else [num(x) for x in o] if isinstance(o, list) else {k: num(v) for k, v in o.items()} if isinstance(o, dict) else o
+        return num(obj)
     obj = walk(obj)
     if isinstance(obj, dict) and path.endswith("/articles/terms.json"):
         obj["html"] = TERMS_HTML
