@@ -487,7 +487,28 @@
     "seatsShort": "seats",
     "fGeo": "Map point",
     "fGeoHint": "Paste a Google Maps link or coordinates (lat, lng). Empty — the map finds the place by name and village.",
-    "fGeoBad": "This doesn't look like a point in Kyrgyzstan — check the link."
+    "fGeoBad": "This doesn't look like a point in Kyrgyzstan — check the link.",
+    "who": {
+      "superadmin": "Super admin",
+      "admin": "Admin",
+      "driver": "Driver",
+      "owner": "Host",
+      "user": "No listings yet"
+    },
+    "tabTransfers": "Transfers",
+    "trAll": "All",
+    "trStatus": {
+      "open": "Waiting",
+      "chosen": "Driver chosen",
+      "cancelled": "Cancelled"
+    },
+    "trCreated": "created",
+    "trChosen": "chosen",
+    "trNoOffers": "No prices from drivers yet.",
+    "trOpen": "Open as traveller",
+    "trCancel": "Cancel request",
+    "trCancelConfirm": "Cancel request #{code}? Drivers will no longer be able to send prices.",
+    "trPassengers": "{n, plural, one {# passenger} other {# passengers}}"
   },
   "currency": {
     "label": "Currency",

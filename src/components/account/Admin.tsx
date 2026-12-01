@@ -9,9 +9,10 @@ import { useAccount } from "./useAccount";
 import { ListingEditor } from "./ListingEditor";
 import { PagesAdmin } from "./PagesAdmin";
 import { ReviewsAdmin, type PendingReview } from "./ReviewsAdmin";
+import { TransfersAdmin } from "./TransfersAdmin";
 
-type Tab = "claims" | "pending" | "reviews" | "all" | "admins" | "pages";
-const TABS: Tab[] = ["all", "pages", "claims", "pending", "reviews", "admins"];
+type Tab = "claims" | "pending" | "reviews" | "transfers" | "all" | "admins" | "pages";
+const TABS: Tab[] = ["all", "pages", "claims", "pending", "reviews", "transfers", "admins"];
 
 
 export function Admin() {
@@ -32,7 +33,7 @@ export function Admin() {
   const [claims, setClaims] = useState<Claim[]>([]);
   const [pending, setPending] = useState<Listing[]>([]);
   const [revs, setRevs] = useState<PendingReview[]>([]);
-  const [counts, setCounts] = useState({ all: 0, pages: 0, admins: 0, reviews: 0 });
+  const [counts, setCounts] = useState({ all: 0, pages: 0, admins: 0, reviews: 0, trOpen: 0, trAll: 0 });
 
   const load = useCallback(async () => {
     const sb = supabase();
@@ -43,17 +44,20 @@ export function Admin() {
     ]);
     setRevs((rs as PendingReview[]) ?? []);
     // numbers for the other tabs
-    const [all, admins, newPages, newReviews, idx, stays] = await Promise.all([
+    const [all, admins, newPages, newReviews, idx, stays, trOpen, trAll] = await Promise.all([
       sb.from("listings").select("id", { count: "exact", head: true }),
       sb.from("admin_emails").select("email", { count: "exact", head: true }),
       sb.from("page_overrides").select("path", { count: "exact", head: true }).eq("is_new", true),
       sb.from("reviews").select("id", { count: "exact", head: true }).eq("status", "published"),
       fetch("/content/articles/index.json").then((r) => r.json()).catch(() => []) as Promise<unknown[]>,
       fetch("/content/stays/index.json").then((r) => r.json()).catch(() => []) as Promise<{ reviewCount: number }[]>,
+      sb.from("transfer_requests").select("id", { count: "exact", head: true }).eq("status", "open"),
+      sb.from("transfer_requests").select("id", { count: "exact", head: true }),
     ]);
     setCounts({
       all: all.count ?? 0, admins: admins.count ?? 0, pages: idx.length + (newPages.count ?? 0),
       reviews: stays.reduce((n, x) => n + (x.reviewCount || 0), 0) + (newReviews.count ?? 0),
+      trOpen: trOpen.count ?? 0, trAll: trAll.count ?? 0,
     });
     setClaims((cs as Claim[]) ?? []);
     setPending((ps as Listing[]) ?? []);
@@ -104,6 +108,7 @@ export function Admin() {
         <button className={tab === "claims" ? "on" : ""} onClick={() => setTab("claims")}>{t("tabClaims")} ({claims.length})</button>
         <button className={tab === "pending" ? "on" : ""} onClick={() => setTab("pending")}>{t("tabPending")} ({pending.length})</button>
         <button className={tab === "reviews" ? "on" : ""} onClick={() => setTab("reviews")}>{t("tabReviews")} ({revs.length ? `${revs.length} / ` : ""}{counts.reviews.toLocaleString("ru-RU")})</button>
+        <button className={tab === "transfers" ? "on" : ""} onClick={() => setTab("transfers")}>{t("tabTransfers")} ({counts.trOpen ? `${counts.trOpen} / ` : ""}{counts.trAll})</button>
         <button className={tab === "all" ? "on" : ""} onClick={() => setTab("all")}>{t("tabAll")} ({counts.all})</button>
         <button className={tab === "pages" ? "on" : ""} onClick={() => setTab("pages")}>{t("tabPages")} ({counts.pages})</button>
         {isSuper && <button className={tab === "admins" ? "on" : ""} onClick={() => setTab("admins")}>{t("tabAdmins")} ({counts.admins})</button>}
@@ -162,6 +167,7 @@ export function Admin() {
 
       {tab === "reviews" && <ReviewsAdmin uid={session.user.id} pending={revs} onDecide={setReview} total={counts.reviews} />}
 
+      {tab === "transfers" && <TransfersAdmin />}
       {tab === "all" && <AllListings uid={session.user.id} isSuper={isSuper} />}
       {tab === "admins" && isSuper && <Admins />}
       {tab === "pages" && <PagesAdmin uid={session.user.id} />}

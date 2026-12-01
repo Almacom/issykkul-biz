@@ -679,3 +679,24 @@ input[type=range]{width:100%;accent-color:var(--lake)}
 /* pricing: driver plan on its own page, banner on /pricing */
 .plans.plans-one{grid-template-columns:minmax(0,420px)}
 .driver-banner{margin-top:28px;border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:var(--lake-soft)}
+
+/* header: who is signed in */
+.acct-slot{display:inline-block;width:36px}
+.acct{position:relative}
+.acct summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;border:1.5px solid var(--line);border-radius:999px;padding:3px 12px 3px 3px;background:var(--surface);font-size:14px;font-weight:600;white-space:nowrap}
+.acct summary::-webkit-details-marker{display:none}
+.acct-ava{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font-weight:800;font-size:13px}
+.acct-superadmin .acct-ava{background:#B3261E}
+.acct-admin .acct-ava{background:#C2410C}
+.acct-driver .acct-ava{background:#2E9E5B}
+.acct-owner .acct-ava{background:var(--lake)}
+.acct-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:220px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(16,40,60,.14);padding:8px;display:grid;z-index:60}
+.acct-head{display:grid;padding:6px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.acct-menu a,.acct-menu button{padding:8px 10px;border-radius:8px;text-decoration:none;color:var(--ink);text-align:left;background:none;border:0;font:inherit;cursor:pointer}
+.acct-menu a:hover,.acct-menu button:hover{background:var(--lake-soft)}
+@media (max-width:1360px){.acct-role{display:none}.acct summary{padding:3px}}
+
+/* admin: transfer requests */
+.tr-admin-offers{list-style:none;padding:0;margin:6px 0 10px;display:grid;gap:6px}
+.tr-admin-offers li{padding:8px 12px;border:1px solid var(--line);border-radius:10px}
+.tr-admin-offers li.chosen{border-color:#2E9E5B;background:#EEF8F1}

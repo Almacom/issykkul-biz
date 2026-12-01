@@ -1,0 +1,102 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { supabase } from "@/lib/supabase";
+import { placeLabel } from "@/lib/transfers";
+
+interface Offer { id: number; price: number; note: string | null; created_at: string; listings: { name: string; slug: string; whatsapp: string | null } | null }
+interface Request {
+  id: number; code: string; token: string; from_place: string; to_place: string; trip_date: string; trip_time: string | null;
+  passengers: number; note: string | null; name: string; whatsapp: string; email: string | null; status: "open" | "chosen" | "cancelled";
+  chosen_offer: number | null; created_at: string; transfer_offers: Offer[];
+}
+
+const PER_PAGE = 20;
+const wa = (n: string) => `https://wa.me/${n.replace(/\D/g, "")}`;
+
+/** Admin: every transfer request (tourist, route, date) with the drivers' prices; open requests can be cancelled. */
+export function TransfersAdmin() {
+  const t = useTranslations("account");
+  const locale = useLocale();
+  const [status, setStatus] = useState<"" | Request["status"]>("");
+  const [page, setPage] = useState(0);
+  const [rows, setRows] = useState<Request[] | null>(null);
+  const [total, setTotal] = useState(0);
+
+  const load = useCallback(async () => {
+    let q = supabase().from("transfer_requests")
+      .select("*, transfer_offers(id, price, note, created_at, listings(name, slug, whatsapp))", { count: "exact" })
+      .order("created_at", { ascending: false }).range(page * PER_PAGE, page * PER_PAGE + PER_PAGE - 1);
+    if (status) q = q.eq("status", status);
+    const { data, count } = await q;
+    setRows((data as Request[]) ?? []);
+    setTotal(count ?? 0);
+  }, [page, status]);
+  useEffect(() => { load(); }, [load]);
+
+  async function cancel(r: Request) {
+    if (!confirm(t("trCancelConfirm", { code: r.code }))) return;
+    const { error } = await supabase().from("transfer_requests").update({ status: "cancelled" }).eq("id", r.id);
+    if (error) alert(error.message); else load();
+  }
+
+  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+  return (
+    <section className="acc-sec">
+      <div className="sub-nav">
+        {(["", "open", "chosen", "cancelled"] as const).map((s) => (
+          <a key={s || "all"} href="#transfers" className={status === s ? "on" : ""} onClick={(e) => { e.preventDefault(); setStatus(s); setPage(0); }}>
+            {s ? t(`trStatus.${s}`) : t("trAll")}
+          </a>
+        ))}
+      </div>
+      <div className="acc-actions" style={{ justifyContent: "space-between", alignItems: "center" }}>
+        <span className="muted small">{rows ? t("foundN", { n: total }) : "…"}</span>
+        {pages > 1 && (
+          <span className="acc-actions" style={{ alignItems: "center" }}>
+            <button className="btn sm ghost" disabled={page === 0} onClick={() => setPage(page - 1)}>←</button>
+            <span className="muted small">{t("pageOf", { n: page + 1, of: pages })}</span>
+            <button className="btn sm ghost" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>→</button>
+          </span>
+        )}
+      </div>
+      {rows?.length === 0 && <p className="muted">{t("empty")}</p>}
+      {rows?.map((r) => (
+        <div key={r.id} className="acc-card">
+          <div className="acc-card-head">
+            <div>
+              <h3 style={{ margin: 0 }}>{placeLabel(r.from_place, locale)} → {placeLabel(r.to_place, locale)}</h3>
+              <p className="muted small" style={{ margin: "4px 0 0" }}>
+                #{r.code} · {new Date(r.trip_date + "T12:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" })}
+                {r.trip_time ? `, ${r.trip_time}` : ""} · {t("trPassengers", { n: r.passengers })}
+                {" · "}{t("trCreated")} {new Date(r.created_at).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+              </p>
+            </div>
+            <span className={`tag st-${r.status === "open" ? "pending" : r.status === "chosen" ? "published" : "hidden"}`}>{t(`trStatus.${r.status}`)}</span>
+          </div>
+          <p style={{ margin: "8px 0" }}>
+            <b>{r.name}</b> · <a href={wa(r.whatsapp)} target="_blank" rel="noopener">WhatsApp {r.whatsapp}</a>
+            {r.email ? <> · <a href={`mailto:${r.email}`}>{r.email}</a></> : null}
+          </p>
+          {r.note && <p className="acc-quote">{r.note}</p>}
+          {r.transfer_offers.length > 0 ? (
+            <ul className="tr-admin-offers">
+              {[...r.transfer_offers].sort((a, b) => a.price - b.price).map((o) => (
+                <li key={o.id} className={o.id === r.chosen_offer ? "chosen" : ""}>
+                  <b>{o.price.toLocaleString("ru-RU")} сом</b> — {o.listings?.name ?? "?"}
+                  {o.listings?.whatsapp && <> · <a href={wa(o.listings.whatsapp)} target="_blank" rel="noopener">WhatsApp</a></>}
+                  {o.note ? <span className="muted"> · {o.note}</span> : null}
+                  {o.id === r.chosen_offer && <span className="tag st-published"> {t("trChosen")}</span>}
+                </li>
+              ))}
+            </ul>
+          ) : <p className="muted small">{t("trNoOffers")}</p>}
+          <div className="acc-actions">
+            <a className="btn sm ghost" href={`/transfers/trip?t=${r.token}`} target="_blank" rel="noopener">{t("trOpen")}</a>
+            {r.status === "open" && <button className="btn sm ghost" onClick={() => cancel(r)}>{t("trCancel")}</button>}
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}

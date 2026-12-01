@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { LangSwitch } from "./LangSwitch";
 import { NavLinks } from "./NavLinks";
 import { CurrencySwitch } from "./Currency";
+import { AccountBadge } from "./AccountBadge";
 
 export async function Header() {
   const t = await getTranslations("nav");
@@ -14,7 +15,6 @@ export async function Header() {
     { href: "/transfers", label: t("transfers") },
     { href: "/otzyvy", label: t("reviews") },
     { href: "/pricing", label: t("pricingShort") },
-    { href: "/cabinet", label: t("cabinet") },
   ];
   return (
     <header className="top">
@@ -37,6 +37,7 @@ export async function Header() {
         <div className="top-tools">
           <CurrencySwitch />
           <Suspense fallback={<div className="langs" />}><LangSwitch /></Suspense>
+          <AccountBadge />
         </div>
       </div>
     </header>
