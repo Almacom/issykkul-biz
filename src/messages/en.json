@@ -508,7 +508,12 @@
     "trOpen": "Open as traveller",
     "trCancel": "Cancel request",
     "trCancelConfirm": "Cancel request #{code}? Drivers will no longer be able to send prices.",
-    "trPassengers": "{n, plural, one {# passenger} other {# passengers}}"
+    "trPassengers": "{n, plural, one {# passenger} other {# passengers}}",
+    "editListing": "Edit listing",
+    "editNeedLogin": "Sign in to edit this listing.",
+    "editNoAccess": "Only the owner of this listing or an admin can edit it.",
+    "editBackToPage": "Listing page",
+    "editAfterBuild": "Contacts change on the site at once, everything else after the next site build."
   },
   "currency": {
     "label": "Currency",

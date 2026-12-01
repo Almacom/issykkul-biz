@@ -14,6 +14,7 @@ import { SITE_URL } from "@/lib/site";
 import { contentMeta } from "@/lib/i18n-content";
 import { Photo } from "@/components/Photo";
 import { StayMap } from "@/components/StayMap";
+import { EditStayButton } from "@/components/EditStayButton";
 import { ContactButtons } from "@/components/ContactButtons";
 import { Reviews } from "@/components/Reviews";
 
@@ -104,6 +105,7 @@ export default async function StayPage({ params }: P) {
                   {t(`types.${stay.type}`)} · {vName}{v ? ` · ${t(`shore.${v.shore}`)}` : ""}
                 </div>
                 <h1 style={{ marginTop: 6 }}>{locale === "ru" || stay.translated ? stay.h1 : stay.name}</h1>
+                <EditStayButton slug={slug} />
               </div>
               <div className="head-side">
               {stay.reviewCount > 0 && stay.rating ? (

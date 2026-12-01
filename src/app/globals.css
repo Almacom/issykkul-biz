@@ -700,3 +700,6 @@ input[type=range]{width:100%;accent-color:var(--lake)}
 .tr-admin-offers{list-style:none;padding:0;margin:6px 0 10px;display:grid;gap:6px}
 .tr-admin-offers li{padding:8px 12px;border:1px solid var(--line);border-radius:10px}
 .tr-admin-offers li.chosen{border-color:#2E9E5B;background:#EEF8F1}
+
+/* stay page: edit button for admins and the owner */
+.edit-stay{margin-top:10px}
