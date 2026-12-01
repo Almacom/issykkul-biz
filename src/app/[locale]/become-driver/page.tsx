@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/routing";
 import { PLAN_PRICES, formatSom } from "@/lib/data";
 import { placeLabel } from "@/lib/transfers";
 import { DriverApplyForm } from "@/components/DriverApplyForm";
+import { PricingPlans } from "@/components/PricingPlans";
 
 type P = { params: Promise<{ locale: Locale }> };
 
@@ -66,6 +67,12 @@ export default async function BecomeDriverPage({ params }: P) {
               <li key={k}><span className="dj-num">{i + 1}</span><div><b>{t(`s.${k}.title`)}</b><p className="muted">{t(`s.${k}.text`, { price })}</p></div></li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      <section className="block" id="plan" style={{ scrollMarginTop: 80 }}>
+        <div className="wrap">
+          <PricingPlans plans={["driver"]} title={t("planTitle")} lead={t("planLead")} ctaHref="#apply" />
         </div>
       </section>
 

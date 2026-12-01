@@ -154,7 +154,7 @@
     "empty": "No drivers on this route yet."
   },
   "pricing": {
-    "title": "Plans for hosts and drivers",
+    "title": "Plans for hosts",
     "lead": "A fixed subscription instead of 10% of every guest. All requests come straight to you.",
     "monthly": "Monthly",
     "yearly": "Yearly",
@@ -207,12 +207,14 @@
       },
       "driver": {
         "name": "Driver",
-        "who": "Transfers and day trips",
+        "who": "Transfers and tours around Issyk-Kul",
+        "cta": "Apply now",
         "f": [
-          "Profile and car photos",
-          "Up to 10 routes with prices",
-          "Direct contacts",
-          "Passenger reviews"
+          "Every traveller request for your places",
+          "Your own prices, as many as you like",
+          "Telegram notifications",
+          "The traveller's WhatsApp as soon as they choose you",
+          "0% commission per trip"
         ],
         "no": []
       }
@@ -231,7 +233,10 @@
         "The yearly plan is cheaper than monthly: pay once, stay visible all year."
       ]
     ],
-    "next": "Next: sign up and pay via MBank / Elsom QR. Coming soon."
+    "next": "Next: sign up and pay via MBank / Elsom QR. Coming soon.",
+    "driversTitle": "Are you a driver?",
+    "driversText": "Drivers have their own plan: travellers' transfer requests, no commission.",
+    "driversCta": "Driver plan"
   },
   "types": {
     "hotel": "Hotel",
@@ -791,7 +796,9 @@
     "errEmail": "Check the e-mail.",
     "errSend": "Could not send. Try again or message us on WhatsApp.",
     "doneTitle": "Application sent!",
-    "doneText": "We will review it and message you on WhatsApp. Then sign in with {email} — your application will be there."
+    "doneText": "We will review it and message you on WhatsApp. Then sign in with {email} — your application will be there.",
+    "planTitle": "Driver plan",
+    "planLead": "One subscription and every request for your places. We take nothing from your trips."
   },
   "weather": {
     "towns": {
