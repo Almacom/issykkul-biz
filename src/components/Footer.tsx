@@ -35,7 +35,7 @@ export async function Footer() {
               ))}
             </div>
             <p>Issykkul.Biz<br />2010 – {year}<br />{t("place")}</p>
-            <p className="foot-small">© {t("rights")}<br /><Link href="/terms">{t("terms")}</Link> · <a href="/sitemap.xml">{t("sitemap")}</a></p>
+            <p className="foot-small">© {t("rights")}<br /><Link href="/terms">{t("terms")}</Link> · <Link href="/sitemap">{t("sitemap")}</Link></p>
           </div>
           <div>
             <h4>{t("useful")}</h4>

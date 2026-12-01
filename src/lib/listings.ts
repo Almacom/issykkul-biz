@@ -23,6 +23,8 @@ export interface DbListing {
     free?: string[]; paid?: { name: string; price: number | null }[];
     location?: { name: string; value: string }[]; locationNote?: string;
     roomStock?: { name: string; value: string }[]; roomsNote?: string;
+    /** Exact map point "lat,lng". */
+    geo?: string;
     rooms?: { name: string; description: string; photos: string[]; prices: { period: string; price: number; per: string }[] }[];
   };
   legacy_id: number | null;

@@ -6,6 +6,14 @@ import { NameValueEditor, RoomsEditor, type NameValue, type RoomDraft } from "./
 import { useTranslations } from "next-intl";
 import { supabase, type Listing } from "@/lib/supabase";
 
+/** "42.65, 77.08", or a Google Maps link (…/@42.65,77.08,17z or …!3d42.65!4d77.08) → "42.65,77.08". */
+function parseGeo(s: string): string | null {
+  const m = s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) ?? s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) ?? s.match(/(-?\d{1,2}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)/);
+  if (!m) return null;
+  const lat = Number(m[1]), lng = Number(m[2]);
+  return lat > 39 && lat < 44 && lng > 69 && lng < 81 ? `${lat.toFixed(6)},${lng.toFixed(6)}` : null; // Kyrgyzstan
+}
+
 /** Edit form for a listing's contacts and short texts (used by owners and by the admin). */
 export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved: (l: Listing) => void }) {
   const t = useTranslations("account");
@@ -43,6 +51,7 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
   const [stock, setStock] = useState<NameValue[]>(d.roomStock ?? []);
   const [stockNote, setStockNote] = useState(d.roomsNote ?? "");
   const [rooms, setRooms] = useState<RoomDraft[]>(toDraft(d.rooms ?? []));
+  const [geo, setGeo] = useState(d.geo ?? "");
   // Migrated listings: each section starts from what the old site had, until the owner saves their own.
   useEffect(() => {
     if (listing.legacy_id == null) return;
@@ -92,6 +101,7 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
         paid: paid.filter((p) => p.name.trim()).map((p) => ({ name: p.name.trim(), price: parseInt(p.price.replace(/\D/g, ""), 10) || null })),
         ...(listing.kind !== "driver" ? {
           location: clean(location), locationNote: locationNote.trim() || undefined,
+          geo: parseGeo(geo) ?? undefined,
           roomStock: clean(stock), roomsNote: stockNote.trim() || undefined,
           rooms: rooms.filter((r) => r.name.trim()).map((r) => ({
             name: r.name.trim(), description: r.description.trim(), photos: r.photos,
@@ -149,6 +159,10 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
         ))}
         <button type="button" className="btn sm ghost" onClick={() => setPaid([...paid, { name: "", price: "" }])}>{t("fPaidAdd")}</button>
       </fieldset>
+      <label>{t("fGeo")}
+        <input value={geo} onChange={(e) => setGeo(e.target.value)} placeholder="42.6492, 77.0817" />
+        <span className="muted small">{geo && !parseGeo(geo) ? t("fGeoBad") : t("fGeoHint")}</span>
+      </label>
       <NameValueEditor title={t("fLocation")} rows={location} onRows={setLocation} note={locationNote} onNote={setLocationNote} namePh={t("fPlace")} valuePh={t("fDistance")} />
       <NameValueEditor title={t("fStock")} rows={stock} onRows={setStock} note={stockNote} onNote={setStockNote} namePh={t("fStockName")} valuePh={t("fStockValue")} />
       <RoomsEditor slug={listing.slug} rooms={rooms} onRooms={setRooms} />

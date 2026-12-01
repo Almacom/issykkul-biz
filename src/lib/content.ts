@@ -99,6 +99,8 @@ export interface Stay extends StaySummary {
   directContacts?: boolean;
   /** EN/KY: the main text is translated (the page is indexed in that language). */
   translated?: boolean;
+  /** Exact point "lat,lng" set in the dashboard (StayMap). */
+  geo?: string | null;
 }
 
 export interface Review {
@@ -207,6 +209,7 @@ export const getStayBySlug = async (slug: string, locale: Locale = "ru"): Promis
     };
   }
   const dd = r?.data;
+  if (dd?.geo) stay.geo = dd.geo;
   if (dd?.location || dd?.roomStock) {
     stay.info = {
       ...(stay.info ?? {}),

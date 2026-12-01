@@ -13,7 +13,7 @@ import { GalleryViewer, type PhotoGroup } from "@/components/GalleryViewer";
 import { SITE_URL } from "@/lib/site";
 import { contentMeta } from "@/lib/i18n-content";
 import { Photo } from "@/components/Photo";
-import { LakeMap } from "@/components/LakeMap";
+import { StayMap } from "@/components/StayMap";
 import { ContactButtons } from "@/components/ContactButtons";
 import { Reviews } from "@/components/Reviews";
 
@@ -158,7 +158,7 @@ export default async function StayPage({ params }: P) {
             )}
             <div>
               <h2 style={{ fontSize: 22, marginBottom: 10 }}>{t("stay.location")}</h2>
-              <div className="mapbox"><LakeMap stays={[]} villages={villages} locale={locale} highlight={stay.village} /></div>
+              <StayMap name={stay.name} village={villageName(villages, stay.village, "ru")} geo={stay.geo} locale={locale} />
             </div>
             <div>
               <h2 id="reviews" style={{ fontSize: 22, marginBottom: 10, scrollMarginTop: 90 }}>{t("stay.reviews")}{reviews.length ? ` (${stay.reviewCount})` : ""}</h2>

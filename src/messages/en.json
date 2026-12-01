@@ -139,7 +139,9 @@
     "freeTitle": "Free",
     "paidTitle": "Paid services",
     "locationTitle": "Distances",
-    "roomStockTitle": "Rooms"
+    "roomStockTitle": "Rooms",
+    "mapExact": "The point is set by the hosts.",
+    "mapApprox": "Approximate location: {village}. Ask the hosts for the exact address."
   },
   "transfers": {
     "title": "Transfers around Issyk-Kul",
@@ -477,7 +479,10 @@
     "edited": "edited",
     "fMainPhoto": "main",
     "driverCompany": "company",
-    "seatsShort": "seats"
+    "seatsShort": "seats",
+    "fGeo": "Map point",
+    "fGeoHint": "Paste a Google Maps link or coordinates (lat, lng). Empty — the map finds the place by name and village.",
+    "fGeoBad": "This doesn't look like a point in Kyrgyzstan — check the link."
   },
   "currency": {
     "label": "Currency",
@@ -787,5 +792,33 @@
     "errSend": "Could not send. Try again or message us on WhatsApp.",
     "doneTitle": "Application sent!",
     "doneText": "We will review it and message you on WhatsApp. Then sign in with {email} — your application will be there."
+  },
+  "weather": {
+    "towns": {
+      "cholponAta": "Cholpon-Ata",
+      "karakol": "Karakol",
+      "balykchy": "Balykchy",
+      "bokonbaevo": "Bokonbaevo"
+    },
+    "today": "Today",
+    "wind": "wind {n} m/s",
+    "source": "Forecast:",
+    "sky": {
+      "clear": "clear",
+      "partly": "partly cloudy",
+      "cloudy": "cloudy",
+      "fog": "fog",
+      "rain": "rain",
+      "snow": "snow",
+      "storm": "thunderstorm"
+    }
+  },
+  "siteMap": {
+    "title": "Site map",
+    "main": "Main pages",
+    "categories": "Types of stays",
+    "guide": "Travel guide",
+    "stays": "Stays ({n})",
+    "other": "Other places"
   }
 }

@@ -15,6 +15,7 @@ import {
 import { LANDINGS, landingStays } from "@/lib/landings";
 import { ArticleBody } from "@/components/ArticleBody";
 import { Testimonials } from "@/components/Testimonials";
+import { WeatherWidget } from "@/components/WeatherWidget";
 import { ArticleAlbums } from "@/components/ArticleAlbums";
 import { Photo } from "@/components/Photo";
 import { Scene } from "@/components/Scene";
@@ -241,6 +242,7 @@ export default async function TextPage({ params }: P) {
                 <div className="grid">{landingList.map((s) => <StayCard key={s.slug} stay={s} villages={villages} />)}</div>
               </div>
             )}
+            {p === "/guide/pogoda-na-issyk-kule" && <WeatherWidget />}
             {article.html && !landing?.ownText && <ArticleBody html={cardsSection ? sectionIntro(article.html) : article.html} />}
             {p === "/o-nas" && (
               <Testimonials
