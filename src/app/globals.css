@@ -714,3 +714,14 @@ input[type=range]{width:100%;accent-color:var(--lake)}
 .prefs-row{display:flex;gap:6px;margin-bottom:6px}
 .prefs-row a,.prefs-row button{flex:1;text-align:center;border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:14px;font-weight:700;background:var(--surface);color:var(--ink);text-decoration:none;cursor:pointer}
 .prefs-row .on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* login / registration */
+.login-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.login-alt{margin:6px 0 0;text-align:center;color:var(--muted)}
+.code-input{font-size:24px;letter-spacing:8px;text-align:center;font-weight:700}
+.role-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.role-card{border:1.5px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:4px;cursor:pointer;background:var(--surface)}
+.role-card input{position:absolute;opacity:0;pointer-events:none}
+.role-card.on{border-color:var(--lake);box-shadow:0 0 0 3px var(--lake-soft)}
+.role-ico{font-size:26px}
+@media (max-width:480px){.role-cards{grid-template-columns:1fr}}
