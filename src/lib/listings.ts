@@ -25,6 +25,8 @@ export interface DbListing {
     roomStock?: { name: string; value: string }[]; roomsNote?: string;
     /** Exact map point "lat,lng". */
     geo?: string;
+    /** Owner-chosen catalogue cover, top-of-page photos and albums. */
+    cover?: string; gallery?: string[]; albums?: { title: string; photos: string[] }[];
     rooms?: { name: string; description: string; photos: string[]; prices: { period: string; price: number; per: string }[] }[];
   };
   legacy_id: number | null;

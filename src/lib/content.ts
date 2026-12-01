@@ -147,6 +147,7 @@ function applyDb<T extends StaySummary>(s: T, r: DbListing | undefined): T {
     name: r.name || s.name,
     plan: effectivePlan(r),
     priceFrom: r.data?.priceFrom ?? s.priceFrom,
+    photo: r.data?.cover ?? r.data?.gallery?.[0] ?? s.photo,
   };
 }
 
@@ -160,8 +161,8 @@ function summaryFromDb(r: DbListing): StaySummary {
     rating: null,
     reviewCount: 0,
     plan: effectivePlan(r),
-    photo: null,
-    photoCount: 0,
+    photo: r.data?.cover ?? r.data?.gallery?.[0] ?? null,
+    photoCount: r.data?.gallery?.length ?? 0,
     addedAt: r.created_at,
   };
 }
@@ -210,6 +211,9 @@ export const getStayBySlug = async (slug: string, locale: Locale = "ru"): Promis
   }
   const dd = r?.data;
   if (dd?.geo) stay.geo = dd.geo;
+  if (dd?.cover) stay.cover = dd.cover;
+  if (dd?.gallery?.length) stay.photos = [...dd.gallery, ...stay.photos.filter((p) => !dd.gallery!.includes(p))];
+  if (dd?.albums) stay.albums = dd.albums.map((a) => ({ title: t(a.title), photos: a.photos }));
   if (dd?.location || dd?.roomStock) {
     stay.info = {
       ...(stay.info ?? {}),

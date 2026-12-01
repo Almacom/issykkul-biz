@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { AMENITY_OPTIONS } from "@/lib/amenities";
 import { RichEditor } from "./RichEditor";
-import { NameValueEditor, RoomsEditor, type NameValue, type RoomDraft } from "./StayDetailsEditor";
+import { MainPhotosEditor, NameValueEditor, RoomsEditor, type AlbumDraft, type NameValue, type RoomDraft } from "./StayDetailsEditor";
 import { useTranslations } from "next-intl";
 import { supabase, type Listing } from "@/lib/supabase";
 
@@ -52,6 +52,9 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
   const [stockNote, setStockNote] = useState(d.roomsNote ?? "");
   const [rooms, setRooms] = useState<RoomDraft[]>(toDraft(d.rooms ?? []));
   const [geo, setGeo] = useState(d.geo ?? "");
+  const [cover, setCover] = useState<string[]>(d.cover ? [d.cover] : []);
+  const [gallery, setGallery] = useState<string[]>(d.gallery ?? []);
+  const [albums, setAlbums] = useState<AlbumDraft[]>(d.albums ?? []);
   // Migrated listings: each section starts from what the old site had, until the owner saves their own.
   useEffect(() => {
     if (listing.legacy_id == null) return;
@@ -60,6 +63,7 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
       .then((st: {
         info?: { free?: string[]; paid?: { name: string; price: number | null }[]; location?: NameValue[]; locationNote?: string; rooms?: NameValue[]; roomsNote?: string };
         rooms?: NonNullable<Listing["data"]["rooms"]>;
+        cover?: string | null; photos?: string[]; albums?: AlbumDraft[];
       } | null) => {
         if (!st) return;
         const dd = listing.data ?? {};
@@ -70,6 +74,9 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
         if (!dd.location) { setLocation(st.info?.location ?? []); setLocationNote(st.info?.locationNote ?? ""); }
         if (!dd.roomStock) { setStock(st.info?.rooms ?? []); setStockNote(st.info?.roomsNote ?? ""); }
         if (!dd.rooms) setRooms(toDraft(st.rooms ?? []));
+        if (!dd.cover && st.cover) setCover([st.cover]);
+        if (!dd.gallery) setGallery((st.photos ?? []).slice(0, 5));
+        if (!dd.albums) setAlbums((st.albums ?? []).map((a) => ({ title: a.title, photos: a.photos })));
       })
       .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -102,6 +109,9 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
         ...(listing.kind !== "driver" ? {
           location: clean(location), locationNote: locationNote.trim() || undefined,
           geo: parseGeo(geo) ?? undefined,
+          cover: cover[0] || undefined,
+          gallery: gallery.length ? gallery : undefined,
+          albums: albums.filter((a) => a.photos.length).map((a) => ({ title: a.title.trim(), photos: a.photos })),
           roomStock: clean(stock), roomsNote: stockNote.trim() || undefined,
           rooms: rooms.filter((r) => r.name.trim()).map((r) => ({
             name: r.name.trim(), description: r.description.trim(), photos: r.photos,
@@ -159,6 +169,7 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
         ))}
         <button type="button" className="btn sm ghost" onClick={() => setPaid([...paid, { name: "", price: "" }])}>{t("fPaidAdd")}</button>
       </fieldset>
+      <MainPhotosEditor slug={listing.slug} cover={cover} onCover={setCover} gallery={gallery} onGallery={setGallery} albums={albums} onAlbums={setAlbums} />
       <label>{t("fGeo")}
         <input value={geo} onChange={(e) => setGeo(e.target.value)} placeholder="42.6492, 77.0817" />
         <span className="muted small">{geo && !parseGeo(geo) ? t("fGeoBad") : t("fGeoHint")}</span>

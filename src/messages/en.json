@@ -513,7 +513,16 @@
     "editNeedLogin": "Sign in to edit this listing.",
     "editNoAccess": "Only the owner of this listing or an admin can edit it.",
     "editBackToPage": "Listing page",
-    "editAfterBuild": "Contacts change on the site at once, everything else after the next site build."
+    "editAfterBuild": "Contacts change on the site at once, everything else after the next site build.",
+    "fMainPhotos": "Main photos",
+    "fCover": "Catalogue cover",
+    "fCoverHint": "The photo on the listing card in the catalogue and on the home page.",
+    "fGallery": "Photos at the top of the page",
+    "fGalleryHint": "Photos: {n}. The first five show at the top of the page; use the arrows to reorder.",
+    "fAlbums": "Albums (grounds, beach, cafe…)",
+    "fAlbumTitle": "Album title",
+    "fAlbumAdd": "+ Add album",
+    "fAlbumRemoveConfirm": "Delete the album with all its photos?"
   },
   "currency": {
     "label": "Currency",

@@ -77,7 +77,7 @@ export function RoomsEditor({ slug, rooms, onRooms }: { slug: string; rooms: Roo
 }
 
 /** Photos of one room: reorder, remove, upload new ones (Storage bucket "listing-photos", folder = listing slug). */
-export function PhotosEditor({ slug, photos, onPhotos }: { slug: string; photos: string[]; onPhotos: (p: string[]) => void }) {
+export function PhotosEditor({ slug, photos, onPhotos, max = 50, hint }: { slug: string; photos: string[]; onPhotos: (p: string[]) => void; max?: number; hint?: string }) {
   const t = useTranslations("account");
   const [busy, setBusy] = useState(0);
   const [err, setErr] = useState("");
@@ -91,7 +91,7 @@ export function PhotosEditor({ slug, photos, onPhotos }: { slug: string; photos:
   async function upload(files: FileList | null) {
     if (!files?.length) return;
     setErr("");
-    const list = [...files].filter((f) => f.type.startsWith("image/"));
+    const list = [...files].filter((f) => f.type.startsWith("image/")).slice(0, Math.max(0, max - photos.length));
     setBusy(list.length);
     const added: string[] = [];
     for (const f of list) {
@@ -108,7 +108,7 @@ export function PhotosEditor({ slug, photos, onPhotos }: { slug: string; photos:
   }
   return (
     <div>
-      <span className="muted small">{t("fRoomPhotos", { n: photos.length })}</span>
+      <span className="muted small">{hint ?? t("fRoomPhotos", { n: photos.length })}</span>
       <div className="pe-grid">
         {photos.map((p, i) => (
           <span key={p} className="pe-item">
@@ -122,11 +122,46 @@ export function PhotosEditor({ slug, photos, onPhotos }: { slug: string; photos:
             </span>
           </span>
         ))}
-        <label className="pe-add">{busy ? `… ${busy}` : "＋"}
-          <input type="file" accept="image/*" multiple disabled={busy > 0} onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
-        </label>
+        {photos.length < max && <label className="pe-add">{busy ? `… ${busy}` : "＋"}
+          <input type="file" accept="image/*" multiple={max > 1} disabled={busy > 0} onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
+        </label>}
       </div>
       {err && <p className="acc-error" style={{ margin: "6px 0 0" }}>{err}</p>}
     </div>
+  );
+}
+
+export type AlbumDraft = { title: string; photos: string[] };
+
+/** Main photos of a stay: the catalogue card cover, the photos at the top of the page, and the albums (grounds, beach…). */
+export function MainPhotosEditor({ slug, cover, onCover, gallery, onGallery, albums, onAlbums }: {
+  slug: string; cover: string[]; onCover: (p: string[]) => void; gallery: string[]; onGallery: (p: string[]) => void;
+  albums: AlbumDraft[]; onAlbums: (a: AlbumDraft[]) => void;
+}) {
+  const t = useTranslations("account");
+  const upd = (i: number, patch: Partial<AlbumDraft>) => onAlbums(albums.map((a, j) => (j === i ? { ...a, ...patch } : a)));
+  return (
+    <fieldset className="acc-fs">
+      <legend>{t("fMainPhotos")}</legend>
+      <div className="acc-room">
+        <b>{t("fCover")}</b>
+        <PhotosEditor slug={slug} photos={cover} onPhotos={onCover} max={1} hint={t("fCoverHint")} />
+      </div>
+      <div className="acc-room">
+        <b>{t("fGallery")}</b>
+        <PhotosEditor slug={slug} photos={gallery} onPhotos={onGallery} max={12} hint={t("fGalleryHint", { n: gallery.length })} />
+      </div>
+      <b>{t("fAlbums")}</b>
+      {albums.map((a, i) => (
+        <div key={i} className="acc-card acc-room">
+          <div className="acc-inline">
+            <input value={a.title} onChange={(e) => upd(i, { title: e.target.value })} placeholder={t("fAlbumTitle")} />
+            <button type="button" className="btn sm ghost" onClick={() => { if (confirm(t("fAlbumRemoveConfirm"))) onAlbums(albums.filter((_, j) => j !== i)); }} aria-label={t("remove")}>✕</button>
+          </div>
+          <PhotosEditor slug={slug} photos={a.photos} onPhotos={(photos) => upd(i, { photos })} />
+        </div>
+      ))}
+      <button type="button" className="btn sm ghost" onClick={() => onAlbums([...albums, { title: "", photos: [] }])}>{t("fAlbumAdd")}</button>
+    </fieldset>
   );
 }

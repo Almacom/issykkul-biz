@@ -133,6 +133,7 @@ def sources(only):
         for key in ("location", "roomStock"):
             texts += [v for row in d.get(key) or [] for v in (row.get("name", ""), row.get("value", ""))]
         texts += [t for t in (d.get("locationNote"), d.get("roomsNote")) if t]
+        texts += [a.get("title", "") for a in d.get("albums") or []]
         for room in d.get("rooms") or []:
             texts += [room.get("name", ""), room.get("description", "")]
             texts += [v for p in room.get("prices") or [] for v in (p.get("period", ""), p.get("per", ""))]
