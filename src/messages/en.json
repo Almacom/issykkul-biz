@@ -862,5 +862,9 @@
     "guide": "Travel guide",
     "stays": "Stays ({n})",
     "other": "Other places"
+  },
+  "prefs": {
+    "label": "Language and currency",
+    "language": "Language"
   }
 }

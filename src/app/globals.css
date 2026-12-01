@@ -694,7 +694,7 @@ input[type=range]{width:100%;accent-color:var(--lake)}
 .acct-head{display:grid;padding:6px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .acct-menu a,.acct-menu button{padding:8px 10px;border-radius:8px;text-decoration:none;color:var(--ink);text-align:left;background:none;border:0;font:inherit;cursor:pointer}
 .acct-menu a:hover,.acct-menu button:hover{background:var(--lake-soft)}
-@media (max-width:1360px){.acct-role{display:none}.acct summary{padding:3px}}
+@media (max-width:1200px){.acct-role{display:none}.acct summary{padding:3px}}
 
 /* admin: transfer requests */
 .tr-admin-offers{list-style:none;padding:0;margin:6px 0 10px;display:grid;gap:6px}
@@ -703,3 +703,14 @@ input[type=range]{width:100%;accent-color:var(--lake)}
 
 /* stay page: edit button for admins and the owner */
 .edit-stay{margin-top:10px}
+
+/* header: language + currency in one button */
+.prefs{position:relative}
+.prefs summary{list-style:none;cursor:pointer;border:1.5px solid var(--line);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:700;white-space:nowrap;background:var(--surface)}
+.prefs summary::-webkit-details-marker{display:none}
+.prefs summary span{font-size:10px;opacity:.6;margin-left:2px}
+.prefs-menu{position:absolute;right:0;top:calc(100% + 8px);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(16,40,60,.14);padding:12px;display:grid;gap:6px;z-index:60;min-width:200px}
+.prefs-title{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.prefs-row{display:flex;gap:6px;margin-bottom:6px}
+.prefs-row a,.prefs-row button{flex:1;text-align:center;border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:14px;font-weight:700;background:var(--surface);color:var(--ink);text-decoration:none;cursor:pointer}
+.prefs-row .on{background:var(--ink);border-color:var(--ink);color:#fff}

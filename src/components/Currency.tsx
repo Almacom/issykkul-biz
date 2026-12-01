@@ -80,3 +80,9 @@ export function FromPrice({ text, som }: { text: string; som: number }) {
   const [before, after = ""] = text.split("@@P@@");
   return <>{before}<Money som={som} />{after}</>;
 }
+
+/** Current currency and setter (for the combined language / currency menu in the header). */
+export function useCurrencyChoice() {
+  const { cur, setCur } = useContext(CurrencyCtx);
+  return { cur, setCur };
+}

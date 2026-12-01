@@ -1,9 +1,8 @@
 import { Suspense } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { LangSwitch } from "./LangSwitch";
 import { NavLinks } from "./NavLinks";
-import { CurrencySwitch } from "./Currency";
+import { PrefsSwitch } from "./PrefsSwitch";
 import { AccountBadge } from "./AccountBadge";
 
 export async function Header() {
@@ -35,8 +34,7 @@ export async function Header() {
           </button>
         </form>
         <div className="top-tools">
-          <CurrencySwitch />
-          <Suspense fallback={<div className="langs" />}><LangSwitch /></Suspense>
+          <Suspense fallback={<span className="prefs" />}><PrefsSwitch /></Suspense>
           <AccountBadge />
         </div>
       </div>
