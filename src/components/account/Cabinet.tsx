@@ -43,6 +43,20 @@ export function Cabinet() {
     }
   }, []);
 
+  // admins: what is waiting for them, shown on the dashboard tiles
+  const [todo, setTodo] = useState<Record<string, number>>({});
+  useEffect(() => {
+    if (profile?.role !== "admin" && profile?.role !== "superadmin") return;
+    const sb = supabase();
+    const n = (q: PromiseLike<{ count: number | null }>) => Promise.resolve(q).then((r) => r.count ?? 0);
+    Promise.all([
+      n(sb.from("claims").select("id", { count: "exact", head: true }).eq("status", "pending")),
+      n(sb.from("listings").select("id", { count: "exact", head: true }).eq("status", "pending")),
+      n(sb.from("reviews").select("id", { count: "exact", head: true }).eq("status", "pending")),
+      n(sb.from("transfer_requests").select("id", { count: "exact", head: true }).eq("status", "open")),
+    ]).then(([claims, pending, reviews, transfers]) => setTodo({ claims, pending, reviews, transfers }));
+  }, [profile]);
+
   // a driver who applied on /become-driver before having an account: link the application first
   useEffect(() => {
     if (!session) return;
@@ -83,8 +97,10 @@ export function Cabinet() {
         <section className="acc-sec">
           <h2>{t("manageSite")}</h2>
           <div className="admin-tiles">
-            {([["all", "tabAll"], ["pages", "tabPages"], ["claims", "tabClaims"], ["pending", "tabPending"], ["reviews", "tabReviews"]] as const).map(([h, k]) => (
-              <a key={h} className="admin-tile" href={`${adminHref}#${h}`}>{t(k)}</a>
+            {([["pending", "tabPending"], ["claims", "tabClaims"], ["reviews", "tabReviews"], ["transfers", "tabTransfers"], ["all", "tabAll"], ["pages", "tabPages"]] as const).map(([h, k]) => (
+              <a key={h} className={`admin-tile${todo[h] ? " has-todo" : ""}`} href={`${adminHref}#${h}`}>
+                {t(k)}{todo[h] ? <span className="nav-count">{todo[h]}</span> : null}
+              </a>
             ))}
             {profile?.role === "superadmin" && <a className="admin-tile" href={`${adminHref}#admins`}>{t("tabAdmins")}</a>}
           </div>

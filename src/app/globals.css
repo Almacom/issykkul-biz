@@ -348,7 +348,7 @@ input[type=range]{width:100%;accent-color:var(--lake)}
 .feat-rows{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0 28px}
 .feat-rows li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px}
 .feat-rows .feat-name{display:flex;align-items:center;gap:10px}
-.feat-rows b{white-space:nowrap;font-weight:700}
+.feat-rows b{font-weight:700;text-align:right;max-width:60%}
 
 /* owner editor: amenities and paid services */
 .acc-fs{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:10px;margin:0}
@@ -737,3 +737,21 @@ input[type=range]{width:100%;accent-color:var(--lake)}
 .offer-lost,.offer-cancelled,.offer-expired{opacity:.75}
 
 .nav-count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:#E0452B;color:#fff;font-size:12px;font-weight:800;vertical-align:1px}
+
+/* mobile: nothing may push the page wider than the screen */
+.role-card{position:relative}
+.stay-head>div{min-width:0}
+.stay-head h1{overflow-wrap:anywhere}
+
+.admin-tile.has-todo{border-color:#E0452B}
+/* old pages with preformatted text: wrap instead of pushing the page sideways */
+.prose pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:inherit;margin:0 0 1em}
+.listing>div{min-width:0}
+.review p,.review h3,.acc-quote{overflow-wrap:anywhere}
+.listing .reviews,.listing .rf{min-width:0}
+/* long room-stock values ("3 комнаты две семейки и одна детская…") wrap instead of stretching the page */
+.feat-rows li{min-width:0}
+.feat-rows{grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
+.feat-rows b{white-space:normal;overflow-wrap:anywhere}
+/* safety net: stray old-page content never makes the page scroll sideways on phones */
+main{overflow-x:clip}

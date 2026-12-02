@@ -171,6 +171,7 @@ def strip_attrs(h):
     h = div_tables(h)
     h = keep_layout_classes(h)
     h = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", h, flags=re.S | re.I)
+    h = re.sub(r"<link\b[^>]*>", "", h, flags=re.I)  # the old site's module stylesheets
     h = re.sub(r"<!--.*?-->", "", h, flags=re.S)
     h = re.sub(r"<iframe[^>]*maps\.google[^>]*>.*?</iframe>", "", h, flags=re.S | re.I)
     h = re.sub(r"</?(font|span|section|article|header|figure)[^>]*>", "", h, flags=re.I)
