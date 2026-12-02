@@ -767,3 +767,13 @@ main{overflow-x:clip}
 /* stay page: availability question */
 .inq-form{border-top:1px solid var(--line);padding-top:14px;gap:10px}
 .inq-new{border-color:var(--lake)}
+
+/* buying a plan */
+.plan-buy{gap:14px}
+.plan-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.plan-opt{border:1.5px solid var(--line);border-radius:14px;padding:14px;background:var(--surface);display:grid;gap:4px;text-align:left;cursor:pointer;font:inherit}
+.plan-opt.on{border-color:var(--lake);box-shadow:0 0 0 3px var(--lake-soft)}
+.pay-box{display:grid;gap:10px;background:var(--lake-soft)}
+.pay-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pay-details{font-weight:700;font-size:18px;letter-spacing:.02em}
+.pay-qr{display:block;width:180px;height:180px;margin-top:6px;border-radius:10px;background:#fff}

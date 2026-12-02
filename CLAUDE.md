@@ -7,7 +7,7 @@ Owner works with Claude Code; explain changes in Russian.
 - Tourists contact hosts and drivers **directly** (WhatsApp / Telegram / phone). No booking, no commission.
 - Revenue = subscriptions for hosts/drivers: Start (free), Standard 600/mo or 6 000/yr, Premium 1 200/mo or 12 000/yr, Driver 500/mo or 5 000/yr (som). Prices live in `PLAN_PRICES` in `src/lib/data.ts`.
 - Start plan hides direct contacts (`showsDirectContacts`). Premium sorts first and gets the badge.
-- Payments at launch are manual (MBank / Elsom / O!Dengi QR) — admin activates the subscription.
+- Payments are manual (MBank / Elsom / O!Dengi): the host/driver picks a plan on /cabinet/plan (`PlanPurchase.tsx`), pays and presses «Я оплатил» → `plan_requests` (`0022_plan_requests.sql`) + e-mail to info@; the admin activates it in /admin → «Оплаты» (`decide_plan_request()` adds a subscription, extended from the current end date). Payment details are `payments` in `src/lib/agency.json` (empty → «пришлём реквизиты в WhatsApp»).
 
 ## Stack
 - Next.js 15 App Router, TypeScript, plain CSS (`src/app/globals.css`, tokens on `:root`). The site is always light / white background (owner's choice) — no automatic dark mode.

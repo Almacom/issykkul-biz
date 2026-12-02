@@ -1,4 +1,6 @@
 {
   "_comment": "The agency's WhatsApp: shown for Start-plan listings, in the footer, terms and tour pages. Change it here only (scripts/migrate read it too), then rebuild content.",
-  "whatsapp": "+996709009004"
+  "whatsapp": "+996709009004",
+  "_payments_comment": "How hosts and drivers pay for plans, shown on /cabinet/plan. Empty → «write to us on WhatsApp, we will send the details». Example: {\"name\": \"MBank\", \"details\": \"+996 709 009 004\", \"holder\": \"Имя Ф.\"}; optional \"qr\": an image URL.",
+  "payments": []
 }

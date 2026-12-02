@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { PLAN_PRICES, formatSom, type Plan } from "@/lib/data";
+import { Link } from "@/i18n/navigation";
+import { useAccount } from "./account/useAccount";
 
 /**
  * Plan cards with a month / year switch. /pricing shows the hosts' plans; /become-driver shows the driver plan
@@ -13,7 +15,7 @@ export function PricingPlans({ plans = ["start", "standard", "premium"], title, 
   const t = useTranslations("pricing");
   const tc = useTranslations();
   const [bill, setBill] = useState<"month" | "year">("month");
-  const [note, setNote] = useState(false);
+  const { profile } = useAccount();
 
   return (
     <>
@@ -40,14 +42,13 @@ export function PricingPlans({ plans = ["start", "standard", "premium"], title, 
                 {(t.raw(`plans.${p}.f`) as string[]).map((f) => <li key={f}>{f}</li>)}
                 {(t.raw(`plans.${p}.no`) as string[]).map((f) => <li key={f} className="no">{f}</li>)}
               </ul>
-              {ctaHref
+              {ctaHref && profile?.role !== "driver"
                 ? <a className="btn" href={ctaHref}>{t(`plans.${p}.cta`)}</a>
-                : <button className={`btn${hl ? "" : " ghost"}`} onClick={() => setNote(true)}>{t("choose")}</button>}
+                : <Link className={`btn${hl || ctaHref ? "" : " ghost"}`} href={p === "start" ? "/register" : `/cabinet/plan?plan=${p}&period=${bill}`}>{ctaHref ? t("buy") : t("choose")}</Link>}
             </div>
           );
         })}
       </div>
-      {note && <p className="note" role="status" style={{ marginTop: 16 }}>{t("next")}</p>}
     </>
   );
 }

@@ -236,10 +236,10 @@
         "The yearly plan is cheaper than monthly: pay once, stay visible all year."
       ]
     ],
-    "next": "Next: sign up and pay via MBank / Elsom QR. Coming soon.",
     "driversTitle": "Are you a driver?",
     "driversText": "Drivers have their own plan: travellers' transfer requests, no commission.",
-    "driversCta": "Driver plan"
+    "driversCta": "Driver plan",
+    "buy": "Get the plan"
   },
   "types": {
     "hotel": "Hotel",
@@ -373,7 +373,7 @@
     "fVillage": "Village",
     "kindStay": "Stay",
     "kindDriver": "Transfer (driver)",
-    "payHint": "To activate or renew a plan, message us:",
+    "payHint": "Get or extend a plan with the button on the listing. Payment questions:",
     "payText": "Hello! I'd like to activate a plan on Issykkul.Biz",
     "plansLink": "Plans",
     "myClaims": "My requests",
@@ -582,7 +582,11 @@
     "addCar": "+ Add a car",
     "carPending": "The application is under review — we will message you on WhatsApp.",
     "carPlaces": "Where you drive",
-    "tabInquiries": "Stay requests"
+    "tabInquiries": "Stay requests",
+    "buyPlan": "Get a plan",
+    "extendPlan": "Extend the plan",
+    "payPending": "Payment being checked",
+    "tabPayments": "Payments"
   },
   "currency": {
     "label": "Currency",
@@ -982,6 +986,43 @@
       "new": "new",
       "answered": "answered",
       "closed": "closed"
+    }
+  },
+  "planBuy": {
+    "title": "Get a plan",
+    "needAccount": "Sign in or sign up to get a plan.",
+    "register": "Sign up",
+    "login": "Sign in",
+    "noListings": "You have no listings yet — add one or find yours in the dashboard.",
+    "toCabinet": "To the dashboard",
+    "listing": "Listing",
+    "current": "Now: the {plan} plan until {date}. The new period is added to it.",
+    "month": "for a month",
+    "year": "for a year",
+    "save": "you save {sum} som",
+    "howToPay": "How to pay {amount} som",
+    "noDetails": "Message us on WhatsApp — we will send the details and a QR code for MBank, Elsom or O!Dengi.",
+    "getDetailsWa": "Get payment details on WhatsApp",
+    "askWa": "Payment question on WhatsApp",
+    "waText": "Hello! I'd like the {plan} plan {period} ({amount} som) for «{name}».",
+    "method": "How you paid",
+    "other": "Other",
+    "note": "Payment comment",
+    "notePh": "E.g. last 4 digits, time of transfer",
+    "paid": "I have paid {amount} som",
+    "paidHint": "Once the payment arrives we switch the plan on — usually within a day. The status shows in your dashboard.",
+    "doneTitle": "Thank you!",
+    "doneText": "We will check the payment and switch on the {plan} plan for «{name}» — usually within a day.",
+    "adminPending": "To check",
+    "adminAll": "All",
+    "adminEmpty": "No payments to check.",
+    "activate": "Payment received — activate",
+    "reject": "Reject",
+    "rejectConfirm": "Reject this payment? The plan will not be switched on.",
+    "st": {
+      "pending": "to check",
+      "activated": "activated",
+      "rejected": "rejected"
     }
   }
 }

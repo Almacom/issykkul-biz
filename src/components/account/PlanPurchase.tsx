@@ -1,0 +1,145 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { supabase, type Listing } from "@/lib/supabase";
+import { PLAN_PRICES, formatSom, type Plan } from "@/lib/data";
+import agency from "@/lib/agency.json";
+import { useAccount } from "./useAccount";
+
+type Paid = Exclude<Plan, "start">;
+const PAYMENTS = (agency as { payments?: { name: string; details: string; holder?: string; qr?: string }[] }).payments ?? [];
+const WA = agency.whatsapp.replace(/\D/g, "");
+
+/**
+ * Buying a plan: listing → plan → period → how to pay → "I have paid" (plan_requests, 0022). The admin checks the
+ * payment and activates the plan; the request status shows in the dashboard.
+ */
+export function PlanPurchase() {
+  const t = useTranslations("planBuy");
+  const tp = useTranslations("pricing.plans");
+  const q = useSearchParams();
+  const { session, loading } = useAccount();
+  const [listings, setListings] = useState<Listing[] | null>(null);
+  const [slug, setSlug] = useState(q.get("listing") ?? "");
+  const [plan, setPlan] = useState<Paid>((q.get("plan") as Paid) || "standard");
+  const [period, setPeriod] = useState<"month" | "year">(q.get("period") === "month" ? "month" : "year");
+  const [method, setMethod] = useState("");
+  const [note, setNote] = useState("");
+  const [state, setState] = useState<"idle" | "busy" | "done">("idle");
+  const [err, setErr] = useState("");
+
+  useEffect(() => {
+    if (!session) return;
+    supabase().from("listings").select("*").eq("owner_id", session.user.id).order("name").then(({ data }) => {
+      const ls = (data as Listing[]) ?? [];
+      setListings(ls);
+      setSlug((s) => s || ls[0]?.slug || "");
+    });
+  }, [session]);
+
+  const listing = useMemo(() => listings?.find((l) => l.slug === slug), [listings, slug]);
+  // drivers buy the driver plan, hosts standard / premium
+  const plans: Paid[] = listing?.kind === "driver" ? ["driver"] : ["standard", "premium"];
+  useEffect(() => { if (listing && !plans.includes(plan)) setPlan(plans[0]); }, [listing]); // eslint-disable-line react-hooks/exhaustive-deps
+  const amount = PLAN_PRICES[plan][period];
+  const save = PLAN_PRICES[plan].month * 12 - PLAN_PRICES[plan].year;
+
+  async function paid(e: React.FormEvent) {
+    e.preventDefault();
+    if (!listing || !session) return;
+    setState("busy"); setErr("");
+    const { error } = await supabase().from("plan_requests").insert({
+      listing_id: listing.id, user_id: session.user.id, plan, period, amount, method: method || null, note: note.trim() || null,
+    });
+    if (error) { setState("idle"); setErr(error.message); } else setState("done");
+  }
+
+  if (loading) return <p className="muted">…</p>;
+  if (!session) return (
+    <div className="acc-box">
+      <h1>{t("title")}</h1>
+      <p className="muted">{t("needAccount")}</p>
+      <div className="acc-actions"><Link className="btn" href="/register">{t("register")}</Link><Link className="btn ghost" href="/login">{t("login")}</Link></div>
+    </div>
+  );
+  if (listings === null) return <p className="muted">…</p>;
+  if (!listings.length) return (
+    <div className="acc-box">
+      <h1>{t("title")}</h1>
+      <p className="muted">{t("noListings")}</p>
+      <Link className="btn" href="/cabinet">{t("toCabinet")}</Link>
+    </div>
+  );
+  if (state === "done") return (
+    <div className="acc-box">
+      <h1>{t("doneTitle")}</h1>
+      <p>{t("doneText", { plan: tp(`${plan}.name`), name: listing?.name ?? "" })}</p>
+      <Link className="btn" href="/cabinet">{t("toCabinet")}</Link>
+    </div>
+  );
+
+  const waText = t("waText", { plan: tp(`${plan}.name`), period: t(period), amount: formatSom(amount), name: listing?.name ?? "" });
+  return (
+    <form className="acc-form plan-buy" onSubmit={paid}>
+      <h1 style={{ margin: 0 }}>{t("title")}</h1>
+      {listings.length > 1 && (
+        <label>{t("listing")}
+          <select value={slug} onChange={(e) => setSlug(e.target.value)}>
+            {listings.map((l) => <option key={l.slug} value={l.slug}>{l.name}</option>)}
+          </select>
+        </label>
+      )}
+      {listing && listing.plan !== "start" && listing.plan_until && (
+        <p className="notice" style={{ margin: 0 }}>{t("current", { plan: tp(`${listing.plan}.name`), date: new Date(listing.plan_until).toLocaleDateString("ru-RU") })}</p>
+      )}
+      <div className="plan-pick">
+        {plans.map((p) => (
+          <button type="button" key={p} className={`plan-opt${plan === p ? " on" : ""}`} onClick={() => setPlan(p)}>
+            <b>{tp(`${p}.name`)}</b><span className="muted small">{tp(`${p}.who`)}</span>
+          </button>
+        ))}
+      </div>
+      <div className="plan-pick">
+        {(["month", "year"] as const).map((per) => (
+          <button type="button" key={per} className={`plan-opt${period === per ? " on" : ""}`} onClick={() => setPeriod(per)}>
+            <b>{formatSom(PLAN_PRICES[plan][per])} сом</b>
+            <span className="muted small">{t(per)}{per === "year" && save > 0 ? ` · ${t("save", { sum: formatSom(save) })}` : ""}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="acc-card pay-box">
+        <h2 style={{ margin: 0, fontSize: 20 }}>{t("howToPay", { amount: formatSom(amount) })}</h2>
+        {PAYMENTS.length ? (
+          <ul className="pay-list">
+            {PAYMENTS.map((m) => (
+              <li key={m.name}>
+                <b>{m.name}</b> <span className="pay-details">{m.details}</span>{m.holder ? <span className="muted"> · {m.holder}</span> : null}
+                {m.qr && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={m.qr} alt={`QR ${m.name}`} className="pay-qr" />
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : <p style={{ margin: 0 }}>{t("noDetails")}</p>}
+        <a className="btn ghost" href={`https://wa.me/${WA}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener">{PAYMENTS.length ? t("askWa") : t("getDetailsWa")}</a>
+      </div>
+
+      <div className="acc-row">
+        <label>{t("method")}
+          <select value={method} onChange={(e) => setMethod(e.target.value)}>
+            <option value="">—</option>
+            {["MBank", "Элсом", "О!Деньги", t("other")].map((m) => <option key={m} value={m}>{m}</option>)}
+          </select>
+        </label>
+        <label>{t("note")}<input maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("notePh")} /></label>
+      </div>
+      {err && <p className="acc-error" style={{ margin: 0 }}>{err}</p>}
+      <button className="btn" disabled={state === "busy" || !listing}>{state === "busy" ? "…" : t("paid", { amount: formatSom(amount) })}</button>
+      <p className="muted small" style={{ margin: 0 }}>{t("paidHint")}</p>
+    </form>
+  );
+}

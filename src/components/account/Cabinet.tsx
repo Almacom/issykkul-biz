@@ -44,6 +44,14 @@ export function Cabinet() {
     }
   }, []);
 
+  // plan payments waiting for the admin, per listing
+  const [payPending, setPayPending] = useState<Set<number>>(new Set());
+  useEffect(() => {
+    if (!session) return;
+    supabase().from("plan_requests").select("listing_id").eq("user_id", session.user.id).eq("status", "pending")
+      .then(({ data }) => setPayPending(new Set(((data as { listing_id: number }[]) ?? []).map((r) => r.listing_id))));
+  }, [session]);
+
   // admins: what is waiting for them, shown on the dashboard tiles
   const [todo, setTodo] = useState<Record<string, number>>({});
   useEffect(() => {
@@ -56,7 +64,8 @@ export function Cabinet() {
       n(sb.from("reviews").select("id", { count: "exact", head: true }).eq("status", "pending")),
       n(sb.from("transfer_requests").select("id", { count: "exact", head: true }).eq("status", "open")),
       n(sb.from("inquiries").select("id", { count: "exact", head: true }).eq("status", "new")),
-    ]).then(([claims, pending, reviews, transfers, inquiries]) => setTodo({ claims, pending, reviews, transfers, inquiries }));
+      n(sb.from("plan_requests").select("id", { count: "exact", head: true }).eq("status", "pending")),
+    ]).then(([claims, pending, reviews, transfers, inquiries, payments]) => setTodo({ claims, pending, reviews, transfers, inquiries, payments }));
   }, [profile]);
 
   // a driver who applied on /become-driver before having an account: link the application first
@@ -99,7 +108,7 @@ export function Cabinet() {
         <section className="acc-sec">
           <h2>{t("manageSite")}</h2>
           <div className="admin-tiles">
-            {([["pending", "tabPending"], ["claims", "tabClaims"], ["reviews", "tabReviews"], ["inquiries", "tabInquiries"], ["transfers", "tabTransfers"], ["all", "tabAll"], ["pages", "tabPages"]] as const).map(([h, k]) => (
+            {([["payments", "tabPayments"], ["pending", "tabPending"], ["claims", "tabClaims"], ["reviews", "tabReviews"], ["inquiries", "tabInquiries"], ["transfers", "tabTransfers"], ["all", "tabAll"], ["pages", "tabPages"]] as const).map(([h, k]) => (
               <a key={h} className={`admin-tile${todo[h] ? " has-todo" : ""}`} href={`${adminHref}#${h}`}>
                 {t(k)}{todo[h] ? <span className="nav-count">{todo[h]}</span> : null}
               </a>
@@ -135,6 +144,8 @@ export function Cabinet() {
                     {tp(`${l.plan}.name`)}{l.plan_until ? ` · ${t("until", { date: new Date(l.plan_until).toLocaleDateString("ru-RU") })}` : ""}
                   </p>
                   {l.status === "pending" && <p className="small" style={{ margin: "6px 0 0" }}>{t("carPending")}</p>}
+                  {payPending.has(l.id) ? <p className="small" style={{ margin: "6px 0 0" }}><span className="tag st-pending">{t("payPending")}</span></p>
+                    : <Link className="btn sm ghost" style={{ marginTop: 8 }} href={`/cabinet/plan?listing=${l.slug}&plan=driver`}>{l.plan === "start" ? t("buyPlan") : t("extendPlan")}</Link>}
                   {l.data?.cities?.length ? (
                     <p className="small" style={{ margin: "6px 0 0" }}><b>{t("carPlaces")}:</b> {l.data.cities.map((c) => placeLabel(c, locale)).join(", ")}</p>
                   ) : null}
@@ -170,6 +181,8 @@ export function Cabinet() {
               </div>
               <div className="acc-actions">
                 {l.status === "published" && l.kind === "stay" && l.legacy_id != null && <Link className="btn sm ghost" href={`/stays/${l.slug}`}>{t("view")}</Link>}
+                {payPending.has(l.id) ? <span className="tag st-pending">{t("payPending")}</span>
+                  : <Link className="btn sm ghost" href={`/cabinet/plan?listing=${l.slug}`}>{l.plan === "start" ? t("buyPlan") : t("extendPlan")}</Link>}
                 <button className="btn sm" onClick={() => setOpen(open === l.id ? null : l.id)}>{open === l.id ? t("close") : t("edit")}</button>
               </div>
             </div>
