@@ -48,4 +48,4 @@ Owner works with Claude Code; explain changes in Russian.
 - `npm run deploy` — build and deploy to Cloudflare (normally done automatically from GitHub)
 
 ## Launch target: 10 January 2027
-Remaining: rerun «Translate content» for pages changed since (≈cents), owner: add the Worker secret GH_REBUILD_TOKEN for the «Обновить сайт» button, switch DNS (domain is already on Cloudflare; Pro plan cancelled).
+Remaining: rerun «Translate content» for pages changed since (≈cents), owner: switch DNS (domain is already on Cloudflare; Pro plan cancelled).
