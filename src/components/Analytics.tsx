@@ -11,7 +11,7 @@ import { usePathname } from "next/navigation";
  * no Webvisor / session recording — forms hold names, phones and e-mails.
  */
 export const YM_ID = 24279892;
-export const GA_ID = "";
+export const GA_ID = "G-66C0ZPGX4B";
 
 const PRIVATE = /^\/(?:(?:en|ky)\/)?(?:transfers\/trip|cabinet|admin|login|register)(?:\/|$)/;
 const LOCAL = /^(localhost|127\.|0\.0\.0\.0)/;
