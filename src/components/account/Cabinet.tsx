@@ -1,4 +1,5 @@
 "use client";
+import { InquiriesList } from "./InquiriesList";
 import { listingPhotoUrl } from "@/lib/drivers";
 import { placeLabel } from "@/lib/transfers";
 import agency from "@/lib/agency.json";
@@ -54,7 +55,8 @@ export function Cabinet() {
       n(sb.from("listings").select("id", { count: "exact", head: true }).eq("status", "pending")),
       n(sb.from("reviews").select("id", { count: "exact", head: true }).eq("status", "pending")),
       n(sb.from("transfer_requests").select("id", { count: "exact", head: true }).eq("status", "open")),
-    ]).then(([claims, pending, reviews, transfers]) => setTodo({ claims, pending, reviews, transfers }));
+      n(sb.from("inquiries").select("id", { count: "exact", head: true }).eq("status", "new")),
+    ]).then(([claims, pending, reviews, transfers, inquiries]) => setTodo({ claims, pending, reviews, transfers, inquiries }));
   }, [profile]);
 
   // a driver who applied on /become-driver before having an account: link the application first
@@ -97,7 +99,7 @@ export function Cabinet() {
         <section className="acc-sec">
           <h2>{t("manageSite")}</h2>
           <div className="admin-tiles">
-            {([["pending", "tabPending"], ["claims", "tabClaims"], ["reviews", "tabReviews"], ["transfers", "tabTransfers"], ["all", "tabAll"], ["pages", "tabPages"]] as const).map(([h, k]) => (
+            {([["pending", "tabPending"], ["claims", "tabClaims"], ["reviews", "tabReviews"], ["inquiries", "tabInquiries"], ["transfers", "tabTransfers"], ["all", "tabAll"], ["pages", "tabPages"]] as const).map(([h, k]) => (
               <a key={h} className={`admin-tile${todo[h] ? " has-todo" : ""}`} href={`${adminHref}#${h}`}>
                 {t(k)}{todo[h] ? <span className="nav-count">{todo[h]}</span> : null}
               </a>
@@ -149,6 +151,8 @@ export function Cabinet() {
           </p>
         </section>
       )}
+
+      {stays.length > 0 && <InquiriesList names={Object.fromEntries(stays.map((l) => [l.slug, l.name]))} />}
 
       {(!isDriver || stays.length > 0) && <section className="acc-sec">
         <h2>{t("myListings")}</h2>

@@ -581,7 +581,8 @@
     "noCars": "No cars yet. Fill in the application — requests start once it is approved.",
     "addCar": "+ Add a car",
     "carPending": "The application is under review — we will message you on WhatsApp.",
-    "carPlaces": "Where you drive"
+    "carPlaces": "Where you drive",
+    "tabInquiries": "Stay requests"
   },
   "currency": {
     "label": "Currency",
@@ -954,5 +955,33 @@
     "search": "Search",
     "home": "Home",
     "help": "Can't find what you need? Message us on"
+  },
+  "inquiry": {
+    "open": "Ask about availability",
+    "title": "Ask about availability",
+    "from": "Check-in",
+    "to": "Check-out",
+    "guests": "Guests",
+    "guestsPh": "2 adults, 1 child",
+    "name": "Your name",
+    "message": "Comment",
+    "messagePh": "E.g. a room with a kitchen",
+    "send": "Send the question",
+    "note": "You will get an answer on WhatsApp. No commission.",
+    "done": "Thank you! Your question is sent — you will get an answer on WhatsApp.",
+    "errWhatsapp": "Check the WhatsApp number — with the country code.",
+    "errTooMany": "You have already sent several questions today — you will get an answer soon.",
+    "errDates": "Check the dates.",
+    "errSend": "Could not send. Please message us on WhatsApp.",
+    "listTitle": "Questions from travellers",
+    "listEmpty": "No questions yet.",
+    "reply": "Reply on WhatsApp",
+    "close": "Close",
+    "waReply": "Hello {name}! This is about your question on Issykkul.Biz.",
+    "status": {
+      "new": "new",
+      "answered": "answered",
+      "closed": "closed"
+    }
   }
 }

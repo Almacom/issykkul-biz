@@ -763,3 +763,7 @@ main{overflow-x:clip}
 .nf-search{display:flex;gap:8px;width:100%;max-width:520px}
 .nf-search input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:999px;padding:10px 16px;font:inherit}
 .nf-links{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+
+/* stay page: availability question */
+.inq-form{border-top:1px solid var(--line);padding-top:14px;gap:10px}
+.inq-new{border-color:var(--lake)}

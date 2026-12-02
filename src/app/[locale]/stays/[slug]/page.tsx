@@ -15,6 +15,7 @@ import { contentMeta } from "@/lib/i18n-content";
 import { Photo } from "@/components/Photo";
 import { StayMap } from "@/components/StayMap";
 import { EditStayButton } from "@/components/EditStayButton";
+import { InquiryForm } from "@/components/InquiryForm";
 import { ContactButtons } from "@/components/ContactButtons";
 import { Reviews } from "@/components/Reviews";
 
@@ -179,6 +180,7 @@ export default async function StayPage({ params }: P) {
               waText={t("stay.waText", { name: stay.name })}
               labels={{ whatsapp: t("stay.askWa"), telegram: t("stay.telegram"), showPhone: t("stay.showPhone") }} />
             <p className="note" style={{ margin: 0 }}>{stay.directContacts === false ? t("stay.viaAgency") : t("stay.direct")}</p>
+            <InquiryForm slug={slug} />
           </aside>
         </div>
       </div>
