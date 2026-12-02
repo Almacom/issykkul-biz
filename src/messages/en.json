@@ -946,5 +946,13 @@
   "prefs": {
     "label": "Language and currency",
     "language": "Language"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "lead": "It may have moved when the site was updated. Try the search or one of the sections:",
+    "searchPh": "Stay name, village, beach…",
+    "search": "Search",
+    "home": "Home",
+    "help": "Can't find what you need? Message us on"
   }
 }
