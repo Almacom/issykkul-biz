@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { supabase } from "@/lib/supabase";
 import { placeLabel } from "@/lib/transfers";
+import { isAgencyNumber } from "@/lib/listings";
 import { useAccount } from "./account/useAccount";
 import { StarPicker, Stars } from "./Stars";
 import { listingPhotoUrl } from "@/lib/drivers";
@@ -114,7 +115,7 @@ export function TripView() {
           <p className="muted small disclaimer">{t("disclaimerTourist")}</p>
           <div className="acc-actions">
             {chosen.whatsapp && <a className="btn wa" href={wa(chosen.whatsapp)} target="_blank" rel="noopener">{t("writeDriver")}</a>}
-            {chosen.phone && <a className="btn ghost" href={`tel:${chosen.phone}`}>{chosen.phone}</a>}
+            {chosen.phone && !isAgencyNumber(chosen.phone) && <a className="btn ghost" href={`tel:${chosen.phone}`}>{chosen.phone}</a>}
           </div>
         </div>
       )}

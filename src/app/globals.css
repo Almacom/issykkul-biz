@@ -849,3 +849,7 @@ main{overflow-x:clip}
 .drv-table th,.drv-table td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .drv-table th{color:var(--muted);font-weight:600;white-space:nowrap}
 .drv-review{margin:0 0 8px;padding:8px 12px;border-left:3px solid var(--line);font-size:14px}
+/* sticky side boxes taller than the window (stay contact card with the availability form, catalogue filters):
+   keep them inside the viewport and let them scroll on their own, so the bottom is always reachable */
+.contact,.filters{max-height:calc(100vh - env(safe-area-inset-top,0px) - 100px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+@media (max-width:900px){.contact,.filters{max-height:none;overflow:visible}}

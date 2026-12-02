@@ -36,6 +36,8 @@ export interface DbListing {
 
 /** The agency number: shown instead of the host's own contacts on the free Start plan. */
 export const AGENCY_WHATSAPP = agency.whatsapp; // src/lib/agency.json
+/** True for the agency number: it is shown for WhatsApp only, never as a phone to call. */
+export const isAgencyNumber = (n?: string | null) => !!n && n.replace(/\D/g, "") === AGENCY_WHATSAPP.replace(/\D/g, "");
 
 const FIELDS = "slug,kind,name,status,plan,plan_until,whatsapp,telegram,phone,data,legacy_id,created_at";
 
@@ -75,7 +77,8 @@ export function visibleContacts(
   plan: "start" | "standard" | "premium",
   r: Partial<Pick<DbListing, "whatsapp" | "telegram" | "phone">>,
 ): { whatsapp: string; telegram?: string; phone: string; direct: boolean } {
-  if (plan === "start" || !r.whatsapp) return { whatsapp: AGENCY_WHATSAPP, phone: AGENCY_WHATSAPP, direct: false };
+  // the agency number takes WhatsApp messages only, no calls (owner's choice): no phone on Start
+  if (plan === "start" || !r.whatsapp) return { whatsapp: AGENCY_WHATSAPP, phone: "", direct: false };
   return { whatsapp: r.whatsapp, telegram: r.telegram || undefined, phone: r.phone || r.whatsapp, direct: true };
 }
 

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
-import { effectivePlan, visibleContacts, type DbListing } from "@/lib/listings";
+import { effectivePlan, isAgencyNumber, visibleContacts, type DbListing } from "@/lib/listings";
 
 type Props = {
   kind: "stay" | "driver";
@@ -53,13 +53,14 @@ export function ContactButtons({ kind, id, labels, small, waText, live, ...initi
           {labels.telegram}
         </a>
       )}
-      {shown ? (
+      {/* no call button for the agency number: it takes WhatsApp messages only */}
+      {phone && !isAgencyNumber(phone) && (shown ? (
         <a className={`btn ghost${cls}`} href={`tel:${phone}`}>{phone}</a>
       ) : (
         <button className={`btn ghost${cls}`} onClick={() => { setShown(true); track(kind, id, "phone"); }}>
           {labels.showPhone}
         </button>
-      )}
+      ))}
     </>
   );
 }
