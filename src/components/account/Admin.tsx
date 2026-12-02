@@ -414,7 +414,14 @@ interface DriverRow {
   id: number; slug: string; name: string; status: ListingStatus; plan: string; plan_until: string | null; whatsapp: string | null; phone: string | null;
   data: Listing["data"]; created_at: string; email: string | null; owner: string | null; tg: boolean;
   offers: number; completed: number; rating: { avg: number | null; n: number } | null; super: boolean;
+  telegram?: string | null; updated_at?: string; owner_phone?: string | null; owner_since?: string; won?: number;
+  subs?: { plan: string; starts: string; ends: string; amount: number; note: string | null; at: string }[];
+  pay?: { plan: string; period: string; amount: number; method: string | null; note: string | null; status: string; at: string; decided: string | null }[];
+  reviews?: { rating: number; text: string | null; at: string; code: string; tourist: string; route: string }[];
+  trips?: { code: string; route: string; date: string; status: string; price: number }[];
 }
+
+const d = (x?: string | null) => (x ? new Date(x).toLocaleDateString("ru-RU") : "—");
 
 /** Admin → «Водители» → «Все»: every driver with car, plan, trips and rating; publish or hide. */
 function AllDrivers({ onChange }: { onChange: () => void }) {
@@ -423,6 +430,7 @@ function AllDrivers({ onChange }: { onChange: () => void }) {
   const tp = useTranslations("pricing.plans");
   const [rows, setRows] = useState<DriverRow[] | null>(null);
   const [q, setQ] = useState("");
+  const [more, setMore] = useState<number | null>(null);
   const load = useCallback(async () => {
     const { data, error } = await supabase().rpc("admin_drivers");
     if (error) alert(error.message);
@@ -471,10 +479,79 @@ function AllDrivers({ onChange }: { onChange: () => void }) {
             <div className="acc-actions" style={{ flexDirection: "column", alignItems: "stretch" }}>
               {r.status !== "published" && <button className="btn sm" onClick={() => setStatus(r, "published")}>{t("publish")}</button>}
               {r.status !== "hidden" && <button className="btn sm ghost" onClick={() => setStatus(r, "hidden")}>{t("hide")}</button>}
+              <button className="btn sm ghost" onClick={() => setMore(more === r.id ? null : r.id)}>{more === r.id ? t("close") : t("drvMore")}</button>
             </div>
           </div>
+          {more === r.id && <DriverDetails r={r} />}
         </div>
       ))}
     </section>
+  );
+}
+
+/** Everything about one driver: application data, all photos, plan history, payments, tourists' reviews, trips. */
+function DriverDetails({ r }: { r: DriverRow }) {
+  const t = useTranslations("account");
+  const tj = useTranslations("driverJoin");
+  const tp = useTranslations("pricing.plans");
+  const tt = useTranslations("tr");
+  const lastSub = r.subs?.[0];
+  const info: [string, React.ReactNode][] = [
+    [t("drvOwner"), [r.owner, r.email].filter(Boolean).join(" · ") || "—"],
+    [t("drvContacts"), [r.whatsapp && `WhatsApp ${r.whatsapp}`, r.phone && `${t("drvPhone")} ${r.phone}`, r.owner_phone && r.owner_phone !== r.whatsapp && `${t("drvProfilePhone")} ${r.owner_phone}`, r.telegram && `Telegram ${r.telegram}`, r.tg ? t("drvTgBot") : null].filter(Boolean).join(" · ") || "—"],
+    [t("drvType"), r.data?.company ? tt("carCompany") : tt("carSolo")],
+    [t("drvCar"), [r.data?.vehicle && tj(`v.${r.data.vehicle}`), r.data?.car, r.data?.seats && `${r.data.seats} ${t("seatsShort")}`, r.data?.plate].filter(Boolean).join(" · ") || "—"],
+    [t("drvLangs"), r.data?.languages?.join(", ") || "—"],
+    [t("drvPlaces"), r.data?.cities?.length ? r.data.cities.join(", ") : t("drvAllPlaces")],
+    [t("drvPlan"), <>{tp(`${r.plan}.name`)}{r.plan_until ? ` · ${t("until", { date: d(r.plan_until) })}` : ""}{lastSub ? ` · ${t("drvPlanUpdated", { date: d(lastSub.at) })}` : ""}</>],
+    [t("drvDates"), t("drvDatesText", { created: d(r.created_at), updated: d(r.updated_at), since: d(r.owner_since) })],
+    [t("drvTrips"), t("drvTripsText", { offers: r.offers, won: r.won ?? 0, completed: r.completed })],
+    [t("drvRating"), r.rating?.n ? `★ ${String(r.rating.avg).replace(".", ",")} (${r.rating.n})${r.super ? ` · 🏅 ${tt("superDriver")}` : ""}` : t("drvNoRating")],
+  ];
+  return (
+    <div className="drv-more">
+      <dl className="cd-rows">{info.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      {r.data?.photos && r.data.photos.length > 1 && (
+        <div className="review-photos">
+          {r.data.photos.map((k) => {
+            const u = listingPhotoUrl(k);
+            // eslint-disable-next-line @next/next/no-img-element
+            return <a key={k} href={u} target="_blank" rel="noopener"><img src={u} alt="" /></a>;
+          })}
+        </div>
+      )}
+
+      <h4>{t("drvSubs")} ({r.subs?.length ?? 0})</h4>
+      {r.subs?.length ? (
+        <table className="drv-table"><thead><tr><th>{t("drvPlan")}</th><th>{t("drvPeriod")}</th><th>{t("drvAmount")}</th><th>{t("drvAdded")}</th><th>{t("drvNote")}</th></tr></thead>
+          <tbody>{r.subs.map((x, i) => <tr key={i}><td>{tp(`${x.plan}.name`)}</td><td>{d(x.starts)} – {d(x.ends)}</td><td>{x.amount.toLocaleString("ru-RU")} сом</td><td>{d(x.at)}</td><td className="muted">{x.note ?? ""}</td></tr>)}</tbody>
+        </table>
+      ) : <p className="muted small">{t("drvNoSubs")}</p>}
+
+      <h4>{t("drvPays")} ({r.pay?.length ?? 0})</h4>
+      {r.pay?.length ? (
+        <table className="drv-table"><thead><tr><th>{t("drvAdded")}</th><th>{t("drvPlan")}</th><th>{t("drvAmount")}</th><th>{t("drvStatus")}</th><th>{t("drvNote")}</th></tr></thead>
+          <tbody>{r.pay.map((x, i) => <tr key={i}><td>{d(x.at)}</td><td>{tp(`${x.plan}.name`)} · {x.period === "year" ? t("drvYear") : t("drvMonth")}</td><td>{x.amount.toLocaleString("ru-RU")} сом</td>
+            <td><span className={`tag ${x.status === "activated" ? "st-published" : x.status === "pending" ? "st-pending" : "st-hidden"}`}>{t(`payStatus.${x.status}`)}</span>{x.decided ? ` ${d(x.decided)}` : ""}</td>
+            <td className="muted">{[x.method, x.note].filter(Boolean).join(" · ")}</td></tr>)}</tbody>
+        </table>
+      ) : <p className="muted small">{t("drvNoPays")}</p>}
+
+      <h4>{t("drvReviews")} ({r.reviews?.length ?? 0})</h4>
+      {r.reviews?.length ? r.reviews.map((x, i) => (
+        <blockquote key={i} className="drv-review">
+          <span className="stars-sm">{"★".repeat(x.rating)}<span className="muted">{"★".repeat(5 - x.rating)}</span></span>{" "}
+          <span className="muted small">{d(x.at)} · {x.tourist} · {x.code} · {x.route}</span>
+          {x.text && <div>{x.text}</div>}
+        </blockquote>
+      )) : <p className="muted small">{t("drvNoReviews")}</p>}
+
+      <h4>{t("drvTripsList")} ({r.trips?.length ?? 0})</h4>
+      {r.trips?.length ? (
+        <table className="drv-table"><thead><tr><th>{t("drvDate")}</th><th>{t("drvRoute")}</th><th>{t("drvAmount")}</th><th>{t("drvStatus")}</th></tr></thead>
+          <tbody>{r.trips.map((x) => <tr key={x.code}><td>{d(x.date)}</td><td>{x.code} · {x.route}</td><td>{x.price.toLocaleString("ru-RU")} сом</td><td>{t(`trStatus.${x.status}`)}</td></tr>)}</tbody>
+        </table>
+      ) : <p className="muted small">{t("drvNoTrips")}</p>}
+    </div>
   );
 }

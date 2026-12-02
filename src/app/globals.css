@@ -842,3 +842,10 @@ main{overflow-x:clip}
 .complete-box{margin-top:10px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;background:#F7FAFC}
 .disclaimer{border-left:3px solid var(--line);padding-left:10px;margin-top:8px}
 .role-fixed{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.role-fixed .role-cards{grid-template-columns:1fr;width:100%}
+/* admin: driver details */
+.drv-more{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.drv-more h4{margin:16px 0 6px;font-size:15px}
+.drv-table{width:100%;border-collapse:collapse;font-size:13px;display:block;overflow-x:auto}
+.drv-table th,.drv-table td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.drv-table th{color:var(--muted);font-weight:600;white-space:nowrap}
+.drv-review{margin:0 0 8px;padding:8px 12px;border-left:3px solid var(--line);font-size:14px}
