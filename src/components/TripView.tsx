@@ -20,7 +20,7 @@ interface Offer {
 interface Trip {
   code: string; from: string; to: string; date: string; time: string | null; passengers: number; note: string | null;
   name: string; status: "open" | "chosen" | "completed" | "cancelled"; chosen: number | null; offers: Offer[];
-  can_rate?: boolean; my_rating?: { rating: number; text: string | null } | null;
+  can_rate?: boolean; mine?: boolean; guest?: boolean; my_rating?: { rating: number; text: string | null } | null;
 }
 
 /** Calls go with the visitor's session: only the request's own tourist (or an admin) gets it back. */
@@ -37,7 +37,7 @@ export function TripView() {
   const locale = useLocale();
   const money = useMoney();
   const token = useSearchParams().get("t") ?? "";
-  const { session, loading: authLoading } = useAccount();
+  const { session, profile, loading: authLoading } = useAccount();
   const [trip, setTrip] = useState<Trip | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [car, setCar] = useState<Offer | null>(null);
@@ -46,11 +46,15 @@ export function TripView() {
   const load = useCallback(async () => {
     if (!/^[0-9a-f-]{36}$/i.test(token)) { setTrip(null); return; }
     try {
-      const d = await rpc<Trip | null>("get_transfer_request", { p_token: token });
+      let d = await rpc<Trip | null>("get_transfer_request", { p_token: token });
+      // a guest's request opened by a signed-in tourist (e.g. right after registering from this page) → their account
+      if (d?.guest && session && profile && profile.role !== "admin" && profile.role !== "superadmin") {
+        if (await rpc<boolean>("claim_transfer_request", { p_token: token }).catch(() => false)) d = await rpc<Trip | null>("get_transfer_request", { p_token: token });
+      }
       setTrip(d);
       if (d) rpc<{ code: string; on: boolean; bot: string }>("get_transfer_request_tg", { p_token: token }).then(setTg).catch(() => {});
     } catch { setTrip(null); }
-  }, [token]);
+  }, [token, session, profile]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -115,7 +119,17 @@ export function TripView() {
         </div>
       )}
 
-      {chosen && trip.can_rate && <RateDriver token={token} driver={chosen.driver} mine={trip.my_rating ?? null} onDone={load} />}
+      {trip.guest && !session && (
+        <div className="notice trip-guest">
+          <p style={{ margin: "0 0 10px" }}>{t("guestSave")}</p>
+          <div className="acc-actions">
+            <Link className="btn sm" href={`/register?role=tourist&next=${encodeURIComponent(`/transfers/trip?t=${token}`)}`}>{t("register")}</Link>
+            <Link className="btn sm ghost" href={`/login?next=${encodeURIComponent(`/transfers/trip?t=${token}`)}`}>{t("signIn")}</Link>
+          </div>
+        </div>
+      )}
+
+      {chosen && trip.can_rate && trip.mine && <RateDriver token={token} driver={chosen.driver} mine={trip.my_rating ?? null} onDone={load} />}
 
       {tg && trip.status === "open" && (
         <div className="tg-row">
@@ -164,7 +178,7 @@ export function TripView() {
         onChoose={async () => { await choose(car.id); setCar(null); }} onClose={() => setCar(null)} />}
 
       <div className="muted small">
-        {t("keepLink")}{" "}
+        {trip.mine ? t("keepLink") : t("keepLinkGuest")}{" "}
         {(trip.status === "open" || trip.status === "chosen") && <button className="linkbtn" onClick={cancel}>{t("cancel")}</button>}
       </div>
     </div>

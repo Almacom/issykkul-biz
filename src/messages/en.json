@@ -786,11 +786,9 @@
     "close": "Close",
     "carSolo": "private driver",
     "carCompany": "transport company",
-    "needAccountTitle": "Almost there!",
-    "needAccount": "To let drivers see your request, pick a driver and rate the trip, sign in or register — it takes a minute. Your form is kept.",
     "register": "Register",
     "signIn": "Sign in",
-    "formNoteGuest": "A tourist account is needed — the form is kept while you register.",
+    "formNoteGuest": "No account needed — the request link brings you back to the prices. Have an account?",
     "tripSignIn": "Only the author of this request can open it. Sign in with the account you sent it from.",
     "superDriver": "Super driver",
     "superDriverHint": "10+ trips rated 4.5 or higher",
@@ -825,7 +823,9 @@
     "superHowTo": "Super driver: 10 completed trips with an average rating of 4.5+ — a badge and 10% off your plan. Trips to go: {left}.",
     "disclaimerTourist": "Issykkul.Biz only connects tourists and drivers. It is not a carrier and is not responsible for the quality of the driver's services — you agree on all terms, payment and trip details with the driver directly.",
     "disclaimerDriver": "Issykkul.Biz only connects drivers and tourists. It is not responsible for the tourist's behaviour or payment — you agree on the trip terms with the tourist directly.",
-    "chooseConfirm": "Choose this offer? The driver will get your WhatsApp.\n\nIssykkul.Biz only connects tourists and drivers and is not responsible for the quality of the driver's services."
+    "chooseConfirm": "Choose this offer? The driver will get your WhatsApp.\n\nIssykkul.Biz only connects tourists and drivers and is not responsible for the quality of the driver's services.",
+    "guestSave": "The request was sent without an account — save the link to this page. Register or sign in to keep it in your dashboard and rate the driver after the trip.",
+    "keepLinkGuest": "Save the link to this page — it brings you back to the request."
   },
   "search": {
     "title": "Search",

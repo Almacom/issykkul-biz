@@ -6,13 +6,11 @@ import { supabase } from "@/lib/supabase";
 import { PLACES, placeCanonical, placeLabel } from "@/lib/transfers";
 import { useAccount } from "./account/useAccount";
 
-const DRAFT = "tr-draft"; // the filled form survives the trip to sign-in / registration
-
 const TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
 
 /**
- * One request → drivers reply with prices (create_transfer_request, 0025_tourists_ratings.sql).
- * Needs an account: a guest fills the form, then signs in or registers and comes back to it (draft in sessionStorage).
+ * One request → drivers reply with prices (create_transfer_request, 0027_guest_requests.sql).
+ * Guests may send it without an account (the request opens by its link); signed-in tourists get it in the dashboard.
  */
 export function TransferRequestForm({ initialFrom = "", initialTo = "" }: { initialFrom?: string; initialTo?: string }) {
   const t = useTranslations("tr");
@@ -23,15 +21,8 @@ export function TransferRequestForm({ initialFrom = "", initialTo = "" }: { init
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const { session, profile, loading } = useAccount();
-  const [needAuth, setNeedAuth] = useState(false);
   const [next, setNext] = useState("/transfers");
-  useEffect(() => {
-    setNext(location.pathname + location.search);
-    try {
-      const d = sessionStorage.getItem(DRAFT);
-      if (d) setF((x) => ({ ...x, ...JSON.parse(d) }));
-    } catch {}
-  }, []);
+  useEffect(() => setNext(location.pathname + location.search), []);
   // signed in: name, WhatsApp and e-mail from the profile
   useEffect(() => {
     if (!profile) return;
@@ -41,11 +32,6 @@ export function TransferRequestForm({ initialFrom = "", initialTo = "" }: { init
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
-    if (!session) {
-      try { sessionStorage.setItem(DRAFT, JSON.stringify(f)); } catch {}
-      setNeedAuth(true);
-      return;
-    }
     setBusy(true);
     setErr("");
     const { data, error } = await supabase().rpc("create_transfer_request", {
@@ -56,10 +42,9 @@ export function TransferRequestForm({ initialFrom = "", initialTo = "" }: { init
     const row = (data as { code: string; token: string }[] | null)?.[0];
     if (error || !row?.token) {
       const m = error?.message ?? "";
-      setErr(m.includes("too_many") ? t("errTooMany") : m.includes("date_in_past") ? t("errDate") : m.includes("auth_required") ? t("needAccount") : t("errSend"));
+      setErr(m.includes("too_many") ? t("errTooMany") : m.includes("date_in_past") ? t("errDate") : t("errSend"));
       return;
     }
-    try { sessionStorage.removeItem(DRAFT); } catch {}
     router.push(`/transfers/trip?t=${row.token}`);
   }
 
@@ -87,18 +72,11 @@ export function TransferRequestForm({ initialFrom = "", initialTo = "" }: { init
         <label className="tr-full">{t("note")}<input maxLength={500} value={f.note} onChange={set("note")} placeholder={t("notePh")} /></label>
       </div>
       {err && <p className="acc-error" style={{ margin: 0 }}>{err}</p>}
-      {needAuth && !session && (
-        <div className="notice tr-auth">
-          <p style={{ margin: "0 0 10px" }}><b>{t("needAccountTitle")}</b> {t("needAccount")}</p>
-          <div className="acc-actions">
-            <Link className="btn" href={`/register?next=${encodeURIComponent(next)}`}>{t("register")}</Link>
-            <Link className="btn ghost" href={`/login?next=${encodeURIComponent(next)}`}>{t("signIn")}</Link>
-          </div>
-        </div>
-      )}
       <div className="tr-submit">
         <button className="btn" disabled={busy || loading}>{busy ? "…" : t("getPrices")}</button>
-        <span className="muted small">{session ? t("formNote") : t("formNoteGuest")}</span>
+        <span className="muted small">{t("formNote")}
+          {!session && !loading && <> {t("formNoteGuest")} <Link href={`/login?next=${encodeURIComponent(next)}`}>{t("signIn")}</Link></>}
+        </span>
       </div>
     </form>
   );
