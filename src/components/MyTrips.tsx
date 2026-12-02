@@ -2,34 +2,55 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { loadMyTrips, placeLabel, type TripRef } from "@/lib/transfers";
+import { supabase } from "@/lib/supabase";
+import { placeLabel } from "@/lib/transfers";
 import { useAccount } from "./account/useAccount";
 
-/**
- * Requests sent from this browser (kept in localStorage), so the tourist can get back to the offers.
- * A signed-in driver sees a link to the requests in the dashboard instead (the browser may still remember
- * requests sent earlier as a tourist).
- */
-export function MyTrips() {
+export interface MyTrip {
+  code: string; token: string; from: string; to: string; date: string; time: string | null;
+  status: "open" | "chosen" | "completed" | "cancelled"; offers: number; best: number | null; to_rate: boolean;
+}
+const TAG = { open: "st-pending", chosen: "st-published", completed: "st-published", cancelled: "st-hidden" } as const;
+
+/** The signed-in tourist's transfer requests (my_transfer_requests()); nothing for guests. */
+export function MyTripsList({ title = true }: { title?: boolean }) {
   const t = useTranslations("tr");
   const locale = useLocale();
+  const { session } = useAccount();
+  const [trips, setTrips] = useState<MyTrip[] | null>(null);
+  useEffect(() => {
+    if (!session) { setTrips(null); return; }
+    supabase().rpc("my_transfer_requests").then(({ data }) => setTrips((data as MyTrip[]) ?? []));
+  }, [session]);
+  if (!trips?.length) return null;
+  return (
+    <div className="mytrips">
+      {title && <h3>{t("myTrips")}</h3>}
+      <ul className="acc-list">
+        {trips.map((x) => (
+          <li key={x.token}>
+            <Link href={`/transfers/trip?t=${x.token}`}>
+              <b>{x.code}</b> · {placeLabel(x.from, locale)} → {placeLabel(x.to, locale)} ·{" "}
+              {new Date(x.date + "T00:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "short" })}
+            </Link>{" "}
+            <span className={`tag ${TAG[x.status]}`}>{t(`status.${x.status}`)}</span>{" "}
+            {x.status === "open" && <span className="muted small">{t("offersSoFar", { n: x.offers })}</span>}
+            {x.to_rate && <Link className="tag st-pending" href={`/transfers/trip?t=${x.token}#rate`}>★ {t("rateDriverShort")}</Link>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** /transfers: the tourist's requests; a signed-in driver gets a link to the requests in the dashboard. */
+export function MyTrips() {
+  const t = useTranslations("tr");
   const { profile } = useAccount();
-  const [trips, setTrips] = useState<TripRef[]>([]);
-  useEffect(() => setTrips(loadMyTrips()), []);
   if (profile?.role === "driver") return (
     <div className="notice driver-note">
       <span>{t("driverNote")}</span> <Link className="btn sm" href="/cabinet">{t("driverNoteBtn")}</Link>
     </div>
   );
-  if (!trips.length) return null;
-  return (
-    <div className="mytrips">
-      <h3>{t("myTrips")}</h3>
-      <ul className="acc-list">
-        {trips.map((x) => (
-          <li key={x.token}><Link href={`/transfers/trip?t=${x.token}`}><b>{x.code}</b> · {placeLabel(x.from, locale)} → {placeLabel(x.to, locale)} · {x.date}</Link></li>
-        ))}
-      </ul>
-    </div>
-  );
+  return <MyTripsList />;
 }

@@ -1,18 +1,24 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { supabase } from "@/lib/supabase";
-import { Login } from "./Login";
+import { Login, nextPath } from "./Login";
 
 /**
- * Registration: role (host or driver), name, e-mail, password → a 6-digit code from the e-mail confirms it.
+ * Registration: role (tourist, host or driver), name, e-mail, password → a 6-digit code from the e-mail confirms it.
  * The role goes in the sign-up metadata; handle_new_user() (0016_signup_role.sql) writes it to the profile.
  */
 export function Register() {
   const t = useTranslations("account");
   const locale = useLocale();
+  // coming from the transfer form (?next=/transfers…): a tourist account is the likely choice
   const [f, setF] = useState({ role: "", name: "", whatsapp: "", email: "", password: "", password2: "" });
+  const [query, setQuery] = useState("");
+  useEffect(() => {
+    setQuery(location.search);
+    if (nextPath().startsWith("/transfers")) setF((x) => (x.role ? x : { ...x, role: "tourist" }));
+  }, []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
@@ -27,7 +33,7 @@ export function Register() {
     const email = f.email.trim().toLowerCase();
     const { data, error } = await supabase().auth.signUp({
       email, password: f.password,
-      options: { data: { role: f.role, full_name: f.name.trim(), phone: f.whatsapp.trim() }, emailRedirectTo: `${location.origin}${locale === "ru" ? "" : `/${locale}`}/cabinet` },
+      options: { data: { role: f.role, full_name: f.name.trim(), phone: f.whatsapp.trim() }, emailRedirectTo: `${location.origin}${locale === "ru" ? "" : `/${locale}`}${nextPath()}` },
     });
     setBusy(false);
     if (error) { setError(error.status === 429 ? t("tooMany") : /password/i.test(error.message) ? t("pwShort") : error.message); return; }
@@ -38,7 +44,7 @@ export function Register() {
 
   if (sent) return <Login initialStep="verify" initialEmail={f.email.trim().toLowerCase()} />;
 
-  const roleCard = (role: "owner" | "driver", icon: string) => (
+  const roleCard = (role: "tourist" | "owner" | "driver", icon: string) => (
     <label className={`role-card${f.role === role ? " on" : ""}`}>
       <input type="radio" name="role" value={role} checked={f.role === role} onChange={() => setF({ ...f, role })} />
       <span className="role-ico">{icon}</span>
@@ -51,7 +57,7 @@ export function Register() {
       <form onSubmit={submit} className="acc-form">
         <h1>{t("registerTitle")}</h1>
         <span className="rf-label">{t("whoAreYou")}</span>
-        <div className="role-cards">{roleCard("owner", "🏡")}{roleCard("driver", "🚐")}</div>
+        <div className="role-cards three">{roleCard("tourist", "🧳")}{roleCard("owner", "🏡")}{roleCard("driver", "🚐")}</div>
         {f.role === "driver" && (
           <div className="notice">
             <p style={{ margin: "0 0 10px" }}>{t("driverGoForm")}</p>
@@ -71,7 +77,7 @@ export function Register() {
         <span className="muted small">{t("pwHint")}</span>
         <button className="btn" disabled={busy}>{busy ? "…" : t("registerBtn")}</button>
         </>}
-        <p className="login-alt">{t("haveAccount")} <Link href="/login">{t("signIn")}</Link></p>
+        <p className="login-alt">{t("haveAccount")} <Link href={`/login${query}`}>{t("signIn")}</Link></p>
       </form>
       {error && <p className="acc-error">{error}{error === t("alreadyRegistered") && <> <Link href="/login">{t("signIn")}</Link></>}</p>}
     </div>

@@ -447,7 +447,8 @@
       "admin": "Admin",
       "superadmin": "Super admin",
       "owner": "Host",
-      "driver": "Driver"
+      "driver": "Driver",
+      "tourist": "Tourist"
     },
     "tabPages": "Pages",
     "manageSite": "Manage the site",
@@ -496,14 +497,16 @@
       "admin": "Admin",
       "driver": "Driver",
       "owner": "Host",
-      "user": "No listings yet"
+      "user": "No listings yet",
+      "tourist": "Tourist"
     },
     "tabTransfers": "Transfers",
     "trAll": "All",
     "trStatus": {
-      "open": "Waiting",
+      "open": "Waiting for prices",
       "chosen": "Driver chosen",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "completed": "Completed"
     },
     "trCreated": "created",
     "trChosen": "chosen",
@@ -569,6 +572,10 @@
       "driver": {
         "title": "Driver",
         "text": "Transfers and tours around Issyk-Kul"
+      },
+      "tourist": {
+        "title": "Tourist",
+        "text": "Book a transfer, rate the driver"
       }
     },
     "waHint": "Travellers will message you here. You can change it later in your dashboard.",
@@ -591,7 +598,11 @@
     "trSetStatus": "Request status",
     "trSetOffer": "Chosen driver",
     "trSave": "Save status",
-    "trNeedOffer": "Pick an offer for the “driver chosen” status"
+    "trNeedOffer": "Pick an offer for the “driver chosen” status",
+    "newTransfer": "Book a transfer",
+    "myTransfers": "My transfers",
+    "myTransfersHint": "Drivers send prices on the request page; after the trip you can rate the driver.",
+    "touristHostHint": "Do you rent out a place at Issyk-Kul? You can list it too —"
   },
   "currency": {
     "label": "Currency",
@@ -697,7 +708,8 @@
     "status": {
       "open": "Waiting for prices",
       "chosen": "Driver chosen",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "completed": "Completed"
     },
     "paxN": "{n, plural, one {# passenger} other {# passengers}}",
     "seatsN": "{n} seats",
@@ -712,7 +724,7 @@
     "choose": "Choose",
     "switchTo": "Choose this one",
     "chosen": "Chosen",
-    "keepLink": "Save the link to this page to come back to your request.",
+    "keepLink": "The request is saved in your dashboard — “My transfers”.",
     "cancel": "Cancel request",
     "cancelConfirm": "Cancel the request? Drivers will no longer be able to send prices.",
     "driverTitle": "Transfer requests",
@@ -735,7 +747,8 @@
       "won": "Won",
       "lost": "Lost",
       "cancelled": "Cancelled",
-      "expired": "Expired"
+      "expired": "Expired",
+      "completed": "Completed"
     },
     "tgOn": "Telegram notifications are on",
     "tgConnectDriver": "Get requests in Telegram",
@@ -766,7 +779,47 @@
     "carContactsHint": "The driver's WhatsApp and plate number appear once you choose this offer.",
     "close": "Close",
     "carSolo": "private driver",
-    "carCompany": "transport company"
+    "carCompany": "transport company",
+    "needAccountTitle": "Almost there!",
+    "needAccount": "To let drivers see your request, pick a driver and rate the trip, sign in or register — it takes a minute. Your form is kept.",
+    "register": "Register",
+    "signIn": "Sign in",
+    "formNoteGuest": "A tourist account is needed — the form is kept while you register.",
+    "tripSignIn": "Only the author of this request can open it. Sign in with the account you sent it from.",
+    "superDriver": "Super driver",
+    "superDriverHint": "10+ trips rated 4.5 or higher",
+    "tripsDone": "{n, plural, one {# trip} other {# trips}}",
+    "carRating": "Tourist rating",
+    "carNoRating": "no ratings yet",
+    "driverReviews": "Tourists' reviews",
+    "rateTitle": "Rate the driver — {driver}",
+    "pickStars": "Choose a rating from 1 to 5 stars",
+    "rateThanks": "Thank you for rating!",
+    "rateChange": "Change",
+    "rateText": "Comment",
+    "rateTextPh": "Punctuality, car, driving — what stood out?",
+    "rateSend": "Send rating",
+    "rateDriverShort": "Rate the driver",
+    "touristRating": "Tourist rating",
+    "touristNew": "new tourist, no ratings yet",
+    "completeLater": "You can complete the trip on its date or later.",
+    "completedNote": "Trip completed",
+    "touristRatedYou": "The tourist rated you",
+    "youRatedTourist": "Your rating of the tourist",
+    "rateTourist": "Rate the tourist",
+    "completeBtn": "Complete the trip",
+    "rateTouristQ": "Rate the tourist {name}",
+    "rateTouristPh": "Punctuality, politeness… (optional)",
+    "completeHint": "The rating is optional — you can add it later.",
+    "completeConfirm": "Trip done",
+    "cancelBtn": "Cancel",
+    "statCompleted": "completed trips",
+    "statRating": "{n, plural, =0 {no ratings yet} one {# rating} other {# ratings}}",
+    "superDiscount": "10% off your plan",
+    "superHowTo": "Super driver: 10 completed trips with an average rating of 4.5+ — a badge and 10% off your plan. Trips to go: {left}.",
+    "disclaimerTourist": "Issykkul.Biz only connects tourists and drivers. It is not a carrier and is not responsible for the quality of the driver's services — you agree on all terms, payment and trip details with the driver directly.",
+    "disclaimerDriver": "Issykkul.Biz only connects drivers and tourists. It is not responsible for the tourist's behaviour or payment — you agree on the trip terms with the tourist directly.",
+    "chooseConfirm": "Choose this offer? The driver will get your WhatsApp.\n\nIssykkul.Biz only connects tourists and drivers and is not responsible for the quality of the driver's services."
   },
   "search": {
     "title": "Search",
@@ -1042,7 +1095,8 @@
       "pending": "to check",
       "activated": "activated",
       "rejected": "rejected"
-    }
+    },
+    "superDiscount": "You are a super driver: the 10% discount is already applied."
   },
   "rebuild": {
     "button": "Update the site",

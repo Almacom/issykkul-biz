@@ -3,8 +3,10 @@ import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
-import { placeLabel, saveMyTrip } from "@/lib/transfers";
+import { supabase } from "@/lib/supabase";
+import { placeLabel } from "@/lib/transfers";
+import { useAccount } from "./account/useAccount";
+import { StarPicker, Stars } from "./Stars";
 import { listingPhotoUrl } from "@/lib/drivers";
 import { useMoney } from "./Currency";
 
@@ -12,22 +14,22 @@ interface Offer {
   id: number; price: number; note: string | null; created_at: string; driver: string;
   car: string | null; seats: string | null; whatsapp: string | null; phone: string | null; plate: string | null;
   vehicle?: string | null; company?: boolean; photos?: string[]; languages?: string[]; cities?: string[];
-  about?: string | null; since?: string; trips?: number;
+  about?: string | null; since?: string; trips?: number; super?: boolean;
+  rating?: { avg: number | null; n: number }; reviews?: { rating: number; text: string; date: string }[];
 }
 interface Trip {
   code: string; from: string; to: string; date: string; time: string | null; passengers: number; note: string | null;
-  name: string; status: "open" | "chosen" | "cancelled"; chosen: number | null; offers: Offer[];
+  name: string; status: "open" | "chosen" | "completed" | "cancelled"; chosen: number | null; offers: Offer[];
+  can_rate?: boolean; my_rating?: { rating: number; text: string | null } | null;
 }
 
+/** Calls go with the visitor's session: only the request's own tourist (or an admin) gets it back. */
 async function rpc<T>(fn: string, body: object): Promise<T> {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
-    method: "POST",
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(String((await res.json().catch(() => ({})))?.message ?? res.status));
-  return (await res.json().catch(() => null)) as T;
+  const { data, error } = await supabase().rpc(fn, body);
+  if (error) throw new Error(error.message);
+  return data as T;
 }
+
 
 /** The tourist's request page (/transfers/trip?t=TOKEN): offers cheapest first, choose a driver, see their contacts. */
 export function TripView() {
@@ -35,6 +37,7 @@ export function TripView() {
   const locale = useLocale();
   const money = useMoney();
   const token = useSearchParams().get("t") ?? "";
+  const { session, loading: authLoading } = useAccount();
   const [trip, setTrip] = useState<Trip | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [car, setCar] = useState<Offer | null>(null);
@@ -46,17 +49,18 @@ export function TripView() {
       const d = await rpc<Trip | null>("get_transfer_request", { p_token: token });
       setTrip(d);
       if (d) rpc<{ code: string; on: boolean; bot: string }>("get_transfer_request_tg", { p_token: token }).then(setTg).catch(() => {});
-      if (d) saveMyTrip({ code: d.code, token, from: d.from, to: d.to, date: d.date });
     } catch { setTrip(null); }
   }, [token]);
 
   useEffect(() => {
+    if (authLoading) return;
     load();
     const id = setInterval(load, 60_000); // drivers reply over the next hours: refresh every minute
     return () => clearInterval(id);
-  }, [load]);
+  }, [load, authLoading, session]);
 
   async function choose(id: number) {
+    if (!confirm(t("chooseConfirm"))) return;
     setBusy(true);
     await rpc("choose_transfer_offer", { p_token: token, p_offer: id }).catch(() => {});
     await load();
@@ -69,7 +73,14 @@ export function TripView() {
   }
 
   if (trip === undefined) return <p className="muted">…</p>;
-  if (trip === null) return <div className="notice">{t("notFound")} <Link href="/transfers">{t("newRequest")}</Link></div>;
+  if (trip === null) return session
+    ? <div className="notice">{t("notFound")} <Link href="/transfers">{t("newRequest")}</Link></div>
+    : (
+      <div className="notice">
+        <p style={{ margin: "0 0 10px" }}>{t("tripSignIn")}</p>
+        <Link className="btn sm" href={`/login?next=${encodeURIComponent(`/transfers/trip?t=${token}`)}`}>{t("signIn")}</Link>
+      </div>
+    );
 
   const chosen = trip.offers.find((o) => o.id === trip.chosen);
   const date = new Date(trip.date + "T00:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "long", weekday: "short" });
@@ -96,12 +107,15 @@ export function TripView() {
           <p className="trip-driver"><b>{chosen.driver}</b>{chosen.car ? ` · ${chosen.car}` : ""}{chosen.plate ? ` · ${chosen.plate}` : ""}
             {" "}<button type="button" className="linkbtn" onClick={() => setCar(chosen)}>{t("carDetails")}</button></p>
           <p className="muted">{t("payAtPickup", { price: money(chosen.price) })}</p>
+          <p className="muted small disclaimer">{t("disclaimerTourist")}</p>
           <div className="acc-actions">
             {chosen.whatsapp && <a className="btn wa" href={wa(chosen.whatsapp)} target="_blank" rel="noopener">{t("writeDriver")}</a>}
             {chosen.phone && <a className="btn ghost" href={`tel:${chosen.phone}`}>{chosen.phone}</a>}
           </div>
         </div>
       )}
+
+      {chosen && trip.can_rate && <RateDriver token={token} driver={chosen.driver} mine={trip.my_rating ?? null} onDone={load} />}
 
       {tg && trip.status === "open" && (
         <div className="tg-row">
@@ -127,11 +141,17 @@ export function TripView() {
                 {i === 0 && trip.offers.length > 1 && <span className="tag st-published">{t("best")}</span>}
                 <b className="offer-price">{money(o.price)}</b> <span className="muted small">{t("perCar")}</span>
                 <span className="offer-line">{o.driver}{o.car ? ` · ${o.car}` : ""}{o.seats ? ` · ${t("seatsN", { n: o.seats })}` : ""}</span>
+                {(o.super || o.rating?.n) ? (
+                  <span className="offer-line small">
+                    {o.super && <span className="tag super">🏅 {t("superDriver")}</span>} <Stars value={o.rating?.avg} n={o.rating?.n} />
+                    {o.trips ? <span className="muted"> · {t("tripsDone", { n: o.trips })}</span> : null}
+                  </span>
+                ) : null}
                 {o.note && <span className="offer-line muted small">{o.note}</span>}
                 <span className="offer-more small">{t("carDetails")} →</span>
                 </span>
               </button>
-              {trip.status !== "cancelled" && o.id !== trip.chosen && (
+              {(trip.status === "open" || trip.status === "chosen") && o.id !== trip.chosen && (
                 <button className="btn sm" disabled={busy} onClick={() => choose(o.id)}>{trip.chosen ? t("switchTo") : t("choose")}</button>
               )}
               {o.id === trip.chosen && <span className="tag st-published">{t("chosen")}</span>}
@@ -140,12 +160,12 @@ export function TripView() {
         </div>
       </div>
 
-      {car && <CarDialog o={car} chosen={car.id === trip.chosen} canChoose={trip.status !== "cancelled" && car.id !== trip.chosen} busy={busy}
+      {car && <CarDialog o={car} chosen={car.id === trip.chosen} canChoose={(trip.status === "open" || trip.status === "chosen") && car.id !== trip.chosen} busy={busy}
         onChoose={async () => { await choose(car.id); setCar(null); }} onClose={() => setCar(null)} />}
 
       <div className="muted small">
         {t("keepLink")}{" "}
-        {trip.status !== "cancelled" && <button className="linkbtn" onClick={cancel}>{t("cancel")}</button>}
+        {(trip.status === "open" || trip.status === "chosen") && <button className="linkbtn" onClick={cancel}>{t("cancel")}</button>}
       </div>
     </div>
   );
@@ -178,7 +198,8 @@ function CarDialog({ o, chosen, canChoose, busy, onChoose, onClose }: {
     [t("carDriver"), `${o.driver} · ${o.company ? t("carCompany") : t("carSolo")}`],
     [t("carLangs"), (o.languages ?? []).join(", ")],
     [t("carPlaces"), (o.cities ?? []).map((c) => placeLabel(c, locale)).join(", ")],
-    [t("carTrips"), o.trips ? String(o.trips) : ""],
+    [t("carRating"), o.rating?.avg ? `★ ${String(o.rating.avg).replace(".", ",")} (${o.rating.n})` : t("carNoRating")],
+    [t("carTrips"), String(o.trips ?? 0)],
     [t("carSince"), o.since ? new Date(o.since).toLocaleDateString("ru-RU", { month: "long", year: "numeric" }) : ""],
   ];
   return (
@@ -207,12 +228,21 @@ function CarDialog({ o, chosen, canChoose, busy, onChoose, onClose }: {
         )}
         <div className="cd-body">
           <h2>{o.car || (o.vehicle ? tj(`v.${o.vehicle}`) : o.driver)}</h2>
+          {o.super && <p style={{ margin: "0 0 6px" }}><span className="tag super">🏅 {t("superDriver")}</span> <span className="muted small">{t("superDriverHint")}</span></p>}
           <p className="cd-price"><b>{money(o.price)}</b> <span className="muted small">{t("perCar")}</span></p>
           {o.note && <p className="acc-quote">{o.note}</p>}
           <dl className="cd-rows">
             {rows.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
           </dl>
           {o.about && <p className="small">{o.about}</p>}
+          {!!o.reviews?.length && (
+            <div className="cd-reviews">
+              <h3>{t("driverReviews")}</h3>
+              {o.reviews.map((r, j) => (
+                <blockquote key={j}><span className="stars-sm">{"★".repeat(r.rating)}<span className="muted">{"★".repeat(5 - r.rating)}</span></span> <span className="muted small">{new Date(r.date).toLocaleDateString("ru-RU")}</span><br />{r.text}</blockquote>
+              ))}
+            </div>
+          )}
           {!chosen && <p className="muted small">{t("carContactsHint")}</p>}
           <div className="acc-actions">
             {canChoose && <button type="button" className="btn" disabled={busy} onClick={onChoose}>{t("choose")}</button>}
@@ -221,6 +251,44 @@ function CarDialog({ o, chosen, canChoose, busy, onChoose, onClose }: {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** After the trip (completed by the driver, or its date has come): the tourist rates the driver; can be changed later. */
+function RateDriver({ token, driver, mine, onDone }: { token: string; driver: string; mine: { rating: number; text: string | null } | null; onDone: () => void }) {
+  const t = useTranslations("tr");
+  const [edit, setEdit] = useState(!mine);
+  const [rating, setRating] = useState(mine?.rating ?? 0);
+  const [text, setText] = useState(mine?.text ?? "");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  useEffect(() => { if (location.hash === "#rate") document.getElementById("rate")?.scrollIntoView({ behavior: "smooth" }); }, []);
+  async function send(e: React.FormEvent) {
+    e.preventDefault();
+    if (!rating) { setErr(t("pickStars")); return; }
+    setBusy(true); setErr("");
+    try { await rpc("rate_driver", { p_token: token, p_rating: rating, p_text: text }); setEdit(false); onDone(); }
+    catch { setErr(t("errSend")); }
+    setBusy(false);
+  }
+  return (
+    <div className="trip-rate" id="rate">
+      <h2>{t("rateTitle", { driver })}</h2>
+      {!edit && mine ? (
+        <p style={{ margin: 0 }}>
+          <span className="stars-lg">{"★".repeat(mine.rating)}<span className="muted">{"★".repeat(5 - mine.rating)}</span></span>
+          {mine.text && <span className="acc-quote" style={{ display: "block" }}>{mine.text}</span>}
+          <span className="muted small">{t("rateThanks")} </span><button type="button" className="linkbtn" onClick={() => setEdit(true)}>{t("rateChange")}</button>
+        </p>
+      ) : (
+        <form onSubmit={send} className="acc-form">
+          <StarPicker value={rating} onChange={setRating} />
+          <label>{t("rateText")}<textarea rows={3} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("rateTextPh")} /></label>
+          {err && <p className="acc-error" style={{ margin: 0 }}>{err}</p>}
+          <div><button className="btn" disabled={busy}>{busy ? "…" : t("rateSend")}</button></div>
+        </form>
+      )}
     </div>
   );
 }

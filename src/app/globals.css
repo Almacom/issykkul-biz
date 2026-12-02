@@ -466,6 +466,7 @@ input[type=range]{width:100%;accent-color:var(--lake)}
 .tag.tr-open{background:#E0A10022;color:#9A6B00}
 .tag.tr-chosen{background:#1FA85522;color:#16803F}
 .tag.tr-cancelled{background:#C0392B22;color:#C0392B}
+.tag.tr-completed{background:#1E88C722;color:#156A9C}
 
 /* site search page */
 .search-page{display:grid;gap:18px}
@@ -724,6 +725,8 @@ input[type=range]{width:100%;accent-color:var(--lake)}
 .role-card input{position:absolute;opacity:0;pointer-events:none}
 .role-card.on{border-color:var(--lake);box-shadow:0 0 0 3px var(--lake-soft)}
 .role-ico{font-size:26px}
+.role-cards.three{grid-template-columns:repeat(3,1fr)}
+@media (max-width:640px){.role-cards.three{grid-template-columns:1fr}}
 @media (max-width:480px){.role-cards{grid-template-columns:1fr}}
 
 .driver-note{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -818,3 +821,23 @@ main{overflow-x:clip}
 /* admin: change a transfer request's status */
 .tr-status-edit{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .tr-status-edit select{max-width:100%}
+
+/* ratings: tourists ⇄ drivers */
+.stars-sm{color:#E0A100;font-weight:600;white-space:nowrap}
+.stars-lg{color:#E0A100;font-size:26px;letter-spacing:2px}
+.tag.super{background:linear-gradient(90deg,#FFE9A8,#FFD36B);color:#6B4A00;font-weight:700}
+.trip-rate{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:#FFFBEF}
+.trip-rate h2{margin:0 0 10px;font-size:20px}
+.star-pick{display:flex;gap:4px}
+.star-pick button{all:unset;cursor:pointer;font-size:34px;line-height:1;color:#D5D9DE;transition:transform .1s}
+.star-pick button.on{color:#E0A100}
+.star-pick button:hover{transform:scale(1.12)}
+.star-pick button:focus-visible{outline:2px solid var(--lake);border-radius:4px}
+.cd-reviews h3{margin:14px 0 8px;font-size:17px}
+.cd-reviews blockquote{margin:0 0 10px;padding:8px 12px;border-left:3px solid var(--line);font-size:14px}
+.tr-auth{margin:0}
+.drv-stats{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
+.drv-stats .stat{border:1px solid var(--line);border-radius:12px;padding:8px 14px;background:var(--surface)}
+.drv-stats .stat b{font-size:20px;display:block}
+.complete-box{margin-top:10px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;background:#F7FAFC}
+.disclaimer{border-left:3px solid var(--line);padding-left:10px;margin-top:8px}

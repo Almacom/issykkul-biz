@@ -4,18 +4,23 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { supabase, type Listing } from "@/lib/supabase";
 import { TG_BOT, placeLabel } from "@/lib/transfers";
+import { StarPicker, Stars } from "../Stars";
+
+type Rating = { avg: number | null; n: number };
+type Given = { rating: number; text: string | null } | null;
 
 interface OpenRequest {
   id: number; code: string; from: string; to: string; date: string; time: string | null; passengers: number;
-  note: string | null; offers: number; best: number | null; my_price: number | null;
+  note: string | null; offers: number; best: number | null; my_price: number | null; tourist_rating?: Rating | null;
 }
 interface MyOffer {
   id: number; price: number; code: string; from: string; to: string; date: string; time: string | null; passengers: number;
   status: Status; name: string | null; whatsapp: string | null; note: string | null; offers: number; best: number | null;
+  request_id: number; can_complete?: boolean; tourist_rating?: Rating | null; my_rating?: Given; their_rating?: Given;
 }
-type Status = "waiting" | "won" | "lost" | "cancelled" | "expired";
-const STATUSES: Status[] = ["waiting", "won", "lost", "cancelled", "expired"];
-const TAG: Record<Status, string> = { waiting: "st-pending", won: "st-published", lost: "st-hidden", cancelled: "st-hidden", expired: "st-hidden" };
+type Status = "waiting" | "won" | "completed" | "lost" | "cancelled" | "expired";
+const STATUSES: Status[] = ["waiting", "won", "completed", "lost", "cancelled", "expired"];
+const TAG: Record<Status, string> = { waiting: "st-pending", won: "st-published", completed: "st-published", lost: "st-hidden", cancelled: "st-hidden", expired: "st-hidden" };
 
 const fmt = (n: number) => n.toLocaleString("ru-RU");
 const day = (d: string) => new Date(d + "T00:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "short", weekday: "short" });
@@ -29,6 +34,7 @@ export function DriverRequests({ listing, tgOn }: { listing: Listing; tgOn: bool
   const [filter, setFilter] = useState<Status | "">("");
   const [open, setOpen] = useState<OpenRequest[]>([]);
   const [mine, setMine] = useState<MyOffer[]>([]);
+  const [stats, setStats] = useState<{ completed: number; super: boolean; rating: Rating } | null>(null);
   const [price, setPrice] = useState<Record<number, string>>({});
   const [note, setNote] = useState<Record<number, string>>({});
   const [msg, setMsg] = useState<Record<number, string>>({});
@@ -36,7 +42,8 @@ export function DriverRequests({ listing, tgOn }: { listing: Listing; tgOn: bool
 
   const load = useCallback(async () => {
     const sb = supabase();
-    const [{ data: o }, { data: m }] = await Promise.all([sb.rpc("driver_open_requests"), sb.rpc("driver_my_offers")]);
+    const [{ data: o }, { data: m }, { data: st }] = await Promise.all([sb.rpc("driver_open_requests"), sb.rpc("driver_my_offers"), sb.rpc("my_driver_stats")]);
+    setStats(st as typeof stats);
     setOpen((o as OpenRequest[]) ?? []);
     setMine((m as MyOffer[]) ?? []);
   }, []);
@@ -58,6 +65,15 @@ export function DriverRequests({ listing, tgOn }: { listing: Listing; tgOn: bool
   return (
     <section className="acc-sec" id="requests" style={{ scrollMarginTop: 90 }}>
       <h2>{t("driverTitle")}</h2>
+      {stats && (
+        <div className="drv-stats">
+          <span className="stat"><b>{stats.completed}</b><span className="muted small">{t("statCompleted")}</span></span>
+          <span className="stat"><b>{stats.rating?.avg ? `★ ${String(stats.rating.avg).replace(".", ",")}` : "—"}</b><span className="muted small">{t("statRating", { n: stats.rating?.n ?? 0 })}</span></span>
+          {stats.super
+            ? <span className="tag super">🏅 {t("superDriver")} · {t("superDiscount")}</span>
+            : <span className="muted small">{t("superHowTo", { left: Math.max(0, 10 - stats.completed) })}</span>}
+        </div>
+      )}
       <div className="tg-row">
         {tgOn
           ? <span className="tag st-published">✓ {t("tgOn")}</span>
@@ -84,6 +100,7 @@ export function DriverRequests({ listing, tgOn }: { listing: Listing; tgOn: bool
               <h3>{pl(r.from)} → {pl(r.to)}</h3>
               <p className="muted">{day(r.date)}{r.time ? `, ${r.time}` : ""} · {t("paxN", { n: r.passengers })} · {r.code}</p>
               {r.note && <p className="acc-quote">{r.note}</p>}
+              <p className="small" style={{ margin: "4px 0" }}>{t("touristRating")}: {r.tourist_rating?.n ? <Stars value={r.tourist_rating.avg} n={r.tourist_rating.n} /> : <span className="muted">{t("touristNew")}</span>}</p>
               <p className="muted small">{t("offersSoFar", { n: r.offers })}{r.best ? ` · ${t("bestSoFar", { price: fmt(r.best) })}` : ""}</p>
             </div>
             {r.my_price ? <span className="tag st-pending">{t("offer.waiting")}</span> : <span className="tag st-published">{t("isNew")}</span>}
@@ -120,15 +137,69 @@ export function DriverRequests({ listing, tgOn }: { listing: Listing; tgOn: bool
               </div>
               <span className={`tag ${TAG[o.status]}`}>{t(`offer.${o.status}`)}</span>
             </div>
-            {o.status === "won" && o.whatsapp && (
+            {(o.status === "won" || o.status === "completed") && o.whatsapp && (
               <div className="notice" style={{ marginTop: 8 }}>
                 <b>{t("wonContact")}</b> {o.name} · <a href={`https://wa.me/${o.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener">WhatsApp {o.whatsapp}</a>
+                {o.tourist_rating?.n ? <> · <Stars value={o.tourist_rating.avg} n={o.tourist_rating.n} /></> : null}
                 {o.note && <div className="muted small">{o.note}</div>}
+                <div className="muted small disclaimer">{t("disclaimerDriver")}</div>
               </div>
             )}
+            {o.status === "won" && !o.can_complete && <p className="muted small" style={{ margin: "6px 0 0" }}>{t("completeLater")}</p>}
+            {(o.can_complete || o.status === "completed") && <CompleteTrip o={o} onDone={load} />}
           </div>
         ))}
       </>}
     </section>
+  );
+}
+
+/** The chosen driver closes the trip (from its date on) and rates the tourist; the rating can be changed later. */
+function CompleteTrip({ o, onDone }: { o: MyOffer; onDone: () => void }) {
+  const t = useTranslations("tr");
+  const done = o.status === "completed";
+  const [open, setOpen] = useState(false);
+  const [rating, setRating] = useState(o.my_rating?.rating ?? 0);
+  const [text, setText] = useState(o.my_rating?.text ?? "");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  async function send(e: React.FormEvent) {
+    e.preventDefault();
+    if (done && !rating) { setErr(t("pickStars")); return; }
+    setBusy(true); setErr("");
+    const { error } = await supabase().rpc("complete_transfer", { p_request: o.request_id, p_rating: rating || null, p_text: text });
+    setBusy(false);
+    if (error) { setErr(error.message.includes("too_early") ? t("completeLater") : t("errSend")); return; }
+    setOpen(false); onDone();
+  }
+  return (
+    <div className="complete-box">
+      {done && (
+        <p className="small" style={{ margin: "0 0 6px" }}>
+          ✅ {t("completedNote")}
+          {o.their_rating && <> · {t("touristRatedYou")}: <span className="stars-sm">{"★".repeat(o.their_rating.rating)}</span>{o.their_rating.text ? ` «${o.their_rating.text}»` : ""}</>}
+        </p>
+      )}
+      {done && o.my_rating && !open && (
+        <p className="small" style={{ margin: 0 }}>{t("youRatedTourist")}: <span className="stars-sm">{"★".repeat(o.my_rating.rating)}</span>{o.my_rating.text ? ` «${o.my_rating.text}»` : ""}{" "}
+          <button type="button" className="linkbtn" onClick={() => setOpen(true)}>{t("rateChange")}</button></p>
+      )}
+      {!open && !(done && o.my_rating) && (
+        <button className="btn sm" onClick={() => setOpen(true)}>{done ? t("rateTourist") : t("completeBtn")}</button>
+      )}
+      {open && (
+        <form onSubmit={send} className="acc-form" style={{ marginTop: 6 }}>
+          <span className="rf-label">{t("rateTouristQ", { name: o.name ?? "" })}</span>
+          <StarPicker value={rating} onChange={setRating} />
+          <label>{t("rateText")}<textarea rows={2} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("rateTouristPh")} /></label>
+          {!done && <span className="muted small">{t("completeHint")}</span>}
+          {err && <p className="acc-error" style={{ margin: 0 }}>{err}</p>}
+          <div className="acc-actions">
+            <button className="btn sm" disabled={busy}>{busy ? "…" : done ? t("rateSend") : t("completeConfirm")}</button>
+            <button type="button" className="btn sm ghost" onClick={() => setOpen(false)}>{t("cancelBtn")}</button>
+          </div>
+        </form>
+      )}
+    </div>
   );
 }

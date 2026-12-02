@@ -43,7 +43,13 @@ export function PlanPurchase() {
   // drivers buy the driver plan, hosts standard / premium
   const plans: Paid[] = listing?.kind === "driver" ? ["driver"] : ["standard", "premium"];
   useEffect(() => { if (listing && !plans.includes(plan)) setPlan(plans[0]); }, [listing]); // eslint-disable-line react-hooks/exhaustive-deps
-  const amount = PLAN_PRICES[plan][period];
+  // super drivers (10+ completed trips, rating 4.5+) get 10% off the driver plan (0025_tourists_ratings.sql)
+  const [superDriver, setSuperDriver] = useState(false);
+  useEffect(() => {
+    if (session) supabase().rpc("my_driver_stats").then(({ data }) => setSuperDriver(!!(data as { super?: boolean } | null)?.super));
+  }, [session]);
+  const discount = plan === "driver" && superDriver;
+  const amount = discount ? Math.round(PLAN_PRICES[plan][period] * 0.9) : PLAN_PRICES[plan][period];
   const save = PLAN_PRICES[plan].month * 12 - PLAN_PRICES[plan].year;
 
   async function paid(e: React.FormEvent) {
@@ -104,12 +110,13 @@ export function PlanPurchase() {
       <div className="plan-pick">
         {(["month", "year"] as const).map((per) => (
           <button type="button" key={per} className={`plan-opt${period === per ? " on" : ""}`} onClick={() => setPeriod(per)}>
-            <b>{formatSom(PLAN_PRICES[plan][per])} сом</b>
+            <b>{discount ? <><s className="muted">{formatSom(PLAN_PRICES[plan][per])}</s> {formatSom(Math.round(PLAN_PRICES[plan][per] * 0.9))}</> : formatSom(PLAN_PRICES[plan][per])} сом</b>
             <span className="muted small">{t(per)}{per === "year" && save > 0 ? ` · ${t("save", { sum: formatSom(save) })}` : ""}</span>
           </button>
         ))}
       </div>
 
+      {discount && <p className="notice" style={{ margin: 0 }}>🏅 {t("superDiscount")}</p>}
       <div className="acc-card pay-box">
         <h2 style={{ margin: 0, fontSize: 20 }}>{t("howToPay", { amount: formatSom(amount) })}</h2>
         {PAYMENTS.length ? (

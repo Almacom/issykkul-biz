@@ -5,7 +5,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { supabase } from "@/lib/supabase";
 import { useAccount } from "./account/useAccount";
 
-type Who = "superadmin" | "admin" | "driver" | "owner" | "user";
+type Who = "superadmin" | "admin" | "driver" | "owner" | "tourist" | "user";
 
 /**
  * Header: who is signed in. Guests see «Войти»; signed-in visitors see their role
@@ -21,6 +21,7 @@ export function AccountBadge() {
   useEffect(() => {
     if (!session || !profile) { setWho(null); return; }
     if (profile.role === "superadmin" || profile.role === "admin") { setWho(profile.role); return; }
+    if (profile.role === "tourist") { setWho("tourist"); return; }
     // hosts and drivers: by the listings they own
     supabase().from("listings").select("kind").eq("owner_id", session.user.id).then(({ data }) => {
       const kinds = new Set((data ?? []).map((r: { kind: string }) => r.kind));
@@ -45,6 +46,7 @@ export function AccountBadge() {
       <div className="acct-menu">
         <div className="acct-head"><b>{role}</b><span className="muted small">{email}</span></div>
         <Link href="/cabinet">{t("cabinet")}</Link>
+        {who === "tourist" && <Link href="/transfers">{t("newTransfer")}</Link>}
         {isAdmin && <Link href="/admin">{t("admin")}</Link>}
         <button type="button" onClick={async () => { await supabase().auth.signOut(); location.href = "/"; }}>{t("signOut")}</button>
       </div>

@@ -7,6 +7,12 @@ import { useAccount } from "./useAccount";
 
 type Step = "login" | "verify" | "forgot" | "reset" | "magic" | "magicCode";
 const norm = (s: string) => s.trim().toLowerCase();
+/** Where to go after signing in: ?next=/path on the same site (e.g. back to the transfer form), else the dashboard. */
+export const nextPath = () => {
+  if (typeof location === "undefined") return "/cabinet";
+  const n = new URLSearchParams(location.search).get("next") ?? "";
+  return /^\/(?![/\\])/.test(n) ? n : "/cabinet";
+};
 
 /**
  * Sign in with e-mail + password. Also: confirm the e-mail with the code after registration (step "verify"),
@@ -24,10 +30,12 @@ export function Login({ initialStep = "login", initialEmail = "" }: { initialSte
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
-  const redirect = () => `${location.origin}${locale === "ru" ? "" : `/${locale}`}/cabinet`;
+  const [query, setQuery] = useState(""); // keep ?next= when switching to registration
+  useEffect(() => setQuery(location.search), []);
+  const redirect = () => `${location.origin}${locale === "ru" ? "" : `/${locale}`}${nextPath()}`;
 
   useEffect(() => {
-    if (!loading && session && step !== "reset") router.replace("/cabinet");
+    if (!loading && session && step !== "reset") router.replace(nextPath());
   }, [loading, session, router, step]);
 
   const go = (s: Step) => { setStep(s); setError(""); setInfo(""); setCode(""); };
@@ -37,7 +45,7 @@ export function Login({ initialStep = "login", initialEmail = "" }: { initialSte
 
   const signIn = (e: React.FormEvent) => { e.preventDefault(); run(async () => {
     const { error } = await supabase().auth.signInWithPassword({ email: norm(email), password });
-    if (!error) { router.replace("/cabinet"); return; }
+    if (!error) { router.replace(nextPath()); return; }
     if (/not confirmed/i.test(error.message)) {
       await supabase().auth.resend({ type: "signup", email: norm(email), options: { emailRedirectTo: redirect() } });
       go("verify"); setInfo(t("notConfirmed")); return;
@@ -47,7 +55,7 @@ export function Login({ initialStep = "login", initialEmail = "" }: { initialSte
 
   const verifySignup = (e: React.FormEvent) => { e.preventDefault(); run(async () => {
     const { error } = await supabase().auth.verifyOtp({ email: norm(email), token: code.trim(), type: "signup" });
-    if (error) setError(t("badCode")); else router.replace("/cabinet");
+    if (error) setError(t("badCode")); else router.replace(nextPath());
   }); };
   const resendSignup = () => run(async () => {
     const { error } = await supabase().auth.resend({ type: "signup", email: norm(email), options: { emailRedirectTo: redirect() } });
@@ -64,7 +72,7 @@ export function Login({ initialStep = "login", initialEmail = "" }: { initialSte
     const { error } = await sb.auth.verifyOtp({ email: norm(email), token: code.trim(), type: "recovery" });
     if (error) { setError(t("badCode")); return; }
     const { error: e2 } = await sb.auth.updateUser({ password });
-    if (e2) setError(errText(e2.message, e2.status)); else router.replace("/cabinet");
+    if (e2) setError(errText(e2.message, e2.status)); else router.replace(nextPath());
   }); };
 
   const sendMagic = (e: React.FormEvent) => { e.preventDefault(); run(async () => {
@@ -73,7 +81,7 @@ export function Login({ initialStep = "login", initialEmail = "" }: { initialSte
   }); };
   const verifyMagic = (e: React.FormEvent) => { e.preventDefault(); run(async () => {
     const { error } = await supabase().auth.verifyOtp({ email: norm(email), token: code.trim(), type: "email" });
-    if (error) setError(t("badCode")); else router.replace("/cabinet");
+    if (error) setError(t("badCode")); else router.replace(nextPath());
   }); };
 
   const emailField = (
@@ -102,7 +110,7 @@ export function Login({ initialStep = "login", initialEmail = "" }: { initialSte
             <button type="button" className="linkbtn" onClick={() => go("forgot")}>{t("forgot")}</button>
             <button type="button" className="linkbtn" onClick={() => go("magic")}>{t("byCode")}</button>
           </div>
-          <p className="login-alt">{t("noAccountYet")} <Link href="/register">{t("registerLink")}</Link></p>
+          <p className="login-alt">{t("noAccountYet")} <Link href={`/register${query}`}>{t("registerLink")}</Link></p>
         </form>
       )}
       {step === "verify" && (

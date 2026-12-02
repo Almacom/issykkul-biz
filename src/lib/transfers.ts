@@ -51,23 +51,3 @@ export const TRANSFER_ROUTES: { from: string; to: string; km: number; hours: str
 
 /** Telegram bot for notifications (supabase/migrations/0008_telegram.sql). */
 export const TG_BOT = "IssykkulBizBot";
-
-/** Requests this browser created: { code, token } — so the tourist can reopen them ("My trips"). */
-export const MY_TRIPS_KEY = "myTrips";
-
-export interface TripRef { code: string; token: string; from: string; to: string; date: string }
-
-export function loadMyTrips(): TripRef[] {
-  try {
-    return JSON.parse(localStorage.getItem(MY_TRIPS_KEY) ?? "[]");
-  } catch {
-    return [];
-  }
-}
-
-export function saveMyTrip(t: TripRef) {
-  try {
-    const list = loadMyTrips().filter((x) => x.token !== t.token);
-    localStorage.setItem(MY_TRIPS_KEY, JSON.stringify([t, ...list].slice(0, 20)));
-  } catch {}
-}

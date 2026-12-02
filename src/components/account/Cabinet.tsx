@@ -10,6 +10,7 @@ import { supabase, makeSlug, type Claim, type Listing } from "@/lib/supabase";
 import { useAccount } from "./useAccount";
 import { ListingEditor } from "./ListingEditor";
 import { DriverRequests } from "./DriverRequests";
+import { MyTripsList } from "../MyTrips";
 
 const STAY_TYPE_KEYS = ["guest", "cottage", "pansionat", "minipansionat", "hotel", "resort", "sanatorium", "yurt"] as const;
 
@@ -91,6 +92,8 @@ export function Cabinet() {
   const stays = listings.filter((l) => l.kind === "stay");
   // drivers see their cars; the "find your guest house / add a listing" blocks are for hosts
   const isDriver = profile?.role === "driver" || (cars.length > 0 && stays.length === 0);
+  // tourists: their transfer requests; host blocks only once they own or claim something
+  const isTourist = profile?.role === "tourist" && listings.length === 0 && claims.length === 0;
 
   return (
     <div className="acc">
@@ -164,9 +167,20 @@ export function Cabinet() {
         </section>
       )}
 
+      {(isTourist || profile?.role === "tourist") && (
+        <section className="acc-sec" id="trips">
+          <div className="acc-head" style={{ marginBottom: 0 }}>
+            <h2 style={{ margin: 0 }}>{t("myTransfers")}</h2>
+            <Link className="btn sm" href="/transfers">{t("newTransfer")}</Link>
+          </div>
+          <MyTripsList title={false} />
+          <p className="muted small">{t("myTransfersHint")}</p>
+        </section>
+      )}
+
       {stays.length > 0 && <InquiriesList names={Object.fromEntries(stays.map((l) => [l.slug, l.name]))} />}
 
-      {(!isDriver || stays.length > 0) && <section className="acc-sec">
+      {((!isDriver && !isTourist) || stays.length > 0) && <section className="acc-sec">
         <h2>{t("myListings")}</h2>
         {stays.length === 0 && <p className="muted">{t("noListings")}</p>}
         {stays.map((l) => (
@@ -210,8 +224,9 @@ export function Cabinet() {
         </section>
       )}
 
-      {!isDriver && <ClaimSearch uid={session.user.id} claimed={claims.map((c) => c.listing_id)} onDone={() => load(session.user.id)} />}
-      {!isDriver && <NewListing uid={session.user.id} onDone={() => load(session.user.id)} />}
+      {isTourist && <p className="muted small">{t("touristHostHint")} <Link href="/pricing">{t("plansLink")}</Link></p>}
+      {!isDriver && !isTourist && <ClaimSearch uid={session.user.id} claimed={claims.map((c) => c.listing_id)} onDone={() => load(session.user.id)} />}
+      {!isDriver && !isTourist && <NewListing uid={session.user.id} onDone={() => load(session.user.id)} />}
     </div>
   );
 }

@@ -1,13 +1,19 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
-import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
-import { PLACES, placeCanonical, placeLabel, saveMyTrip } from "@/lib/transfers";
+import { Link, useRouter } from "@/i18n/navigation";
+import { supabase } from "@/lib/supabase";
+import { PLACES, placeCanonical, placeLabel } from "@/lib/transfers";
+import { useAccount } from "./account/useAccount";
+
+const DRAFT = "tr-draft"; // the filled form survives the trip to sign-in / registration
 
 const TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
 
-/** One request → drivers reply with prices. Calls the public Supabase function create_transfer_request. */
+/**
+ * One request → drivers reply with prices (create_transfer_request, 0025_tourists_ratings.sql).
+ * Needs an account: a guest fills the form, then signs in or registers and comes back to it (draft in sessionStorage).
+ */
 export function TransferRequestForm({ initialFrom = "", initialTo = "" }: { initialFrom?: string; initialTo?: string }) {
   const t = useTranslations("tr");
   const locale = useLocale() as "ru" | "en" | "ky";
@@ -16,30 +22,45 @@ export function TransferRequestForm({ initialFrom = "", initialTo = "" }: { init
   const [f, setF] = useState({ from: placeLabel(initialFrom, locale), to: placeLabel(initialTo, locale), date: "", time: "", passengers: "2", name: "", whatsapp: "", email: "", note: "" });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const { session, profile, loading } = useAccount();
+  const [needAuth, setNeedAuth] = useState(false);
+  const [next, setNext] = useState("/transfers");
+  useEffect(() => {
+    setNext(location.pathname + location.search);
+    try {
+      const d = sessionStorage.getItem(DRAFT);
+      if (d) setF((x) => ({ ...x, ...JSON.parse(d) }));
+    } catch {}
+  }, []);
+  // signed in: name, WhatsApp and e-mail from the profile
+  useEffect(() => {
+    if (!profile) return;
+    setF((x) => ({ ...x, name: x.name || profile.full_name || "", whatsapp: x.whatsapp || profile.phone || "", email: x.email || profile.email || "" }));
+  }, [profile]);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true);
-    setErr("");
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/create_transfer_request`, {
-      method: "POST",
-      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        p_from: placeCanonical(f.from), p_to: placeCanonical(f.to), p_date: f.date, p_time: f.time, p_passengers: Number(f.passengers),
-        p_note: f.note, p_name: f.name, p_whatsapp: f.whatsapp, p_email: f.email || null,
-      }),
-    }).catch(() => null);
-    const data = res ? await res.json().catch(() => null) : null;
-    setBusy(false);
-    if (!res?.ok || !data?.[0]?.token) {
-      const m = String(data?.message ?? "");
-      setErr(m.includes("too_many") ? t("errTooMany") : m.includes("date_in_past") ? t("errDate") : t("errSend"));
+    if (!session) {
+      try { sessionStorage.setItem(DRAFT, JSON.stringify(f)); } catch {}
+      setNeedAuth(true);
       return;
     }
-    const { code, token } = data[0] as { code: string; token: string };
-    saveMyTrip({ code, token, from: placeCanonical(f.from), to: placeCanonical(f.to), date: f.date });
-    router.push(`/transfers/trip?t=${token}`);
+    setBusy(true);
+    setErr("");
+    const { data, error } = await supabase().rpc("create_transfer_request", {
+      p_from: placeCanonical(f.from), p_to: placeCanonical(f.to), p_date: f.date, p_time: f.time, p_passengers: Number(f.passengers),
+      p_note: f.note, p_name: f.name, p_whatsapp: f.whatsapp, p_email: f.email || null,
+    });
+    setBusy(false);
+    const row = (data as { code: string; token: string }[] | null)?.[0];
+    if (error || !row?.token) {
+      const m = error?.message ?? "";
+      setErr(m.includes("too_many") ? t("errTooMany") : m.includes("date_in_past") ? t("errDate") : m.includes("auth_required") ? t("needAccount") : t("errSend"));
+      return;
+    }
+    try { sessionStorage.removeItem(DRAFT); } catch {}
+    router.push(`/transfers/trip?t=${row.token}`);
   }
 
   return (
@@ -66,9 +87,18 @@ export function TransferRequestForm({ initialFrom = "", initialTo = "" }: { init
         <label className="tr-full">{t("note")}<input maxLength={500} value={f.note} onChange={set("note")} placeholder={t("notePh")} /></label>
       </div>
       {err && <p className="acc-error" style={{ margin: 0 }}>{err}</p>}
+      {needAuth && !session && (
+        <div className="notice tr-auth">
+          <p style={{ margin: "0 0 10px" }}><b>{t("needAccountTitle")}</b> {t("needAccount")}</p>
+          <div className="acc-actions">
+            <Link className="btn" href={`/register?next=${encodeURIComponent(next)}`}>{t("register")}</Link>
+            <Link className="btn ghost" href={`/login?next=${encodeURIComponent(next)}`}>{t("signIn")}</Link>
+          </div>
+        </div>
+      )}
       <div className="tr-submit">
-        <button className="btn" disabled={busy}>{busy ? "…" : t("getPrices")}</button>
-        <span className="muted small">{t("formNote")}</span>
+        <button className="btn" disabled={busy || loading}>{busy ? "…" : t("getPrices")}</button>
+        <span className="muted small">{session ? t("formNote") : t("formNoteGuest")}</span>
       </div>
     </form>
   );

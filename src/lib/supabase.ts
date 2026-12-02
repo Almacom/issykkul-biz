@@ -53,7 +53,7 @@ export interface Profile {
   phone: string | null;
   whatsapp: string | null;
   email: string | null;
-  role: "owner" | "driver" | "admin" | "superadmin";
+  role: "owner" | "driver" | "tourist" | "admin" | "superadmin";
   tg_chat_id?: number | null;
 }
 

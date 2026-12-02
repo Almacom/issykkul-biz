@@ -7,7 +7,7 @@ import { placeLabel } from "@/lib/transfers";
 interface Offer { id: number; price: number; note: string | null; created_at: string; listings: { name: string; slug: string; whatsapp: string | null } | null }
 interface Request {
   id: number; code: string; token: string; from_place: string; to_place: string; trip_date: string; trip_time: string | null;
-  passengers: number; note: string | null; name: string; whatsapp: string; email: string | null; status: "open" | "chosen" | "cancelled";
+  passengers: number; note: string | null; name: string; whatsapp: string; email: string | null; status: "open" | "chosen" | "completed" | "cancelled";
   chosen_offer: number | null; created_at: string; transfer_offers: Offer[];
 }
 
@@ -42,9 +42,9 @@ export function TransfersAdmin({ isSuper = false }: { isSuper?: boolean }) {
 
   /** Superadmin: set any status; "chosen" needs one of the request's offers (the driver gets the usual Telegram alert). */
   async function setStatus2(r: Request, st: Request["status"], offer: number | null) {
-    if (st === "chosen" && !offer) { alert(t("trNeedOffer")); return; }
+    if ((st === "chosen" || st === "completed") && !offer) { alert(t("trNeedOffer")); return; }
     const { error } = await supabase().from("transfer_requests")
-      .update({ status: st, chosen_offer: st === "chosen" ? offer : st === "open" ? null : r.chosen_offer }).eq("id", r.id);
+      .update({ status: st, chosen_offer: st === "chosen" || st === "completed" ? offer : st === "open" ? null : r.chosen_offer }).eq("id", r.id);
     if (error) alert(error.message); else load();
   }
 
@@ -52,7 +52,7 @@ export function TransfersAdmin({ isSuper = false }: { isSuper?: boolean }) {
   return (
     <section className="acc-sec">
       <div className="sub-nav">
-        {(["", "open", "chosen", "cancelled"] as const).map((s) => (
+        {(["", "open", "chosen", "completed", "cancelled"] as const).map((s) => (
           <a key={s || "all"} href="#transfers" className={status === s ? "on" : ""} onClick={(e) => { e.preventDefault(); setStatus(s); setPage(0); }}>
             {s ? t(`trStatus.${s}`) : t("trAll")}
           </a>
@@ -80,7 +80,7 @@ export function TransfersAdmin({ isSuper = false }: { isSuper?: boolean }) {
                 {" · "}{t("trCreated")} {new Date(r.created_at).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
               </p>
             </div>
-            <span className={`tag st-${r.status === "open" ? "pending" : r.status === "chosen" ? "published" : "hidden"}`}>{t(`trStatus.${r.status}`)}</span>
+            <span className={`tag st-${r.status === "open" ? "pending" : r.status === "chosen" || r.status === "completed" ? "published" : "hidden"}`}>{t(`trStatus.${r.status}`)}</span>
           </div>
           <p style={{ margin: "8px 0" }}>
             <b>{r.name}</b> · <a href={wa(r.whatsapp)} target="_blank" rel="noopener">WhatsApp {r.whatsapp}</a>
@@ -115,15 +115,16 @@ function StatusEditor({ r, onSave }: { r: Request; onSave: (st: Request["status"
   const [st, setSt] = useState(r.status);
   const [offer, setOffer] = useState<number | null>(r.chosen_offer ?? r.transfer_offers[0]?.id ?? null);
   useEffect(() => { setSt(r.status); setOffer(r.chosen_offer ?? r.transfer_offers[0]?.id ?? null); }, [r]);
-  const changed = st !== r.status || (st === "chosen" && offer !== r.chosen_offer);
+  const needsOffer = st === "chosen" || st === "completed";
+  const changed = st !== r.status || (needsOffer && offer !== r.chosen_offer);
   return (
     <div className="tr-status-edit">
       <label className="small muted">{t("trSetStatus")}{" "}
         <select value={st} onChange={(e) => setSt(e.target.value as Request["status"])}>
-          {(["open", "chosen", "cancelled"] as const).map((x) => <option key={x} value={x}>{t(`trStatus.${x}`)}</option>)}
+          {(["open", "chosen", "completed", "cancelled"] as const).map((x) => <option key={x} value={x}>{t(`trStatus.${x}`)}</option>)}
         </select>
       </label>
-      {st === "chosen" && (
+      {needsOffer && (
         r.transfer_offers.length ? (
           <label className="small muted">{t("trSetOffer")}{" "}
             <select value={offer ?? ""} onChange={(e) => setOffer(Number(e.target.value))}>
@@ -134,7 +135,7 @@ function StatusEditor({ r, onSave }: { r: Request; onSave: (st: Request["status"
           </label>
         ) : <span className="small acc-error">{t("trNeedOffer")}</span>
       )}
-      <button className="btn sm" disabled={!changed || (st === "chosen" && !offer)} onClick={() => onSave(st, st === "chosen" ? offer : null)}>{t("trSave")}</button>
+      <button className="btn sm" disabled={!changed || (needsOffer && !offer)} onClick={() => onSave(st, needsOffer ? offer : null)}>{t("trSave")}</button>
     </div>
   );
 }
