@@ -853,3 +853,10 @@ main{overflow-x:clip}
    keep them inside the viewport and let them scroll on their own, so the bottom is always reachable */
 .contact,.filters{max-height:calc(100vh - env(safe-area-inset-top,0px) - 100px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 @media (max-width:900px){.contact,.filters{max-height:none;overflow:visible}}
+/* admin: listing stats / outreach */
+.st-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.st-table{display:table;min-width:820px}
+.st-table td.num{text-align:center;font-weight:600}
+.st-table tr.st-off td{opacity:.55}
+.st-act{white-space:nowrap}
+.st-act .btn{margin:2px}

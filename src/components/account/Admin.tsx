@@ -10,12 +10,13 @@ import { ListingEditor } from "./ListingEditor";
 import { PagesAdmin } from "./PagesAdmin";
 import { ReviewsAdmin, type PendingReview } from "./ReviewsAdmin";
 import { TransfersAdmin } from "./TransfersAdmin";
+import { ListingStats } from "./ListingStats";
 import { InquiriesList } from "./InquiriesList";
 import { PaymentsAdmin } from "./PaymentsAdmin";
 import { RebuildButton } from "./RebuildButton";
 
-type Tab = "claims" | "pending" | "drivers" | "payments" | "reviews" | "inquiries" | "transfers" | "all" | "admins" | "pages";
-const TABS: Tab[] = ["all", "pages", "claims", "pending", "drivers", "payments", "reviews", "inquiries", "transfers", "admins"];
+type Tab = "stats" | "claims" | "pending" | "drivers" | "payments" | "reviews" | "inquiries" | "transfers" | "all" | "admins" | "pages";
+const TABS: Tab[] = ["all", "stats", "pages", "claims", "pending", "drivers", "payments", "reviews", "inquiries", "transfers", "admins"];
 
 
 export function Admin() {
@@ -122,6 +123,7 @@ export function Admin() {
         <button className={tab === "inquiries" ? "on" : ""} onClick={() => setTab("inquiries")}>{t("tabInquiries")} ({counts.inqNew ? `${counts.inqNew} / ` : ""}{counts.inqAll})</button>
         <button className={tab === "transfers" ? "on" : ""} onClick={() => setTab("transfers")}>{t("tabTransfers")} ({counts.trOpen ? `${counts.trOpen} / ` : ""}{counts.trAll})</button>
         <button className={tab === "all" ? "on" : ""} onClick={() => setTab("all")}>{t("tabAll")} ({counts.all})</button>
+        <button className={tab === "stats" ? "on" : ""} onClick={() => setTab("stats")}>{t("tabStats")}</button>
         <button className={tab === "pages" ? "on" : ""} onClick={() => setTab("pages")}>{t("tabPages")} ({counts.pages})</button>
         {isSuper && <button className={tab === "admins" ? "on" : ""} onClick={() => setTab("admins")}>{t("tabAdmins")} ({counts.admins})</button>}
       </div>
@@ -188,6 +190,7 @@ export function Admin() {
       {tab === "reviews" && <ReviewsAdmin uid={session.user.id} pending={revs} onDecide={setReview} total={counts.reviews} />}
 
       {tab === "transfers" && <TransfersAdmin isSuper={isSuper} />}
+      {tab === "stats" && <ListingStats uid={session.user.id} />}
       {tab === "inquiries" && <InquiriesList all />}
       {tab === "payments" && <PaymentsAdmin onChange={load} />}
       {tab === "all" && <AllListings uid={session.user.id} isSuper={isSuper} />}

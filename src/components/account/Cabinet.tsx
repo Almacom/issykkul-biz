@@ -112,7 +112,7 @@ export function Cabinet() {
         <section className="acc-sec">
           <h2>{t("manageSite")}</h2>
           <div className="admin-tiles">
-            {([["payments", "tabPayments"], ["pending", "tabPending"], ["drivers", "tabDrivers"], ["claims", "tabClaims"], ["reviews", "tabReviews"], ["inquiries", "tabInquiries"], ["transfers", "tabTransfers"], ["all", "tabAll"], ["pages", "tabPages"]] as const).map(([h, k]) => (
+            {([["payments", "tabPayments"], ["pending", "tabPending"], ["drivers", "tabDrivers"], ["claims", "tabClaims"], ["reviews", "tabReviews"], ["inquiries", "tabInquiries"], ["transfers", "tabTransfers"], ["stats", "tabStats"], ["all", "tabAll"], ["pages", "tabPages"]] as const).map(([h, k]) => (
               <a key={h} className={`admin-tile${todo[h] ? " has-todo" : ""}`} href={`${adminHref}#${h}`}>
                 {t(k)}{todo[h] ? <span className="nav-count">{todo[h]}</span> : null}
               </a>
