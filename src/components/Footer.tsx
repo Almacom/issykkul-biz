@@ -70,7 +70,7 @@ export async function Footer() {
             <ul>
               <li><Link href="/pricing">📣 {t("advertise")}</Link></li>
               <li><Link href="/login">🔒 {t("login")}</Link></li>
-              <li><Link href="/register">⚙︎ {t("register")}</Link></li>
+              <li><Link href="/register?role=owner">⚙︎ {t("register")}</Link></li>
               <li><Link href="/become-driver">🚐 {t("becomeDriver")}</Link></li>
             </ul>
           </div>

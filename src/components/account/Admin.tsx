@@ -35,6 +35,7 @@ export function Admin() {
   }, []);
   const setTab = (x: Tab) => { setTabState(x); history.replaceState(null, "", `#${x}`); };
   const [claims, setClaims] = useState<Claim[]>([]);
+  const [drvMode, setDrvMode] = useState<"new" | "all">("new");
   const [pending, setPending] = useState<Listing[]>([]);
   const [revs, setRevs] = useState<PendingReview[]>([]);
   const [counts, setCounts] = useState({ all: 0, pages: 0, admins: 0, reviews: 0, trOpen: 0, trAll: 0, inqNew: 0, inqAll: 0, pay: 0 });
@@ -68,6 +69,7 @@ export function Admin() {
     });
     setClaims((cs as Claim[]) ?? []);
     setPending((ps as Listing[]) ?? []);
+    if (!((ps as Listing[]) ?? []).some((l) => l.kind === "driver")) setDrvMode("all");
   }, []);
 
   const isAdmin = profile?.role === "admin" || profile?.role === "superadmin";
@@ -142,7 +144,15 @@ export function Admin() {
         </section>
       )}
 
-      {(tab === "pending" || tab === "drivers") && (
+      {tab === "drivers" && (
+        <div className="sub-nav">
+          <a href="#drivers" className={drvMode === "new" ? "on" : ""} onClick={(e) => { e.preventDefault(); setDrvMode("new"); }}>{t("drvNew")} ({pending.filter((l) => l.kind === "driver").length})</a>
+          <a href="#drivers" className={drvMode === "all" ? "on" : ""} onClick={(e) => { e.preventDefault(); setDrvMode("all"); }}>{t("drvAll")}</a>
+        </div>
+      )}
+      {tab === "drivers" && drvMode === "all" && <AllDrivers onChange={load} />}
+
+      {(tab === "pending" || (tab === "drivers" && drvMode === "new")) && (
         <section className="acc-sec">
           {pending.filter((l) => (tab === "drivers") === (l.kind === "driver")).length === 0 && <p className="muted">{t("empty")}</p>}
           {pending.filter((l) => (tab === "drivers") === (l.kind === "driver")).map((l) => (
@@ -397,5 +407,74 @@ function PlanForm({ listing, uid, onDone }: { listing: Listing; uid: string; onD
       <p className="muted small">{t("planSummary", { plan: tp(`${plan}.name`), until: new Date(ends).toLocaleDateString("ru-RU"), sum: formatSom(parseInt(amount, 10) || 0) })}</p>
       <div className="acc-actions"><button className="btn sm" disabled={busy}>{t("activate")}</button></div>
     </form>
+  );
+}
+
+interface DriverRow {
+  id: number; slug: string; name: string; status: ListingStatus; plan: string; plan_until: string | null; whatsapp: string | null; phone: string | null;
+  data: Listing["data"]; created_at: string; email: string | null; owner: string | null; tg: boolean;
+  offers: number; completed: number; rating: { avg: number | null; n: number } | null; super: boolean;
+}
+
+/** Admin → «Водители» → «Все»: every driver with car, plan, trips and rating; publish or hide. */
+function AllDrivers({ onChange }: { onChange: () => void }) {
+  const t = useTranslations("account");
+  const tj = useTranslations("driverJoin");
+  const tp = useTranslations("pricing.plans");
+  const [rows, setRows] = useState<DriverRow[] | null>(null);
+  const [q, setQ] = useState("");
+  const load = useCallback(async () => {
+    const { data, error } = await supabase().rpc("admin_drivers");
+    if (error) alert(error.message);
+    setRows((data as DriverRow[]) ?? []);
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  async function setStatus(r: DriverRow, status: ListingStatus) {
+    const { error } = await supabase().from("listings").update({ status }).eq("id", r.id);
+    if (error) alert(error.message); else { load(); onChange(); }
+  }
+  const s = q.trim().toLowerCase();
+  const shown = (rows ?? []).filter((r) => !s || [r.name, r.email, r.whatsapp, r.data?.car, r.data?.plate].some((x) => x?.toLowerCase().includes(s)));
+  const today = new Date().toISOString().slice(0, 10);
+  return (
+    <section className="acc-sec">
+      <div className="acc-inline"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("drvSearch")} /></div>
+      <p className="muted small" style={{ margin: 0 }}>{rows ? t("foundN", { n: shown.length }) : "…"}</p>
+      {rows?.length === 0 && <p className="muted">{t("empty")}</p>}
+      {shown.map((r) => (
+        <div key={r.id} className="acc-card">
+          <div className="car-card">
+            {r.data?.photos?.[0]
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <a href={listingPhotoUrl(r.data.photos[0])} target="_blank" rel="noopener"><img src={listingPhotoUrl(r.data.photos[0])} alt="" className="car-ph" /></a>
+              : <span className="car-ph car-ph-empty">🚐</span>}
+            <div className="car-info">
+              <h3 style={{ margin: 0 }}>{r.name} {r.super && <span className="tag super">🏅</span>}</h3>
+              <p className="small" style={{ margin: "4px 0" }}>
+                {[r.data?.vehicle && tj(`v.${r.data.vehicle}`), r.data?.car, r.data?.seats && `${r.data.seats} ${t("seatsShort")}`, r.data?.plate].filter(Boolean).join(" · ")}
+              </p>
+              <p className="muted small" style={{ margin: "4px 0" }}>
+                {[r.email, r.whatsapp && <a key="wa" href={`https://wa.me/${r.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener">WhatsApp {r.whatsapp}</a>, r.tg ? "Telegram ✓" : null]
+                  .filter(Boolean).map((x, i) => <span key={i}>{i ? " · " : ""}{x}</span>)}
+              </p>
+              <p className="small" style={{ margin: "4px 0" }}>
+                <span className={`tag st-${r.status}`}>{t(`status.${r.status}`)}</span>{" "}
+                {tp(`${r.plan}.name`)}{r.plan_until ? ` · ${t("until", { date: new Date(r.plan_until).toLocaleDateString("ru-RU") })}` : ""}
+                {r.plan !== "start" && r.plan_until && r.plan_until < today ? <span className="acc-error"> · {t("drvExpired")}</span> : null}
+              </p>
+              <p className="small muted" style={{ margin: "4px 0" }}>
+                {t("drvStats", { offers: r.offers, completed: r.completed })}
+                {r.rating?.n ? ` · ★ ${String(r.rating.avg).replace(".", ",")} (${r.rating.n})` : ""}
+              </p>
+              {r.data?.cities?.length ? <p className="small muted" style={{ margin: 0 }}>{r.data.cities.join(" · ")}</p> : null}
+            </div>
+            <div className="acc-actions" style={{ flexDirection: "column", alignItems: "stretch" }}>
+              {r.status !== "published" && <button className="btn sm" onClick={() => setStatus(r, "published")}>{t("publish")}</button>}
+              {r.status !== "hidden" && <button className="btn sm ghost" onClick={() => setStatus(r, "hidden")}>{t("hide")}</button>}
+            </div>
+          </div>
+        </div>
+      ))}
+    </section>
   );
 }

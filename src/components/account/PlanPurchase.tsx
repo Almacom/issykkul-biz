@@ -67,7 +67,12 @@ export function PlanPurchase() {
     <div className="acc-box">
       <h1>{t("title")}</h1>
       <p className="muted">{t("needAccount")}</p>
-      <div className="acc-actions"><Link className="btn" href="/register">{t("register")}</Link><Link className="btn ghost" href="/login">{t("login")}</Link></div>
+      <div className="acc-actions">
+        {plan === "driver"
+          ? <Link className="btn" href="/become-driver#apply">{t("register")}</Link>
+          : <Link className="btn" href={`/register?role=owner&next=${encodeURIComponent(`/cabinet/plan?plan=${plan}&period=${period}`)}`}>{t("register")}</Link>}
+        <Link className="btn ghost" href={`/login?next=${encodeURIComponent(`/cabinet/plan?plan=${plan}&period=${period}`)}`}>{t("login")}</Link>
+      </div>
     </div>
   );
   if (listings === null) return <p className="muted">…</p>;

@@ -44,7 +44,7 @@ export function PricingPlans({ plans = ["start", "standard", "premium"], title, 
               </ul>
               {ctaHref && profile?.role !== "driver"
                 ? <a className="btn" href={ctaHref}>{t(`plans.${p}.cta`)}</a>
-                : <Link className={`btn${hl || ctaHref ? "" : " ghost"}`} href={p === "start" ? "/register" : `/cabinet/plan?plan=${p}&period=${bill}`}>{ctaHref ? t("buy") : t("choose")}</Link>}
+                : <Link className={`btn${hl || ctaHref ? "" : " ghost"}`} href={p === "start" ? "/register?role=owner" : `/cabinet/plan?plan=${p}&period=${bill}`}>{ctaHref ? t("buy") : t("choose")}</Link>}
             </div>
           );
         })}

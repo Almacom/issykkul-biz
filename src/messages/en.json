@@ -594,7 +594,7 @@
     "extendPlan": "Extend the plan",
     "payPending": "Payment being checked",
     "tabPayments": "Payments",
-    "tabDrivers": "New drivers",
+    "tabDrivers": "Drivers",
     "trSetStatus": "Request status",
     "trSetOffer": "Chosen driver",
     "trSave": "Save status",
@@ -602,7 +602,13 @@
     "newTransfer": "Book a transfer",
     "myTransfers": "My transfers",
     "myTransfersHint": "Drivers send prices on the request page; after the trip you can rate the driver.",
-    "touristHostHint": "Do you rent out a place at Issyk-Kul? You can list it too —"
+    "touristHostHint": "Do you rent out a place at Issyk-Kul? You can list it too —",
+    "otherRole": "Choose another role",
+    "drvNew": "New applications",
+    "drvAll": "All drivers",
+    "drvSearch": "Name, e-mail, WhatsApp, car, plate",
+    "drvExpired": "plan expired",
+    "drvStats": "offers: {offers} · completed trips: {completed}"
   },
   "currency": {
     "label": "Currency",

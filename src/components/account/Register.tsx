@@ -12,12 +12,16 @@ import { Login, nextPath } from "./Login";
 export function Register() {
   const t = useTranslations("account");
   const locale = useLocale();
-  // coming from the transfer form (?next=/transfers…): a tourist account is the likely choice
   const [f, setF] = useState({ role: "", name: "", whatsapp: "", email: "", password: "", password2: "" });
   const [query, setQuery] = useState("");
+  // the role is known from where the visitor came: ?role=owner (pricing, footer), ?role=tourist, or the transfer form
+  // (?next=/transfers…); then only that card shows, with a link to pick another one
+  const [fixed, setFixed] = useState(false);
   useEffect(() => {
     setQuery(location.search);
-    if (nextPath().startsWith("/transfers")) setF((x) => (x.role ? x : { ...x, role: "tourist" }));
+    const r = new URLSearchParams(location.search).get("role");
+    const role = r === "owner" || r === "tourist" || r === "driver" ? r : nextPath().startsWith("/transfers") ? "tourist" : "";
+    if (role) { setF((x) => (x.role ? x : { ...x, role })); setFixed(true); }
   }, []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -57,7 +61,12 @@ export function Register() {
       <form onSubmit={submit} className="acc-form">
         <h1>{t("registerTitle")}</h1>
         <span className="rf-label">{t("whoAreYou")}</span>
-        <div className="role-cards three">{roleCard("tourist", "🧳")}{roleCard("owner", "🏡")}{roleCard("driver", "🚐")}</div>
+        {fixed && f.role ? (
+          <div className="role-fixed">
+            <div className="role-cards">{roleCard(f.role as "tourist" | "owner" | "driver", f.role === "owner" ? "🏡" : f.role === "driver" ? "🚐" : "🧳")}</div>
+            <button type="button" className="linkbtn small" onClick={() => setFixed(false)}>{t("otherRole")}</button>
+          </div>
+        ) : <div className="role-cards three">{roleCard("tourist", "🧳")}{roleCard("owner", "🏡")}{roleCard("driver", "🚐")}</div>}
         {f.role === "driver" && (
           <div className="notice">
             <p style={{ margin: "0 0 10px" }}>{t("driverGoForm")}</p>

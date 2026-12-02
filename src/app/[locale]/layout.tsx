@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { Analytics } from "@/components/Analytics";
 import "../globals.css";
 
 import { SITE_URL } from "@/lib/site";
@@ -45,6 +46,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
             <Footer />
           </CurrencyProvider>
         </NextIntlClientProvider>
+        <Analytics />
       </body>
     </html>
   );
