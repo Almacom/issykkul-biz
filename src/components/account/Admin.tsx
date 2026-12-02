@@ -177,7 +177,7 @@ export function Admin() {
 
       {tab === "reviews" && <ReviewsAdmin uid={session.user.id} pending={revs} onDecide={setReview} total={counts.reviews} />}
 
-      {tab === "transfers" && <TransfersAdmin />}
+      {tab === "transfers" && <TransfersAdmin isSuper={isSuper} />}
       {tab === "inquiries" && <InquiriesList all />}
       {tab === "payments" && <PaymentsAdmin onChange={load} />}
       {tab === "all" && <AllListings uid={session.user.id} isSuper={isSuper} />}

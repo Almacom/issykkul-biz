@@ -15,7 +15,7 @@ const PER_PAGE = 20;
 const wa = (n: string) => `https://wa.me/${n.replace(/\D/g, "")}`;
 
 /** Admin: every transfer request (tourist, route, date) with the drivers' prices; open requests can be cancelled. */
-export function TransfersAdmin() {
+export function TransfersAdmin({ isSuper = false }: { isSuper?: boolean }) {
   const t = useTranslations("account");
   const locale = useLocale();
   const [status, setStatus] = useState<"" | Request["status"]>("");
@@ -37,6 +37,14 @@ export function TransfersAdmin() {
   async function cancel(r: Request) {
     if (!confirm(t("trCancelConfirm", { code: r.code }))) return;
     const { error } = await supabase().from("transfer_requests").update({ status: "cancelled" }).eq("id", r.id);
+    if (error) alert(error.message); else load();
+  }
+
+  /** Superadmin: set any status; "chosen" needs one of the request's offers (the driver gets the usual Telegram alert). */
+  async function setStatus2(r: Request, st: Request["status"], offer: number | null) {
+    if (st === "chosen" && !offer) { alert(t("trNeedOffer")); return; }
+    const { error } = await supabase().from("transfer_requests")
+      .update({ status: st, chosen_offer: st === "chosen" ? offer : st === "open" ? null : r.chosen_offer }).eq("id", r.id);
     if (error) alert(error.message); else load();
   }
 
@@ -95,8 +103,38 @@ export function TransfersAdmin() {
             <a className="btn sm ghost" href={`/transfers/trip?t=${r.token}`} target="_blank" rel="noopener">{t("trOpen")}</a>
             {r.status === "open" && <button className="btn sm ghost" onClick={() => cancel(r)}>{t("trCancel")}</button>}
           </div>
+          {isSuper && <StatusEditor r={r} onSave={(st, offer) => setStatus2(r, st, offer)} />}
         </div>
       ))}
     </section>
+  );
+}
+
+function StatusEditor({ r, onSave }: { r: Request; onSave: (st: Request["status"], offer: number | null) => void }) {
+  const t = useTranslations("account");
+  const [st, setSt] = useState(r.status);
+  const [offer, setOffer] = useState<number | null>(r.chosen_offer ?? r.transfer_offers[0]?.id ?? null);
+  useEffect(() => { setSt(r.status); setOffer(r.chosen_offer ?? r.transfer_offers[0]?.id ?? null); }, [r]);
+  const changed = st !== r.status || (st === "chosen" && offer !== r.chosen_offer);
+  return (
+    <div className="tr-status-edit">
+      <label className="small muted">{t("trSetStatus")}{" "}
+        <select value={st} onChange={(e) => setSt(e.target.value as Request["status"])}>
+          {(["open", "chosen", "cancelled"] as const).map((x) => <option key={x} value={x}>{t(`trStatus.${x}`)}</option>)}
+        </select>
+      </label>
+      {st === "chosen" && (
+        r.transfer_offers.length ? (
+          <label className="small muted">{t("trSetOffer")}{" "}
+            <select value={offer ?? ""} onChange={(e) => setOffer(Number(e.target.value))}>
+              {[...r.transfer_offers].sort((a, b) => a.price - b.price).map((o) => (
+                <option key={o.id} value={o.id}>{o.listings?.name ?? "?"} — {o.price.toLocaleString("ru-RU")} сом</option>
+              ))}
+            </select>
+          </label>
+        ) : <span className="small acc-error">{t("trNeedOffer")}</span>
+      )}
+      <button className="btn sm" disabled={!changed || (st === "chosen" && !offer)} onClick={() => onSave(st, st === "chosen" ? offer : null)}>{t("trSave")}</button>
+    </div>
   );
 }

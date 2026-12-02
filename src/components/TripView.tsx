@@ -5,11 +5,14 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
 import { placeLabel, saveMyTrip } from "@/lib/transfers";
+import { listingPhotoUrl } from "@/lib/drivers";
 import { useMoney } from "./Currency";
 
 interface Offer {
   id: number; price: number; note: string | null; created_at: string; driver: string;
   car: string | null; seats: string | null; whatsapp: string | null; phone: string | null; plate: string | null;
+  vehicle?: string | null; company?: boolean; photos?: string[]; languages?: string[]; cities?: string[];
+  about?: string | null; since?: string; trips?: number;
 }
 interface Trip {
   code: string; from: string; to: string; date: string; time: string | null; passengers: number; note: string | null;
@@ -34,6 +37,7 @@ export function TripView() {
   const token = useSearchParams().get("t") ?? "";
   const [trip, setTrip] = useState<Trip | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
+  const [car, setCar] = useState<Offer | null>(null);
   const [tg, setTg] = useState<{ code: string; on: boolean; bot: string } | null>(null);
 
   const load = useCallback(async () => {
@@ -89,7 +93,8 @@ export function TripView() {
       {chosen && (
         <div className="trip-chosen">
           <h2>{t("yourDriver")}</h2>
-          <p className="trip-driver"><b>{chosen.driver}</b>{chosen.car ? ` · ${chosen.car}` : ""}{chosen.plate ? ` · ${chosen.plate}` : ""}</p>
+          <p className="trip-driver"><b>{chosen.driver}</b>{chosen.car ? ` · ${chosen.car}` : ""}{chosen.plate ? ` · ${chosen.plate}` : ""}
+            {" "}<button type="button" className="linkbtn" onClick={() => setCar(chosen)}>{t("carDetails")}</button></p>
           <p className="muted">{t("payAtPickup", { price: money(chosen.price) })}</p>
           <div className="acc-actions">
             {chosen.whatsapp && <a className="btn wa" href={wa(chosen.whatsapp)} target="_blank" rel="noopener">{t("writeDriver")}</a>}
@@ -113,12 +118,19 @@ export function TripView() {
         <div className="offers">
           {trip.offers.map((o, i) => (
             <div key={o.id} className={`offer${o.id === trip.chosen ? " on" : ""}`}>
-              <div>
+              <button type="button" className="offer-info" onClick={() => setCar(o)} title={t("carDetails")}>
+                {o.photos?.[0] && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={listingPhotoUrl(o.photos[0])} alt="" className="offer-ph" />
+                )}
+                <span>
                 {i === 0 && trip.offers.length > 1 && <span className="tag st-published">{t("best")}</span>}
                 <b className="offer-price">{money(o.price)}</b> <span className="muted small">{t("perCar")}</span>
-                <div>{o.driver}{o.car ? ` · ${o.car}` : ""}{o.seats ? ` · ${t("seatsN", { n: o.seats })}` : ""}</div>
-                {o.note && <div className="muted small">{o.note}</div>}
-              </div>
+                <span className="offer-line">{o.driver}{o.car ? ` · ${o.car}` : ""}{o.seats ? ` · ${t("seatsN", { n: o.seats })}` : ""}</span>
+                {o.note && <span className="offer-line muted small">{o.note}</span>}
+                <span className="offer-more small">{t("carDetails")} →</span>
+                </span>
+              </button>
               {trip.status !== "cancelled" && o.id !== trip.chosen && (
                 <button className="btn sm" disabled={busy} onClick={() => choose(o.id)}>{trip.chosen ? t("switchTo") : t("choose")}</button>
               )}
@@ -128,9 +140,86 @@ export function TripView() {
         </div>
       </div>
 
+      {car && <CarDialog o={car} chosen={car.id === trip.chosen} canChoose={trip.status !== "cancelled" && car.id !== trip.chosen} busy={busy}
+        onChoose={async () => { await choose(car.id); setCar(null); }} onClose={() => setCar(null)} />}
+
       <div className="muted small">
         {t("keepLink")}{" "}
         {trip.status !== "cancelled" && <button className="linkbtn" onClick={cancel}>{t("cancel")}</button>}
+      </div>
+    </div>
+  );
+}
+
+/** Popup with everything the tourist may see about a driver's offer: photos, car, languages, places. */
+function CarDialog({ o, chosen, canChoose, busy, onChoose, onClose }: {
+  o: Offer; chosen: boolean; canChoose: boolean; busy: boolean; onChoose: () => void; onClose: () => void;
+}) {
+  const t = useTranslations("tr");
+  const tj = useTranslations("driverJoin");
+  const locale = useLocale();
+  const money = useMoney();
+  const photos = o.photos ?? [];
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowRight") setI((x) => Math.min(photos.length - 1, x + 1));
+      if (e.key === "ArrowLeft") setI((x) => Math.max(0, x - 1));
+    };
+    document.addEventListener("keydown", k);
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", k); document.body.style.overflow = ""; };
+  }, [onClose, photos.length]);
+  const rows: [string, string][] = [
+    [t("carType"), [o.vehicle ? tj(`v.${o.vehicle}`) : "", o.car ?? ""].filter(Boolean).join(" · ")],
+    [t("carSeats"), o.seats ?? ""],
+    [t("carPlate"), o.plate ?? (chosen ? "" : t("carPlateHidden"))],
+    [t("carDriver"), `${o.driver} · ${o.company ? t("carCompany") : t("carSolo")}`],
+    [t("carLangs"), (o.languages ?? []).join(", ")],
+    [t("carPlaces"), (o.cities ?? []).map((c) => placeLabel(c, locale)).join(", ")],
+    [t("carTrips"), o.trips ? String(o.trips) : ""],
+    [t("carSince"), o.since ? new Date(o.since).toLocaleDateString("ru-RU", { month: "long", year: "numeric" }) : ""],
+  ];
+  return (
+    <div className="cd-back" onClick={onClose} role="presentation">
+      <div className="cd" role="dialog" aria-modal="true" aria-label={o.car ?? o.driver} onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="cd-x" onClick={onClose} aria-label={t("close")}>✕</button>
+        {photos.length > 0 && (
+          <div className="cd-gal">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={listingPhotoUrl(photos[i])} alt={o.car ?? ""} className="cd-main" />
+            {photos.length > 1 && (
+              <>
+                <button type="button" className="cd-nav l" disabled={i === 0} onClick={() => setI(i - 1)} aria-label="←">‹</button>
+                <button type="button" className="cd-nav r" disabled={i === photos.length - 1} onClick={() => setI(i + 1)} aria-label="→">›</button>
+                <div className="cd-thumbs">
+                  {photos.map((p, j) => (
+                    <button type="button" key={p} className={j === i ? "on" : ""} onClick={() => setI(j)}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={listingPhotoUrl(p)} alt="" />
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        )}
+        <div className="cd-body">
+          <h2>{o.car || (o.vehicle ? tj(`v.${o.vehicle}`) : o.driver)}</h2>
+          <p className="cd-price"><b>{money(o.price)}</b> <span className="muted small">{t("perCar")}</span></p>
+          {o.note && <p className="acc-quote">{o.note}</p>}
+          <dl className="cd-rows">
+            {rows.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+          {o.about && <p className="small">{o.about}</p>}
+          {!chosen && <p className="muted small">{t("carContactsHint")}</p>}
+          <div className="acc-actions">
+            {canChoose && <button type="button" className="btn" disabled={busy} onClick={onChoose}>{t("choose")}</button>}
+            {chosen && <span className="tag st-published">{t("chosen")}</span>}
+            <button type="button" className="btn ghost" onClick={onClose}>{t("close")}</button>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -779,3 +779,42 @@ main{overflow-x:clip}
 .pay-qr{display:block;width:180px;height:180px;margin-top:6px;border-radius:10px;background:#fff}
 
 .rebuild{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* transfer offer → car details popup (TripView) */
+.offer-info{all:unset;cursor:pointer;display:flex;gap:14px;align-items:center;min-width:0;flex:1}
+.offer-info:focus-visible{outline:2px solid var(--lake);outline-offset:4px;border-radius:10px}
+.offer-info>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.offer-line{display:block}
+.offer-more{color:var(--lake);font-weight:600}
+.offer-info:hover .offer-more{text-decoration:underline}
+.offer-ph{width:92px;height:68px;object-fit:cover;border-radius:10px;flex:none;background:var(--line)}
+.cd-back{position:fixed;inset:0;z-index:100;background:rgba(10,20,30,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.cd{position:relative;background:#fff;border-radius:18px;max-width:640px;width:100%;max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.cd-x{position:absolute;top:10px;right:10px;z-index:2;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:16px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.cd-gal{position:relative;background:#0d1b26}
+.cd-main{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#0d1b26}
+.cd-nav{position:absolute;top:calc(50% - 40px);width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:26px;line-height:1;cursor:pointer}
+.cd-nav.l{left:10px}.cd-nav.r{right:10px}
+.cd-nav:disabled{opacity:.35;cursor:default}
+.cd-thumbs{display:flex;gap:6px;padding:8px;overflow-x:auto;background:#0d1b26}
+.cd-thumbs button{all:unset;cursor:pointer;flex:none;border-radius:6px;opacity:.6;outline:2px solid transparent}
+.cd-thumbs button.on{opacity:1;outline-color:#fff}
+.cd-thumbs img{display:block;width:64px;height:48px;object-fit:cover;border-radius:6px}
+.cd-body{padding:18px 22px 22px}
+.cd-body h2{margin:0 36px 4px 0}
+.cd-price{margin:0 0 10px}
+.cd-price b{font-size:22px}
+.cd-rows{margin:12px 0;display:grid;gap:8px}
+.cd-rows div{display:grid;grid-template-columns:150px 1fr;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.cd-rows dt{color:var(--muted)}
+.cd-rows dd{margin:0;overflow-wrap:anywhere}
+@media (max-width:560px){
+  .cd-back{padding:0;align-items:flex-end}
+  .cd{border-radius:18px 18px 0 0;max-height:94vh}
+  .cd-rows div{grid-template-columns:1fr;gap:2px}
+  .offer{flex-wrap:wrap}
+  .offer-ph{width:72px;height:54px}
+}
+/* admin: change a transfer request's status */
+.tr-status-edit{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.tr-status-edit select{max-width:100%}

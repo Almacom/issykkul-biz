@@ -587,7 +587,11 @@
     "extendPlan": "Extend the plan",
     "payPending": "Payment being checked",
     "tabPayments": "Payments",
-    "tabDrivers": "New drivers"
+    "tabDrivers": "New drivers",
+    "trSetStatus": "Request status",
+    "trSetOffer": "Chosen driver",
+    "trSave": "Save status",
+    "trNeedOffer": "Pick an offer for the “driver chosen” status"
   },
   "currency": {
     "label": "Currency",
@@ -748,7 +752,21 @@
     "noOffersYet": "You have not sent any prices yet.",
     "yourOffer": "Your price",
     "youAreBest": "your price is the best",
-    "wonContact": "The traveller chose you — get in touch:"
+    "wonContact": "The traveller chose you — get in touch:",
+    "carDetails": "Car details",
+    "carType": "Car",
+    "carSeats": "Seats",
+    "carPlate": "Plate",
+    "carPlateHidden": "shown after you choose",
+    "carDriver": "Driver",
+    "carLangs": "Languages",
+    "carPlaces": "Works in",
+    "carTrips": "Trips via the site",
+    "carSince": "On the site since",
+    "carContactsHint": "The driver's WhatsApp and plate number appear once you choose this offer.",
+    "close": "Close",
+    "carSolo": "private driver",
+    "carCompany": "transport company"
   },
   "search": {
     "title": "Search",
