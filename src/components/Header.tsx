@@ -26,7 +26,11 @@ export async function Header() {
           </svg>
           <span>Issykkul<b>.Biz</b></span>
         </Link>
-        <NavLinks items={items} />
+        <NavLinks items={items} driverItems={[
+          { href: "/cabinet#requests", label: t("driverRequests") },
+          { href: "/cabinet#cars", label: t("driverCars") },
+          { href: "/become-driver#plan", label: t("driverPlan") },
+        ]} />
         <form className="hsearch" action={locale === "ru" ? "/search" : `/${locale}/search`} method="get" role="search">
           <input type="search" name="q" placeholder={t("searchPh")} aria-label={t("searchPh")} />
           <button type="submit" aria-label={t("searchPh")}>

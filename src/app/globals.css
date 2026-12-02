@@ -732,3 +732,8 @@ input[type=range]{width:100%;accent-color:var(--lake)}
 .car-card{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:14px;align-items:start}
 .car-ph{width:120px;height:90px;border-radius:10px;object-fit:cover;display:grid;place-items:center;background:var(--lake-soft);font-size:34px}
 @media (max-width:600px){.car-card{grid-template-columns:90px minmax(0,1fr)}.car-ph{width:90px;height:68px}.car-card>.btn{grid-column:1/-1;justify-self:start}}
+
+.offer-won{border-color:#2E9E5B;background:#F3FBF6}
+.offer-lost,.offer-cancelled,.offer-expired{opacity:.75}
+
+.nav-count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:#E0452B;color:#fff;font-size:12px;font-weight:800;vertical-align:1px}

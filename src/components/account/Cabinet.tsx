@@ -91,8 +91,10 @@ export function Cabinet() {
         </section>
       )}
 
+      {isDriver && cars.length > 0 && <DriverRequests listing={cars.find((l) => l.status === "published") ?? cars[0]} tgOn={!!profile?.tg_chat_id} />}
+
       {(isDriver || cars.length > 0) && (
-        <section className="acc-sec">
+        <section className="acc-sec" id="cars" style={{ scrollMarginTop: 90 }}>
           <div className="acc-head" style={{ marginBottom: 0 }}>
             <h2 style={{ margin: 0 }}>{t("myCars")}</h2>
             <Link className="btn sm ghost" href="/become-driver#apply">{t("addCar")}</Link>
@@ -161,7 +163,7 @@ export function Cabinet() {
         </p>
       </section>}
 
-      {listings.some((l) => l.kind === "driver") && <DriverRequests listing={listings.find((l) => l.kind === "driver")!} tgOn={!!profile?.tg_chat_id} />}
+      {!isDriver && cars.length > 0 && <DriverRequests listing={cars.find((l) => l.status === "published") ?? cars[0]} tgOn={!!profile?.tg_chat_id} />}
 
       {claims.length > 0 && (
         <section className="acc-sec">

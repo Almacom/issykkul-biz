@@ -12,7 +12,10 @@
     "guide": "Guide",
     "reviews": "Reviews",
     "searchPh": "Search the site",
-    "pricingShort": "Pricing"
+    "pricingShort": "Pricing",
+    "driverRequests": "Transfer requests",
+    "driverCars": "My cars",
+    "driverPlan": "Plan"
   },
   "home": {
     "eyebrow": "Issyk-Kul · Kyrgyzstan",
@@ -718,10 +721,11 @@
     "closed": "The request is closed.",
     "myOffers": "My offers",
     "offer": {
-      "waiting": "waiting",
-      "won": "you were chosen",
-      "lost": "another driver chosen",
-      "cancelled": "cancelled"
+      "waiting": "In progress",
+      "won": "Won",
+      "lost": "Lost",
+      "cancelled": "Cancelled",
+      "expired": "Expired"
     },
     "tgOn": "Telegram notifications are on",
     "tgConnectDriver": "Get requests in Telegram",
@@ -730,7 +734,15 @@
     "tgConnectTourist": "Get prices in Telegram",
     "tgTouristHint": "@IssykkulBizBot sends every new price — no need to check this page.",
     "driverNote": "You are signed in as a driver — travellers' requests and your prices are in your dashboard.",
-    "driverNoteBtn": "Requests in the dashboard"
+    "driverNoteBtn": "Requests in the dashboard",
+    "tabNew": "New requests",
+    "isNew": "new",
+    "placesHint": "Requests for the places you work in — change them on your car card.",
+    "allStatuses": "All",
+    "noOffersYet": "You have not sent any prices yet.",
+    "yourOffer": "Your price",
+    "youAreBest": "your price is the best",
+    "wonContact": "The traveller chose you — get in touch:"
   },
   "search": {
     "title": "Search",
