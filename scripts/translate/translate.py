@@ -172,7 +172,8 @@ Write natural, friendly text for travellers, the way a local travel agency would
 
 
 def tags(s):
-    return len(re.findall(r"<[^>]+>", s))
+    """Structural tags only: line breaks (<br>) are allowed to move, the model sometimes merges or splits lines."""
+    return len(re.findall(r"<(?!/?br\b)[^>]+>", s, re.I))
 
 
 def main():
@@ -197,7 +198,8 @@ def main():
             for t in dict.fromkeys(texts):
                 if not t or not has_text(t):
                     continue
-                if is_short(t):
+                # index fields (titles, excerpts) are looked up by their text in strings.json, whatever their length
+                if is_short(t) or file == "strings":
                     if t not in strings and t not in short_todo:
                         short_todo.append(t)
                 elif fnv(t) not in have and (loc, file, fnv(t)) not in long_parts:
