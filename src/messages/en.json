@@ -567,7 +567,18 @@
         "title": "Driver",
         "text": "Transfers and tours around Issyk-Kul"
       }
-    }
+    },
+    "waHint": "Travellers will message you here. You can change it later in your dashboard.",
+    "waBad": "Check the WhatsApp number — with the country code, e.g. +996 555 123 456.",
+    "driverGoForm": "Drivers add their car, photos and places right away — it is one form together with the sign-up.",
+    "driverGoFormBtn": "Fill in the driver application",
+    "fCarPhotos": "Car photos",
+    "fCarPhotosHint": "Photos: {n} of 5. The first is the main one; use the arrows to reorder.",
+    "myCars": "My cars",
+    "noCars": "No cars yet. Fill in the application — requests start once it is approved.",
+    "addCar": "+ Add a car",
+    "carPending": "The application is under review — we will message you on WhatsApp.",
+    "carPlaces": "Where you drive"
   },
   "currency": {
     "label": "Currency",
@@ -717,7 +728,9 @@
     "tgDriverHint": "@IssykkulBizBot sends every new request and tells you when a traveller chooses you.",
     "tgOnTourist": "Prices will come to Telegram",
     "tgConnectTourist": "Get prices in Telegram",
-    "tgTouristHint": "@IssykkulBizBot sends every new price — no need to check this page."
+    "tgTouristHint": "@IssykkulBizBot sends every new price — no need to check this page.",
+    "driverNote": "You are signed in as a driver — travellers' requests and your prices are in your dashboard.",
+    "driverNoteBtn": "Requests in the dashboard"
   },
   "search": {
     "title": "Search",
@@ -799,7 +812,7 @@
     "lead": "Travellers post transfer requests — you see them and name your price. No commission: other platforms take 20–30% of every fare, we take nothing.",
     "ctaApply": "Apply now",
     "ctaLogin": "Driver sign in",
-    "ctaSend": "Send application",
+    "ctaSend": "Sign up and send the application",
     "sampleTitle": "Request #K7M2",
     "sampleNew": "new",
     "sampleWhen": "12 July, 14:30 · 4 passengers · 3 suitcases",
@@ -826,7 +839,7 @@
     "howTitle": "How it works",
     "s": {
       "apply": {
-        "title": "Apply",
+        "title": "Application + account",
         "text": "Fill in the form below: contacts, car, photos and where you drive."
       },
       "check": {
@@ -835,15 +848,15 @@
       },
       "plan": {
         "title": "Dashboard and plan",
-        "text": "Sign in with the same e-mail and switch on the Driver plan — {price} a month."
+        "text": "Once the application is approved, switch on the Driver plan in your dashboard — {price} a month."
       },
       "requests": {
         "title": "Requests",
         "text": "New requests arrive in your dashboard and Telegram. Name a price — the traveller chooses — you talk directly."
       }
     },
-    "formTitle": "Driver application",
-    "formLead": "No account needed yet: after the review, sign in with this e-mail and your application will be there.",
+    "formTitle": "Driver sign-up",
+    "formLead": "Application and account in one step: add your car and places, set a password and we will e-mail you a code. Once the application is approved, switch on the plan and get requests.",
     "fContact": "Contact",
     "fName": "Full name",
     "fEmail": "E-mail",
@@ -878,7 +891,17 @@
     "doneTitle": "Application sent!",
     "doneText": "We will review it and message you on WhatsApp. Then sign in with {email} — your application will be there.",
     "planTitle": "Driver plan",
-    "planLead": "One subscription and every request for your places. We take nothing from your trips."
+    "planLead": "One subscription and every request for your places. We take nothing from your trips.",
+    "fPassword": "Password",
+    "fPassword2": "Repeat password",
+    "fAccountHint": "You will sign in to the driver dashboard with this e-mail and password. Already have an account?",
+    "fSignedInHint": "You are signed in — the application will be added to your account.",
+    "errPassword": "The password must be at least 8 characters.",
+    "errPassword2": "The passwords do not match.",
+    "verifyNote": "The application is sent for review. Now confirm your e-mail:",
+    "existsText": "The application is sent for review. There is already an account for {email} — sign in with it and the application will appear in your dashboard.",
+    "doneSignedIn": "The application is sent for review and is already in your dashboard. We will message you on WhatsApp.",
+    "ctaCabinet": "Open dashboard"
   },
   "weather": {
     "towns": {

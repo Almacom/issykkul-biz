@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { supabase, type Claim, type Listing, type ListingPlan, type ListingStatus } from "@/lib/supabase";
 import { PLAN_PRICES, formatSom } from "@/lib/data";
-import { SUPABASE_URL } from "@/lib/supabase-config";
+import { listingPhotoUrl } from "@/lib/drivers";
 import { useAccount } from "./useAccount";
 import { ListingEditor } from "./ListingEditor";
 import { PagesAdmin } from "./PagesAdmin";
@@ -148,7 +148,7 @@ export function Admin() {
                   {l.data?.photos?.length ? (
                     <div className="review-photos">
                       {l.data.photos.map((k) => {
-                        const u = `${SUPABASE_URL}/storage/v1/object/public/listing-photos/${k}`;
+                        const u = listingPhotoUrl(k);
                         // eslint-disable-next-line @next/next/no-img-element
                         return <a key={k} href={u} target="_blank" rel="noopener"><img src={u} alt="" /></a>;
                       })}

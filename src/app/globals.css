@@ -725,3 +725,10 @@ input[type=range]{width:100%;accent-color:var(--lake)}
 .role-card.on{border-color:var(--lake);box-shadow:0 0 0 3px var(--lake-soft)}
 .role-ico{font-size:26px}
 @media (max-width:480px){.role-cards{grid-template-columns:1fr}}
+
+.driver-note{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* dashboard: driver's cars */
+.car-card{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:14px;align-items:start}
+.car-ph{width:120px;height:90px;border-radius:10px;object-fit:cover;display:grid;place-items:center;background:var(--lake-soft);font-size:34px}
+@media (max-width:600px){.car-card{grid-template-columns:90px minmax(0,1fr)}.car-ph{width:90px;height:68px}.car-card>.btn{grid-column:1/-1;justify-self:start}}

@@ -1,25 +1,32 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
 import { PLACES } from "@/lib/transfers";
+import { LANGS, SEATS, VEHICLES } from "@/lib/drivers";
 import { shrinkImage } from "@/lib/image";
+import { supabase } from "@/lib/supabase";
+import { useAccount } from "./account/useAccount";
+import { Login } from "./account/Login";
 
-const VEHICLES = ["sedan", "suv", "minivan", "van", "bus"] as const;
-const SEATS = [2, 3, 4, 5, 6, 7, 8, 12, 16, 18, 20, 30, 50];
-const LANGS = ["Русский", "Кыргызча", "Қазақша", "English", "Türkçe", "中文"];
 const MAX_PHOTOS = 5;
 
 /** Application from /become-driver → public.apply_driver() (0014_driver_applications.sql): a pending driver listing. */
 export function DriverApplyForm() {
   const t = useTranslations("driverJoin");
   const locale = useLocale() as "ru" | "en" | "ky";
-  const [f, setF] = useState({ name: "", whatsapp: "", email: "", company: false, vehicle: "minivan", seats: "6", model: "", plate: "", agree: false });
+  const { session } = useAccount();
+  const [f, setF] = useState({ name: "", whatsapp: "", email: "", password: "", password2: "", company: false, vehicle: "minivan", seats: "6", model: "", plate: "", agree: false });
   const [langs, setLangs] = useState<string[]>(["Русский"]);
   const [cities, setCities] = useState<string[]>([]);
   const [photos, setPhotos] = useState<{ blob: Blob; url: string }[]>([]);
-  const [state, setState] = useState<"idle" | "busy" | "done">("idle");
+  // "verify": a new account was created, the driver enters the e-mail code; "done": signed in already, or existing account
+  const [state, setState] = useState<"idle" | "busy" | "done" | "verify" | "exists">("idle");
+  // signed in: the application goes to this account, no password needed
+  useEffect(() => {
+    if (session?.user.email) setF((x) => (x.email ? x : { ...x, email: session.user.email! }));
+  }, [session]);
   const [err, setErr] = useState("");
   const toggle = (xs: string[], set: (v: string[]) => void, x: string) => set(xs.includes(x) ? xs.filter((y) => y !== x) : [...xs, x]);
 
@@ -34,6 +41,10 @@ export function DriverApplyForm() {
     e.preventDefault();
     if (!cities.length) { setErr(t("errCities")); return; }
     if (!photos.length) { setErr(t("errPhotos")); return; }
+    if (!session) {
+      if (f.password.length < 8) { setErr(t("errPassword")); return; }
+      if (f.password !== f.password2) { setErr(t("errPassword2")); return; }
+    }
     setErr(""); setState("busy");
     const keys: string[] = [];
     for (const p of photos) {
@@ -43,25 +54,47 @@ export function DriverApplyForm() {
       }).catch(() => null);
       if (up?.ok) keys.push(key);
     }
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/apply_driver`, {
-      method: "POST",
-      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        p_name: f.name, p_whatsapp: f.whatsapp, p_email: f.email, p_company: f.company, p_vehicle: f.vehicle, p_seats: Number(f.seats),
-        p_model: f.model, p_plate: f.plate, p_photos: keys, p_languages: langs, p_cities: cities,
-      }),
-    }).catch(() => null);
-    if (res?.ok) { setState("done"); return; }
-    const m = String((await res?.json().catch(() => null))?.message ?? "");
-    setState("idle");
-    setErr(m.includes("too_many") ? t("errTooMany") : m.includes("bad_whatsapp") ? t("errWhatsapp") : m.includes("bad_email") ? t("errEmail") : t("errSend"));
+    // the application (a pending driver listing); signed in → it belongs to this account at once,
+    // otherwise claim_driver_applications() links it after the e-mail is confirmed
+    const { error } = await supabase().rpc("apply_driver", {
+      p_name: f.name, p_whatsapp: f.whatsapp, p_email: f.email, p_company: f.company, p_vehicle: f.vehicle, p_seats: Number(f.seats),
+      p_model: f.model, p_plate: f.plate, p_photos: keys, p_languages: langs, p_cities: cities,
+    });
+    if (error) {
+      const m = error.message;
+      setState("idle");
+      setErr(m.includes("too_many") ? t("errTooMany") : m.includes("bad_whatsapp") ? t("errWhatsapp") : m.includes("bad_email") ? t("errEmail") : t("errSend"));
+      return;
+    }
+    if (session) { setState("done"); return; }
+    // the driver's account: role "driver", name and WhatsApp in the profile; a 6-digit code confirms the e-mail
+    const email = f.email.trim().toLowerCase();
+    const { data, error: e2 } = await supabase().auth.signUp({
+      email, password: f.password,
+      options: { data: { role: "driver", full_name: f.name.trim(), phone: f.whatsapp.trim() }, emailRedirectTo: `${location.origin}${locale === "ru" ? "" : `/${locale}`}/cabinet` },
+    });
+    if (e2) { setState("exists"); return; } // the application is saved; the account part can be done from /login
+    setState(data.user && data.user.identities?.length === 0 ? "exists" : "verify");
   }
 
+  if (state === "verify") return (
+    <div className="dj-done">
+      <p className="notice"><b>{t("doneTitle")}</b> {t("verifyNote")}</p>
+      <Login initialStep="verify" initialEmail={f.email.trim().toLowerCase()} />
+    </div>
+  );
+  if (state === "exists") return (
+    <div className="notice dj-done">
+      <b>{t("doneTitle")}</b>
+      <p>{t("existsText", { email: f.email })}</p>
+      <Link className="btn sm" href="/login">{t("ctaLogin")}</Link>
+    </div>
+  );
   if (state === "done") return (
     <div className="notice dj-done">
       <b>{t("doneTitle")}</b>
-      <p>{t("doneText", { email: f.email })}</p>
-      <Link className="btn sm" href="/login">{t("ctaLogin")}</Link>
+      <p>{t("doneSignedIn")}</p>
+      <Link className="btn sm" href="/cabinet">{t("ctaCabinet")}</Link>
     </div>
   );
 
@@ -73,8 +106,16 @@ export function DriverApplyForm() {
           <label>{t("fName")}<input required minLength={2} maxLength={80} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
           <label>WhatsApp<input required type="tel" value={f.whatsapp} onChange={(e) => setF({ ...f, whatsapp: e.target.value })} placeholder="+996 555 123 456" /></label>
         </div>
-        <label>{t("fEmail")}<input required type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
-        <p className="muted small" style={{ margin: 0 }}>{t("fEmailHint")}</p>
+        <label>{t("fEmail")}<input required type="email" autoComplete="email" readOnly={!!session} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
+        {!session ? (
+          <>
+            <div className="acc-row">
+              <label>{t("fPassword")}<input type="password" required minLength={8} autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></label>
+              <label>{t("fPassword2")}<input type="password" required minLength={8} autoComplete="new-password" value={f.password2} onChange={(e) => setF({ ...f, password2: e.target.value })} /></label>
+            </div>
+            <p className="muted small" style={{ margin: 0 }}>{t("fAccountHint")} <Link href="/login">{t("ctaLogin")}</Link></p>
+          </>
+        ) : <p className="muted small" style={{ margin: 0 }}>{t("fSignedInHint")}</p>}
       </fieldset>
 
       <fieldset className="acc-fs">

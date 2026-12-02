@@ -2,8 +2,10 @@
 import { useEffect, useState } from "react";
 import { AMENITY_OPTIONS } from "@/lib/amenities";
 import { RichEditor } from "./RichEditor";
-import { MainPhotosEditor, NameValueEditor, RoomsEditor, type AlbumDraft, type NameValue, type RoomDraft } from "./StayDetailsEditor";
-import { useTranslations } from "next-intl";
+import { LANGS, SEATS, VEHICLES, listingPhotoUrl } from "@/lib/drivers";
+import { PLACES } from "@/lib/transfers";
+import { useLocale, useTranslations } from "next-intl";
+import { MainPhotosEditor, PhotosEditor, NameValueEditor, RoomsEditor, type AlbumDraft, type NameValue, type RoomDraft } from "./StayDetailsEditor";
 import { supabase, type Listing } from "@/lib/supabase";
 
 /** "42.65, 77.08", or a Google Maps link (…/@42.65,77.08,17z or …!3d42.65!4d77.08) → "42.65,77.08". */
@@ -27,7 +29,14 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
     car: listing.data?.car ?? "",
     seats: listing.data?.seats ?? "",
     plate: listing.data?.plate ?? "",
+    vehicle: listing.data?.vehicle ?? "minivan",
   });
+  const locale = useLocale() as "ru" | "en" | "ky";
+  const tj = useTranslations("driverJoin");
+  const [carPhotos, setCarPhotos] = useState<string[]>((listing.data?.photos ?? []).map(listingPhotoUrl));
+  const [langs, setLangs] = useState<string[]>(listing.data?.languages ?? ["Русский"]);
+  const [cities, setCities] = useState<string[]>(listing.data?.cities ?? []);
+  const flip = (xs: string[], set: (v: string[]) => void, x: string) => set(xs.includes(x) ? xs.filter((y) => y !== x) : [...xs, x]);
   // description: rich HTML (owner's own, else the old site's text, loaded below)
   const [descHtml, setDescHtml] = useState<string | null>(
     listing.data?.descriptionHtml ?? (listing.data?.description ? listing.data.description.split(/\n{2,}/).map((p) => `<p>${p}</p>`).join("") : null),
@@ -102,7 +111,10 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
         ...listing.data,
         description: undefined,
         descriptionHtml: descHtml || undefined,
-        ...(listing.kind === "driver" ? { car: f.car.trim() || undefined, seats: f.seats.trim() || undefined, plate: f.plate.trim() || undefined } : {}),
+        ...(listing.kind === "driver" ? {
+          car: f.car.trim() || undefined, seats: f.seats.trim() || undefined, plate: f.plate.trim().toUpperCase() || undefined,
+          vehicle: f.vehicle, photos: carPhotos, languages: langs, cities,
+        } : {}),
         priceFrom: Number.isFinite(price) ? price : undefined,
         free,
         paid: paid.filter((p) => p.name.trim()).map((p) => ({ name: p.name.trim(), price: parseInt(p.price.replace(/\D/g, ""), 10) || null })),
@@ -135,11 +147,39 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
         <label>{t("fPhone")}<input value={f.phone} onChange={set("phone")} placeholder="+996 555 123 456" /></label>
       </div>
       {listing.kind === "driver" ? (
-        <div className="acc-row">
-          <label>{t("fCar")}<input value={f.car} onChange={set("car")} placeholder="Toyota Alphard" /></label>
-          <label>{t("fSeats")}<input inputMode="numeric" value={f.seats} onChange={set("seats")} placeholder="6" /></label>
-          <label>{t("fPlate")}<input value={f.plate} onChange={set("plate")} placeholder="01KG123ABC" /></label>
-        </div>
+        <>
+          <div className="acc-row">
+            <label>{t("fCar")}<input value={f.car} onChange={set("car")} placeholder="Toyota Alphard 2015" /></label>
+            <label>{tj("fVehicle")}
+              <select value={f.vehicle} onChange={(e) => setF({ ...f, vehicle: e.target.value })}>
+                {VEHICLES.map((v) => <option key={v} value={v}>{tj(`v.${v}`)}</option>)}
+              </select>
+            </label>
+          </div>
+          <div className="acc-row">
+            <label>{t("fSeats")}
+              <select value={f.seats} onChange={(e) => setF({ ...f, seats: e.target.value })}>
+                {[...new Set([...SEATS.map(String), f.seats].filter(Boolean))].map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </label>
+            <label>{t("fPlate")}<input value={f.plate} onChange={set("plate")} placeholder="01KG123ABC" /></label>
+          </div>
+          <fieldset className="acc-fs">
+            <legend>{t("fCarPhotos")}</legend>
+            <PhotosEditor slug={listing.slug} photos={carPhotos} onPhotos={setCarPhotos} max={5} hint={t("fCarPhotosHint", { n: carPhotos.length })} />
+          </fieldset>
+          <fieldset className="acc-fs">
+            <legend>{tj("fWhere")}</legend>
+            <span className="rf-label">{tj("fLangs")}</span>
+            <div className="dj-chips">
+              {LANGS.map((l) => <button type="button" key={l} className={langs.includes(l) ? "on" : ""} onClick={() => flip(langs, setLangs, l)}>{l}</button>)}
+            </div>
+            <span className="rf-label">{tj("fCities")}</span>
+            <div className="dj-chips">
+              {PLACES.map((pl) => <button type="button" key={pl.ru} className={cities.includes(pl.ru) ? "on" : ""} onClick={() => flip(cities, setCities, pl.ru)}>{pl[locale]}</button>)}
+            </div>
+          </fieldset>
+        </>
       ) : (
         <label>{t("fPrice")}<input inputMode="numeric" value={f.priceFrom} onChange={set("priceFrom")} placeholder="2000" /></label>
       )}

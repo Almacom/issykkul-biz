@@ -1,4 +1,6 @@
 "use client";
+import { listingPhotoUrl } from "@/lib/drivers";
+import { placeLabel } from "@/lib/transfers";
 import agency from "@/lib/agency.json";
 import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -15,6 +17,7 @@ const AGENCY_WA = agency.whatsapp.replace(/\D/g, "");
 export function Cabinet() {
   const t = useTranslations("account");
   const tp = useTranslations("pricing.plans");
+  const tj = useTranslations("driverJoin");
   const locale = useLocale();
   const { session, profile, loading } = useAccount();
   const [listings, setListings] = useState<Listing[]>([]);
@@ -58,6 +61,10 @@ export function Cabinet() {
   const isAdmin = profile?.role === "admin" || profile?.role === "superadmin";
   const adminHref = locale === "ru" ? "/admin" : `/${locale}/admin`;
   const replace = (l: Listing) => setListings((xs) => xs.map((x) => (x.id === l.id ? l : x)));
+  const cars = listings.filter((l) => l.kind === "driver");
+  const stays = listings.filter((l) => l.kind === "stay");
+  // drivers see their cars; the "find your guest house / add a listing" blocks are for hosts
+  const isDriver = profile?.role === "driver" || (cars.length > 0 && stays.length === 0);
 
   return (
     <div className="acc">
@@ -84,10 +91,51 @@ export function Cabinet() {
         </section>
       )}
 
-      <section className="acc-sec">
+      {(isDriver || cars.length > 0) && (
+        <section className="acc-sec">
+          <div className="acc-head" style={{ marginBottom: 0 }}>
+            <h2 style={{ margin: 0 }}>{t("myCars")}</h2>
+            <Link className="btn sm ghost" href="/become-driver#apply">{t("addCar")}</Link>
+          </div>
+          {cars.length === 0 && <p className="muted">{t("noCars")}</p>}
+          {cars.map((l) => (
+            <div key={l.id} className="acc-card">
+              <div className="car-card">
+                {l.data?.photos?.[0]
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img src={listingPhotoUrl(l.data.photos[0])} alt="" className="car-ph" />
+                  : <span className="car-ph car-ph-empty">🚐</span>}
+                <div className="car-info">
+                  <h3 style={{ margin: 0 }}>{l.data?.car || l.name}</h3>
+                  <p className="muted small" style={{ margin: "4px 0" }}>
+                    {[l.data?.vehicle && tj(`v.${l.data.vehicle}`), l.data?.seats && `${l.data.seats} ${t("seatsShort")}`, l.data?.plate].filter(Boolean).join(" · ")}
+                  </p>
+                  <p className="muted small" style={{ margin: 0 }}>
+                    <span className={`tag st-${l.status}`}>{t(`status.${l.status}`)}</span>{" "}
+                    {tp(`${l.plan}.name`)}{l.plan_until ? ` · ${t("until", { date: new Date(l.plan_until).toLocaleDateString("ru-RU") })}` : ""}
+                  </p>
+                  {l.status === "pending" && <p className="small" style={{ margin: "6px 0 0" }}>{t("carPending")}</p>}
+                  {l.data?.cities?.length ? (
+                    <p className="small" style={{ margin: "6px 0 0" }}><b>{t("carPlaces")}:</b> {l.data.cities.map((c) => placeLabel(c, locale)).join(", ")}</p>
+                  ) : null}
+                </div>
+                <button className="btn sm" onClick={() => setOpen(open === l.id ? null : l.id)}>{open === l.id ? t("close") : t("edit")}</button>
+              </div>
+              {open === l.id && <ListingEditor listing={l} onSaved={replace} />}
+            </div>
+          ))}
+          <p className="muted small">
+            {t("payHint")}{" "}
+            <a href={`https://wa.me/${AGENCY_WA}?text=${encodeURIComponent(t("payText"))}`} target="_blank" rel="noopener">WhatsApp</a>
+            {" · "}<Link href="/become-driver#plan">{t("plansLink")}</Link>
+          </p>
+        </section>
+      )}
+
+      {(!isDriver || stays.length > 0) && <section className="acc-sec">
         <h2>{t("myListings")}</h2>
-        {listings.length === 0 && <p className="muted">{t("noListings")}</p>}
-        {listings.map((l) => (
+        {stays.length === 0 && <p className="muted">{t("noListings")}</p>}
+        {stays.map((l) => (
           <div key={l.id} className="acc-card">
             <div className="acc-card-head">
               <div>
@@ -111,7 +159,7 @@ export function Cabinet() {
           <a href={`https://wa.me/${AGENCY_WA}?text=${encodeURIComponent(t("payText"))}`} target="_blank" rel="noopener">WhatsApp</a>
           {" · "}<Link href="/pricing">{t("plansLink")}</Link>
         </p>
-      </section>
+      </section>}
 
       {listings.some((l) => l.kind === "driver") && <DriverRequests listing={listings.find((l) => l.kind === "driver")!} tgOn={!!profile?.tg_chat_id} />}
 
@@ -126,8 +174,8 @@ export function Cabinet() {
         </section>
       )}
 
-      <ClaimSearch uid={session.user.id} claimed={claims.map((c) => c.listing_id)} onDone={() => load(session.user.id)} />
-      <NewListing uid={session.user.id} onDone={() => load(session.user.id)} />
+      {!isDriver && <ClaimSearch uid={session.user.id} claimed={claims.map((c) => c.listing_id)} onDone={() => load(session.user.id)} />}
+      {!isDriver && <NewListing uid={session.user.id} onDone={() => load(session.user.id)} />}
     </div>
   );
 }
@@ -201,6 +249,14 @@ function NewListing({ uid, onDone }: { uid: string; onDone: () => void }) {
   useEffect(() => {
     if (show && !villages.length) fetch("/content/villages.json").then((r) => r.json()).then(setVillages).catch(() => {});
   }, [show, villages.length]);
+  // the WhatsApp given at registration
+  useEffect(() => {
+    if (!show) return;
+    supabase().from("profiles").select("phone").eq("id", uid).maybeSingle().then(({ data }) => {
+      const ph = (data as { phone: string | null } | null)?.phone;
+      if (ph) setF((x) => (x.whatsapp ? x : { ...x, whatsapp: ph }));
+    });
+  }, [show, uid]);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });

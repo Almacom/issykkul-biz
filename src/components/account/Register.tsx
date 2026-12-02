@@ -12,7 +12,7 @@ import { Login } from "./Login";
 export function Register() {
   const t = useTranslations("account");
   const locale = useLocale();
-  const [f, setF] = useState({ role: "", name: "", email: "", password: "", password2: "" });
+  const [f, setF] = useState({ role: "", name: "", whatsapp: "", email: "", password: "", password2: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
@@ -20,13 +20,14 @@ export function Register() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!f.role) { setError(t("pickRole")); return; }
+    if (!/^\+?[0-9 ()-]{7,20}$/.test(f.whatsapp.trim()) || f.whatsapp.replace(/\D/g, "").length < 9) { setError(t("waBad")); return; }
     if (f.password.length < 8) { setError(t("pwShort")); return; }
     if (f.password !== f.password2) { setError(t("pwMismatch")); return; }
     setBusy(true); setError("");
     const email = f.email.trim().toLowerCase();
     const { data, error } = await supabase().auth.signUp({
       email, password: f.password,
-      options: { data: { role: f.role, full_name: f.name.trim() }, emailRedirectTo: `${location.origin}${locale === "ru" ? "" : `/${locale}`}/cabinet` },
+      options: { data: { role: f.role, full_name: f.name.trim(), phone: f.whatsapp.trim() }, emailRedirectTo: `${location.origin}${locale === "ru" ? "" : `/${locale}`}/cabinet` },
     });
     setBusy(false);
     if (error) { setError(error.status === 429 ? t("tooMany") : /password/i.test(error.message) ? t("pwShort") : error.message); return; }
@@ -51,7 +52,17 @@ export function Register() {
         <h1>{t("registerTitle")}</h1>
         <span className="rf-label">{t("whoAreYou")}</span>
         <div className="role-cards">{roleCard("owner", "🏡")}{roleCard("driver", "🚐")}</div>
+        {f.role === "driver" && (
+          <div className="notice">
+            <p style={{ margin: "0 0 10px" }}>{t("driverGoForm")}</p>
+            <Link className="btn" href="/become-driver#apply">{t("driverGoFormBtn")}</Link>
+          </div>
+        )}
+        {f.role !== "driver" && <>
         <label>{t("fullName")}<input required minLength={2} maxLength={80} autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
+        <label>WhatsApp<input type="tel" required autoComplete="tel" value={f.whatsapp} onChange={(e) => setF({ ...f, whatsapp: e.target.value })} placeholder="+996 555 123 456" />
+          <span className="muted small">{t("waHint")}</span>
+        </label>
         <label>{t("email")}<input type="email" required autoComplete="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} placeholder="name@example.com" /></label>
         <div className="acc-row">
           <label>{t("password")}<input type="password" required minLength={8} autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></label>
@@ -59,6 +70,7 @@ export function Register() {
         </div>
         <span className="muted small">{t("pwHint")}</span>
         <button className="btn" disabled={busy}>{busy ? "…" : t("registerBtn")}</button>
+        </>}
         <p className="login-alt">{t("haveAccount")} <Link href="/login">{t("signIn")}</Link></p>
       </form>
       {error && <p className="acc-error">{error}{error === t("alreadyRegistered") && <> <Link href="/login">{t("signIn")}</Link></>}</p>}
