@@ -586,7 +586,8 @@
     "buyPlan": "Get a plan",
     "extendPlan": "Extend the plan",
     "payPending": "Payment being checked",
-    "tabPayments": "Payments"
+    "tabPayments": "Payments",
+    "tabDrivers": "New drivers"
   },
   "currency": {
     "label": "Currency",

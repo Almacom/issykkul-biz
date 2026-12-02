@@ -586,7 +586,8 @@
     "buyPlan": "Подключить тариф",
     "extendPlan": "Продлить тариф",
     "payPending": "Оплата на проверке",
-    "tabPayments": "Оплаты"
+    "tabPayments": "Оплаты",
+    "tabDrivers": "Новые водители"
   },
   "currency": {
     "label": "Валюта",

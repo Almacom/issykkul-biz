@@ -586,7 +586,8 @@
     "buyPlan": "Тариф кошуу",
     "extendPlan": "Тарифти узартуу",
     "payPending": "Төлөм текшерүүдө",
-    "tabPayments": "Төлөмдөр"
+    "tabPayments": "Төлөмдөр",
+    "tabDrivers": "Жаңы айдоочулар"
   },
   "currency": {
     "label": "Валюта",

@@ -60,12 +60,13 @@ export function Cabinet() {
     const n = (q: PromiseLike<{ count: number | null }>) => Promise.resolve(q).then((r) => r.count ?? 0);
     Promise.all([
       n(sb.from("claims").select("id", { count: "exact", head: true }).eq("status", "pending")),
-      n(sb.from("listings").select("id", { count: "exact", head: true }).eq("status", "pending")),
+      n(sb.from("listings").select("id", { count: "exact", head: true }).eq("status", "pending").eq("kind", "stay")),
+      n(sb.from("listings").select("id", { count: "exact", head: true }).eq("status", "pending").eq("kind", "driver")),
       n(sb.from("reviews").select("id", { count: "exact", head: true }).eq("status", "pending")),
       n(sb.from("transfer_requests").select("id", { count: "exact", head: true }).eq("status", "open")),
       n(sb.from("inquiries").select("id", { count: "exact", head: true }).eq("status", "new")),
       n(sb.from("plan_requests").select("id", { count: "exact", head: true }).eq("status", "pending")),
-    ]).then(([claims, pending, reviews, transfers, inquiries, payments]) => setTodo({ claims, pending, reviews, transfers, inquiries, payments }));
+    ]).then(([claims, pending, drivers, reviews, transfers, inquiries, payments]) => setTodo({ claims, pending, drivers, reviews, transfers, inquiries, payments }));
   }, [profile]);
 
   // a driver who applied on /become-driver before having an account: link the application first
@@ -108,7 +109,7 @@ export function Cabinet() {
         <section className="acc-sec">
           <h2>{t("manageSite")}</h2>
           <div className="admin-tiles">
-            {([["payments", "tabPayments"], ["pending", "tabPending"], ["claims", "tabClaims"], ["reviews", "tabReviews"], ["inquiries", "tabInquiries"], ["transfers", "tabTransfers"], ["all", "tabAll"], ["pages", "tabPages"]] as const).map(([h, k]) => (
+            {([["payments", "tabPayments"], ["pending", "tabPending"], ["drivers", "tabDrivers"], ["claims", "tabClaims"], ["reviews", "tabReviews"], ["inquiries", "tabInquiries"], ["transfers", "tabTransfers"], ["all", "tabAll"], ["pages", "tabPages"]] as const).map(([h, k]) => (
               <a key={h} className={`admin-tile${todo[h] ? " has-todo" : ""}`} href={`${adminHref}#${h}`}>
                 {t(k)}{todo[h] ? <span className="nav-count">{todo[h]}</span> : null}
               </a>

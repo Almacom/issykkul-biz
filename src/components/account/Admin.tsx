@@ -14,12 +14,13 @@ import { InquiriesList } from "./InquiriesList";
 import { PaymentsAdmin } from "./PaymentsAdmin";
 import { RebuildButton } from "./RebuildButton";
 
-type Tab = "claims" | "pending" | "payments" | "reviews" | "inquiries" | "transfers" | "all" | "admins" | "pages";
-const TABS: Tab[] = ["all", "pages", "claims", "pending", "payments", "reviews", "inquiries", "transfers", "admins"];
+type Tab = "claims" | "pending" | "drivers" | "payments" | "reviews" | "inquiries" | "transfers" | "all" | "admins" | "pages";
+const TABS: Tab[] = ["all", "pages", "claims", "pending", "drivers", "payments", "reviews", "inquiries", "transfers", "admins"];
 
 
 export function Admin() {
   const t = useTranslations("account");
+  const tj = useTranslations("driverJoin");
   const { session, profile, loading } = useAccount();
   const [tab, setTabState] = useState<Tab>("all");
   // /admin#pages etc. opens a tab directly (links from the dashboard)
@@ -112,7 +113,8 @@ export function Admin() {
       </div>
       <div className="acc-tabs">
         <button className={tab === "claims" ? "on" : ""} onClick={() => setTab("claims")}>{t("tabClaims")} ({claims.length})</button>
-        <button className={tab === "pending" ? "on" : ""} onClick={() => setTab("pending")}>{t("tabPending")} ({pending.length})</button>
+        <button className={tab === "pending" ? "on" : ""} onClick={() => setTab("pending")}>{t("tabPending")} ({pending.filter((l) => l.kind !== "driver").length})</button>
+        <button className={tab === "drivers" ? "on" : ""} onClick={() => setTab("drivers")}>{t("tabDrivers")} ({pending.filter((l) => l.kind === "driver").length})</button>
         <button className={tab === "payments" ? "on" : ""} onClick={() => setTab("payments")}>{t("tabPayments")} ({counts.pay})</button>
         <button className={tab === "reviews" ? "on" : ""} onClick={() => setTab("reviews")}>{t("tabReviews")} ({revs.length ? `${revs.length} / ` : ""}{counts.reviews.toLocaleString("ru-RU")})</button>
         <button className={tab === "inquiries" ? "on" : ""} onClick={() => setTab("inquiries")}>{t("tabInquiries")} ({counts.inqNew ? `${counts.inqNew} / ` : ""}{counts.inqAll})</button>
@@ -140,17 +142,17 @@ export function Admin() {
         </section>
       )}
 
-      {tab === "pending" && (
+      {(tab === "pending" || tab === "drivers") && (
         <section className="acc-sec">
-          {pending.length === 0 && <p className="muted">{t("empty")}</p>}
-          {pending.map((l) => (
+          {pending.filter((l) => (tab === "drivers") === (l.kind === "driver")).length === 0 && <p className="muted">{t("empty")}</p>}
+          {pending.filter((l) => (tab === "drivers") === (l.kind === "driver")).map((l) => (
             <div key={l.id} className="acc-card">
               <h3>{l.name} <span className="muted small">({l.kind === "stay" ? t("kindStay") : t("kindDriver")})</span></h3>
               <p className="muted">{[l.data?.village, l.whatsapp, l.phone].filter(Boolean).join(" · ")}</p>
               {l.data?.description && <p className="acc-quote">{l.data.description}</p>}
               {l.kind === "driver" && (
                 <>
-                  <p className="small">{[l.data?.email, l.data?.company ? t("driverCompany") : null, l.data?.vehicle, l.data?.car, l.data?.seats && `${l.data.seats} ${t("seatsShort")}`, l.data?.plate].filter(Boolean).join(" · ")}</p>
+                  <p className="small">{[l.data?.email, l.data?.company ? t("driverCompany") : null, l.data?.vehicle && tj(`v.${l.data.vehicle}`), l.data?.car, l.data?.seats && `${l.data.seats} ${t("seatsShort")}`, l.data?.plate].filter(Boolean).join(" · ")}</p>
                   {l.data?.languages?.length ? <p className="small muted">{l.data.languages.join(", ")}</p> : null}
                   {l.data?.cities?.length ? <p className="small">{l.data.cities.join(" · ")}</p> : null}
                   {l.data?.photos?.length ? (
