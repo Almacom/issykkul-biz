@@ -34,6 +34,7 @@ Owner works with Claude Code; explain changes in Russian.
 - E-mail to info@issykkul.biz about new claims, pending listings / driver applications, pending reviews and transfer requests: DB triggers (`0017_email_notify.sql`) → `notify_email()` posts to a Google Apps Script web app run as admin@issykkul.biz (`supabase/email-notify.gs`); its URL is in Vault `notify_webhook_url` (set Dec 2026; missing → nothing is sent).
 - Drivers: a signed-in driver gets a short menu (`NavLinks`: transfer requests with the count of new ones, my cars, plan). /cabinet#requests: «Новые заявки» only for the driver's places (`driver_serves()`, Telegram alerts too) and «Мои предложения» with statuses in progress / won / lost / cancelled / expired (`0020_driver_requests_places.sql`).
 - Availability questions: stay pages have «Узнать о свободных местах» (`InquiryForm` → `create_inquiry()`, `0021_inquiries.sql`); hosts see them in /cabinet («Заявки туристов»), admins in /admin → «Заявки на жильё», info@ gets an e-mail.
+- «Обновить сайт» in /admin (`RebuildButton`) → `/api/rebuild` (checks the Supabase session is an admin) → GitHub `rebuild.yml` (workflow_dispatch: empty commit on main) → Cloudflare rebuilds. Needs the Worker secret `GH_REBUILD_TOKEN` (fine-grained GitHub token, this repo, Actions: read and write).
 - Site search: the header box goes to /search; `src/app/search-index.json/route.ts` builds a static index at build time (stays with village/amenities, articles by section) and `src/components/SiteSearch.tsx` searches it in the browser (Cyrillic/Latin-insensitive, `src/lib/search.ts`). The catalogue also has its own name filter (?q=) and sorting (?sort=).
 - «О нас» (`/o-nas`, old «Отзывы наших клиентов»): intro article + 270 agency testimonials from `public/content/testimonials.json` (`scripts/migrate/collect_testimonials.py`), rendered by `src/components/Testimonials.tsx`.
 - Photos: `Scene` component draws placeholder landscapes until real photos exist.
@@ -47,4 +48,4 @@ Owner works with Claude Code; explain changes in Russian.
 - `npm run deploy` — build and deploy to Cloudflare (normally done automatically from GitHub)
 
 ## Launch target: 10 January 2027
-Remaining: rerun «Translate content» for pages changed since (≈cents), one-click site rebuild from the admin panel (needs a Cloudflare token with Workers Builds access), switch DNS (domain is already on Cloudflare; Pro plan cancelled).
+Remaining: rerun «Translate content» for pages changed since (≈cents), owner: add the Worker secret GH_REBUILD_TOKEN for the «Обновить сайт» button, switch DNS (domain is already on Cloudflare; Pro plan cancelled).

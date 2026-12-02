@@ -1024,5 +1024,13 @@
       "activated": "activated",
       "rejected": "rejected"
     }
+  },
+  "rebuild": {
+    "button": "Update the site",
+    "confirm": "Publish all dashboard and admin edits? The site rebuilds in 5–10 minutes.",
+    "started": "Build started — the changes will be live in 5–10 minutes.",
+    "notConfigured": "Not set up yet: the GH_REBUILD_TOKEN secret is missing in Cloudflare.",
+    "adminsOnly": "Admins only.",
+    "failed": "Could not start the build. Try again later."
   }
 }

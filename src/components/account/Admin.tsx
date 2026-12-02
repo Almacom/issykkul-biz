@@ -12,6 +12,7 @@ import { ReviewsAdmin, type PendingReview } from "./ReviewsAdmin";
 import { TransfersAdmin } from "./TransfersAdmin";
 import { InquiriesList } from "./InquiriesList";
 import { PaymentsAdmin } from "./PaymentsAdmin";
+import { RebuildButton } from "./RebuildButton";
 
 type Tab = "claims" | "pending" | "payments" | "reviews" | "inquiries" | "transfers" | "all" | "admins" | "pages";
 const TABS: Tab[] = ["all", "pages", "claims", "pending", "payments", "reviews", "inquiries", "transfers", "admins"];
@@ -107,7 +108,7 @@ export function Admin() {
     <div className="acc">
       <div className="acc-head">
         <div><h1>{t("admin")}</h1><p className="muted">{session.user.email}</p></div>
-        <div className="acc-actions"><Link className="btn sm ghost" href="/cabinet">{t("cabinet")}</Link></div>
+        <div className="acc-actions"><RebuildButton /><Link className="btn sm ghost" href="/cabinet">{t("cabinet")}</Link></div>
       </div>
       <div className="acc-tabs">
         <button className={tab === "claims" ? "on" : ""} onClick={() => setTab("claims")}>{t("tabClaims")} ({claims.length})</button>

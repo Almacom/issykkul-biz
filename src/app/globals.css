@@ -777,3 +777,5 @@ main{overflow-x:clip}
 .pay-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .pay-details{font-weight:700;font-size:18px;letter-spacing:.02em}
 .pay-qr{display:block;width:180px;height:180px;margin-top:6px;border-radius:10px;background:#fff}
+
+.rebuild{display:flex;align-items:center;gap:10px;flex-wrap:wrap}

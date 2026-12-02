@@ -1,0 +1,34 @@
+# "Обновить сайт" in /admin: an empty commit on main makes Cloudflare Workers Builds rebuild and redeploy the site,
+# so listing, page and review edits from the dashboard go live. Started by /api/rebuild (GitHub API, workflow_dispatch).
+name: Rebuild site
+
+on:
+  workflow_dispatch:
+    inputs:
+      by:
+        description: "Who asked (e-mail, for the commit message)"
+        required: false
+        default: "admin"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rebuild
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Empty commit
+        env:
+          BY: ${{ inputs.by }}
+        run: |
+          git config user.name "rebuild-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main
+          git commit --allow-empty -m "Rebuild site from the admin panel (${BY:-admin})"
+          git push origin HEAD:main
