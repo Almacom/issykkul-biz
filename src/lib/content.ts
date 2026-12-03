@@ -108,6 +108,8 @@ export interface Review {
   id: number; author: string; from: string; rating: number; date: string; title: string; text: string; with: string;
   /** Photo URLs (reviews written on the new site). */
   photos?: string[];
+  /** Public reply under the review, written in the admin (0031_review_replies.sql). */
+  reply?: { text: string; by: "owner" | "service"; date?: string } | null;
 }
 
 export interface ArticleSummary {
@@ -255,7 +257,10 @@ export const getReviews = async (slug: string): Promise<Review[]> => {
     const o = over.get(r.id);
     if (!o) return [r];
     if (o.hidden) return [];
-    return [{ ...r, author: o.author ?? r.author, title: o.title ?? r.title, text: o.text ?? r.text, rating: o.rating ?? r.rating }];
+    return [{
+      ...r, author: o.author ?? r.author, title: o.title ?? r.title, text: o.text ?? r.text, rating: o.rating ?? r.rating,
+      reply: o.reply ? { text: o.reply, by: o.reply_by ?? "service", date: o.reply_at?.slice(0, 10) } : r.reply,
+    }];
   });
   return [...fresh, ...edited];
 };

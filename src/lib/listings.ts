@@ -91,6 +91,7 @@ export const textToHtml = (t: string) =>
 export interface DbReview {
   id: number; listing_slug: string; author: string; from_place: string | null; traveled_with: string | null;
   stay_month: string | null; rating: number; title: string | null; text: string; created_at: string; photos?: string[];
+  reply?: string | null; reply_by?: "owner" | "service" | null; reply_at?: string | null;
 }
 
 let reviewsCache: Promise<Map<string, DbReview[]>> | null = null;
@@ -170,6 +171,7 @@ export function getPageOverrides(): Promise<Map<string, PageOverride>> {
 export interface ReviewOverride {
   review_id: number; listing_slug: string; author: string | null; title: string | null; text: string | null;
   rating: number | null; hidden: boolean;
+  reply?: string | null; reply_by?: "owner" | "service" | null; reply_at?: string | null;
 }
 
 let reviewOverridesCache: Promise<Map<number, ReviewOverride>> | null = null;

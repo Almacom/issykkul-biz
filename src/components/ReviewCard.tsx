@@ -1,7 +1,9 @@
+import { useTranslations } from "next-intl";
 import type { Review } from "@/lib/content";
 
 /** One review (server list and the live list in the browser). */
 export function ReviewCard({ r }: { r: Review }) {
+  const t = useTranslations("stay");
   return (
     <article className="review">
       <header>
@@ -22,6 +24,13 @@ export function ReviewCard({ r }: { r: Review }) {
               <img src={u} alt="" loading="lazy" />
             </a>
           ))}
+        </div>
+      )}
+      {r.reply?.text && (
+        <div className="review-reply">
+          <b>{r.reply.by === "owner" ? t("replyOwner") : t("replyService")}</b>
+          {r.reply.date && <span className="note"> · {new Date(r.reply.date).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" })}</span>}
+          <p>{r.reply.text}</p>
         </div>
       )}
     </article>

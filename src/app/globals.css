@@ -877,3 +877,7 @@ main{overflow-x:clip}
 .cat-grid > div{display:flex;min-width:0}
 .cat-grid > div > *{flex:1;min-width:0}
 .cat-grid > div[hidden]{display:none}
+/* reply under a review (host or service) */
+.review-reply{margin-top:12px;padding:10px 14px;border-left:3px solid var(--lake);background:#F3F8FB;border-radius:0 10px 10px 0;font-size:14px}
+.review-reply p{margin:4px 0 0}
+.rev-reply-admin{margin:8px 0}

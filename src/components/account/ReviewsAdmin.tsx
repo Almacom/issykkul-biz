@@ -8,13 +8,15 @@ import { reviewPhotoUrl } from "@/lib/review-photos";
 export interface PendingReview {
   id: number; listing_slug: string; author: string; from_place: string | null; traveled_with: string | null;
   stay_month: string | null; rating: number; title: string | null; text: string; created_at: string; photos?: string[]; status?: string;
+  reply?: string | null; reply_by?: "owner" | "service" | null;
 }
 interface OldReview { id: number; author: string; from: string; rating: number; date: string; title: string; text: string; with: string }
-interface Override { review_id: number; listing_slug: string; author: string | null; title: string | null; text: string | null; rating: number | null; hidden: boolean }
+interface Override { review_id: number; listing_slug: string; author: string | null; title: string | null; text: string | null; rating: number | null; hidden: boolean; reply?: string | null; reply_by?: "owner" | "service" | null }
 interface StayRow { slug: string; name: string; reviewCount: number }
 
 /** One row of the "all reviews" list: a migrated review (with the admin's edits) or one written on the new site. */
-type Row = { key: string; kind: "old" | "new"; id: number; author: string; title: string; text: string; rating: number; date: string; hidden: boolean; edited: boolean; photos: string[] };
+type Row = { key: string; kind: "old" | "new"; id: number; author: string; title: string; text: string; rating: number; date: string; hidden: boolean; edited: boolean; photos: string[];
+  reply: string; reply_by: "owner" | "service" };
 
 const PER_PAGE = 30;
 
@@ -61,6 +63,14 @@ function PendingList({ pending, onDecide }: { pending: PendingReview[]; onDecide
           {r.title && <p><b>{r.title}</b></p>}
           <p className="acc-quote">{r.text}</p>
           <Photos keys={r.photos ?? []} />
+          <ReplyBox reply={r.reply ?? ""} by={r.reply_by ?? "owner"} onSave={async (reply, by) => {
+            const { error } = await supabase().from("reviews").update({
+              reply: reply.trim() || null, reply_by: reply.trim() ? by : null, reply_at: reply.trim() ? new Date().toISOString() : null,
+            }).eq("id", r.id);
+            if (error) { alert(error.message); return false; }
+            r.reply = reply.trim() || null; r.reply_by = by;
+            return true;
+          }} />
           <p className="muted small">{new Date(r.created_at).toLocaleString("ru-RU")}</p>
           <div className="acc-actions">
             <button className="btn sm" onClick={() => onDecide(r.id, "published")}>{t("publish")}</button>
@@ -100,12 +110,14 @@ function AllReviews({ uid }: { uid: string }) {
       ...((fresh as PendingReview[]) ?? []).map((r): Row => ({
         key: `n${r.id}`, kind: "new", id: r.id, author: r.author, title: r.title ?? "", text: r.text, rating: r.rating,
         date: r.created_at.slice(0, 10), hidden: r.status === "rejected", edited: false, photos: r.photos ?? [],
+        reply: r.reply ?? "", reply_by: r.reply_by ?? "owner",
       })),
       ...old.map((r): Row => {
         const x = o.get(r.id);
         return {
           key: `o${r.id}`, kind: "old", id: r.id, author: x?.author ?? r.author, title: x?.title ?? r.title, text: x?.text ?? r.text,
           rating: x?.rating ?? r.rating, date: r.date, hidden: !!x?.hidden, edited: !!x, photos: [],
+          reply: x?.reply ?? "", reply_by: x?.reply_by ?? "owner",
         };
       }),
     ]);
@@ -126,9 +138,11 @@ function AllReviews({ uid }: { uid: string }) {
       ? await sb.from("review_overrides").upsert({
           review_id: r.id, listing_slug: slug, author: next.author, title: next.title, text: next.text, rating: next.rating,
           hidden: next.hidden, updated_by: uid, updated_at: new Date().toISOString(),
+          reply: next.reply.trim() || null, reply_by: next.reply.trim() ? next.reply_by : null, reply_at: next.reply.trim() ? new Date().toISOString() : null,
         })
       : await sb.from("reviews").update({
           author: next.author, title: next.title || null, text: next.text, rating: next.rating, status: next.hidden ? "rejected" : "published",
+          reply: next.reply.trim() || null, reply_by: next.reply.trim() ? next.reply_by : null, reply_at: next.reply.trim() ? new Date().toISOString() : null,
         }).eq("id", r.id);
     if (error) { alert(error.message); return false; }
     setRows((xs) => (xs ?? []).map((x) => (x.key === r.key ? { ...next, edited: r.kind === "old" ? true : x.edited } : x)));
@@ -177,6 +191,7 @@ function AllReviews({ uid }: { uid: string }) {
               {r.title && <p style={{ margin: "6px 0 0" }}><b>{r.title}</b></p>}
               <p className="acc-quote">{r.text}</p>
               <Photos keys={r.photos} />
+              <ReplyBox reply={r.reply} by={r.reply_by} onSave={(reply, by) => save(r, { reply, reply_by: by })} />
               <div className="acc-actions">
                 <button className="btn sm" onClick={() => setEdit(r.key)}>{t("edit")}</button>
                 <button className="btn sm ghost" onClick={() => save(r, { hidden: !r.hidden })}>{r.hidden ? t("publish") : t("hide")}</button>
@@ -211,5 +226,38 @@ function ReviewEditor({ row, onSave, onCancel }: { row: Row; onSave: (p: Partial
         <button type="button" className="btn sm ghost" onClick={onCancel}>{t("cancel")}</button>
       </div>
     </form>
+  );
+}
+
+/** Public reply under a review (host or service); shown on the site after the next build. */
+function ReplyBox({ reply, by, onSave }: { reply: string; by: "owner" | "service"; onSave: (reply: string, by: "owner" | "service") => Promise<boolean> | boolean }) {
+  const t = useTranslations("account");
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState(reply);
+  const [who, setWho] = useState(by);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { setText(reply); setWho(by); }, [reply, by]);
+  if (!open) return (
+    <div className="rev-reply-admin">
+      {reply ? (
+        <div className="review-reply"><b>{by === "owner" ? t("revReplyOwner") : t("revReplyService")}</b><p>{reply}</p></div>
+      ) : null}
+      <button type="button" className="btn sm ghost" onClick={() => setOpen(true)}>{reply ? t("edit") + " · " + t("revReply").toLowerCase() : t("revReplyAdd")}</button>
+    </div>
+  );
+  return (
+    <div className="acc-form rev-reply-admin">
+      <label>{t("revReply")}<textarea rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("revReplyPh")} /></label>
+      <label>{t("revReplyBy")}
+        <select value={who} onChange={(e) => setWho(e.target.value as "owner" | "service")}>
+          <option value="owner">{t("revReplyOwner")}</option>
+          <option value="service">{t("revReplyService")}</option>
+        </select>
+      </label>
+      <div className="acc-actions">
+        <button type="button" className="btn sm" disabled={busy} onClick={async () => { setBusy(true); const ok = await onSave(text, who); setBusy(false); if (ok) setOpen(false); }}>{t("revReplySave")}</button>
+        <button type="button" className="btn sm ghost" onClick={() => { setText(reply); setWho(by); setOpen(false); }}>{t("cancel")}</button>
+      </div>
+    </div>
   );
 }

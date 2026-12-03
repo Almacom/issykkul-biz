@@ -144,7 +144,9 @@
     "locationTitle": "Distances",
     "roomStockTitle": "Rooms",
     "mapExact": "The point is set by the hosts.",
-    "mapApprox": "Approximate location: {village}. Ask the hosts for the exact address."
+    "mapApprox": "Approximate location: {village}. Ask the hosts for the exact address.",
+    "replyOwner": "Host's reply",
+    "replyService": "Reply from Issykkul.Biz"
   },
   "transfers": {
     "title": "Transfers around Issyk-Kul",
@@ -680,7 +682,15 @@
       "refused": "Refused",
       "remove": "Asks to remove"
     },
-    "outMsg": "Здравствуйте! Это Issykkul.Biz — сайт про отдых на Иссык-Куле, работаем с 2010 года. «{name}» есть в нашем каталоге: за последние {days} дн. туристы обратились по нему {n} раз — пока все эти обращения приходят нам.\n\nМы обновили сайт: теперь туристы связываются с хозяевами напрямую, без бронирования через нас и без комиссии. На тарифе «Стандарт» на странице будут ваши WhatsApp и телефон, вы сами обновляете цены и фото и видите статистику обращений. Стоимость — 6 000 сом в год или 600 сом в месяц.\n\nКак подключиться: зарегистрируйтесь на https://www.issykkul.biz/register?role=owner, в кабинете в блоке «Найдите свой объект» найдите его и отправьте заявку — мы подтвердим. Если будут вопросы — пишите сюда."
+    "outMsg": "Здравствуйте! Это Issykkul.Biz — сайт про отдых на Иссык-Куле, работаем с 2010 года. «{name}» есть в нашем каталоге: за последние {days} дн. туристы обратились по нему {n} раз — пока все эти обращения приходят нам.\n\nМы обновили сайт: теперь туристы связываются с хозяевами напрямую, без бронирования через нас и без комиссии. На тарифе «Стандарт» на странице будут ваши WhatsApp и телефон, вы сами обновляете цены и фото и видите статистику обращений. Стоимость — 6 000 сом в год или 600 сом в месяц.\n\nКак подключиться: зарегистрируйтесь на https://www.issykkul.biz/register?role=owner, в кабинете в блоке «Найдите свой объект» найдите его и отправьте заявку — мы подтвердим. Если будут вопросы — пишите сюда.",
+    "revReply": "Reply to the review",
+    "revReplyBy": "From",
+    "revReplyOwner": "From the host",
+    "revReplyService": "From Issykkul.Biz",
+    "revReplyPh": "Reply text — shown under the review on the site",
+    "revReplySave": "Save reply",
+    "revReplyAdd": "Reply",
+    "revReplied": "replied"
   },
   "currency": {
     "label": "Currency",
