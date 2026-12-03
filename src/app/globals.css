@@ -873,3 +873,7 @@ main{overflow-x:clip}
 .prose p:has(> a:nth-of-type(2) > img) > a{display:block;border-radius:12px;overflow:hidden}
 .prose p:has(> a:nth-of-type(2) > img) img{display:block;width:100%;aspect-ratio:1;object-fit:cover;margin:0;border-radius:0;transition:transform .2s}
 .prose p:has(> a:nth-of-type(2) > img) > a:hover img{transform:scale(1.04)}
+/* catalogue: cards are filtered and ordered in the browser (StayCatalog) */
+.cat-grid > div{display:flex;min-width:0}
+.cat-grid > div > *{flex:1;min-width:0}
+.cat-grid > div[hidden]{display:none}
