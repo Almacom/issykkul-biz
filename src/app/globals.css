@@ -868,3 +868,8 @@ main{overflow-x:clip}
 .rt-faq summary{cursor:pointer;font-weight:600}
 .rt-faq p{margin:8px 0 0;color:var(--muted)}
 @media (max-width:900px){.rt-cols{grid-template-columns:1fr}}
+/* photo gallery in articles: a paragraph with two or more linked photos → a grid of equal squares */
+.prose p:has(> a:nth-of-type(2) > img){display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.prose p:has(> a:nth-of-type(2) > img) > a{display:block;border-radius:12px;overflow:hidden}
+.prose p:has(> a:nth-of-type(2) > img) img{display:block;width:100%;aspect-ratio:1;object-fit:cover;margin:0;border-radius:0;transition:transform .2s}
+.prose p:has(> a:nth-of-type(2) > img) > a:hover img{transform:scale(1.04)}
