@@ -207,7 +207,8 @@ export const getStayBySlug = async (slug: string, locale: Locale = "ru"): Promis
         whatsapp: "",
       };
   // renamed in the dashboard: the page heading and title follow the new name (the migrated ones kept the old)
-  if (base && r?.name && r.name !== base.name) {
+  const norm = (x: string) => x.replace(/\s+/g, " ").trim();
+  if (base && r?.name && norm(r.name) !== norm(base.name)) {
     stay.h1 = t(r.name);
     stay.seoTitle = `${t(r.name)} — цены, фото, отзывы`;
   }
