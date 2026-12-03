@@ -150,6 +150,7 @@ function applyDb<T extends StaySummary>(s: T, r: DbListing | undefined): T {
   return {
     ...s,
     name: r.name || s.name,
+    village: r.data?.village ?? s.village,
     plan: effectivePlan(r),
     priceFrom: r.data?.priceFrom ?? s.priceFrom,
     photo: r.data?.cover ?? r.data?.gallery?.[0] ?? s.photo,

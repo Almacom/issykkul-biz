@@ -81,6 +81,7 @@ VILLAGES = [  # slug, ru, en, ky, regex, shore
     ("chyrpykty", "Чырпыкты", "Chyrpykty", "Чырпыкты", r"Чырпыкты", "n"),
     ("ananyevo", "Ананьево", "Ananyevo", "Ананьево", r"Ананьев", "n"),
     ("balykchy", "Балыкчы", "Balykchy", "Балыкчы", r"Балыкч", "w"),
+    ("togyz-bulak", "Тогуз-Булак", "Togyz-Bulak", "Тогуз-Булак", r"Тогуз[- ]Булак", "s"),  # before Karakol: «160 км от Каракола»
     ("karakol", "Каракол", "Karakol", "Каракол", r"Каракол", "e"),
     ("kyzyl-suu", "Кызыл-Суу", "Kyzyl-Suu", "Кызыл-Суу", r"Кызыл[- ]Суу", "s"),
     ("tamga", "Тамга", "Tamga", "Тамга", r"Тамг", "s"),
