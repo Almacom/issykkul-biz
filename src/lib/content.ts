@@ -9,6 +9,7 @@
 import type { Locale } from "@/i18n/routing";
 import { sanitizeHtml } from "./sanitize";
 import { reviewFromDb } from "./review-photos";
+import brokenImages from "./broken-images.json";
 import { ARTICLE_FIELDS, INDEX_FIELDS, STAY_FIELDS, localize, translator } from "./i18n-content";
 import { effectivePlan, getDbListings, getDbReviews, getHiddenSlugs, getPageOverrides, getReviewOverrides, textToHtml, visibleContacts, type DbListing, type DbReview } from "./listings";
 
@@ -169,7 +170,8 @@ function summaryFromDb(r: DbListing): StaySummary {
 
 export const getStayIndex = async (): Promise<StaySummary[]> => {
   const [base, db, revs, hidden] = await Promise.all([readContent<StaySummary[]>("/content/stays/index.json"), getDbListings(), getDbReviews(), getHiddenSlugs()]);
-  const list = (base ?? []).filter((s) => !hidden.has(s.slug)).map((s) => applyDb(s, db.get(s.slug)));
+  const list = (base ?? []).filter((s) => !hidden.has(s.slug)).map((s) => applyDb(s, db.get(s.slug)))
+    .map((s) => (isBrokenImage(s.photo) ? { ...s, photo: null } : s));
   const known = new Set(list.map((s) => s.slug));
   for (const r of db.values()) if (r.kind === "stay" && !known.has(r.slug)) list.push(summaryFromDb(r));
   const edited = await editedReviewSlugs();
@@ -233,6 +235,12 @@ export const getStayBySlug = async (slug: string, locale: Locale = "ru"): Promis
     const main = r?.data?.descriptionHtml || r?.data?.description || ruBase?.descriptionHtml || "";
     stay.translated = main ? !!tr(main) : !!tr(ruBase?.h1 ?? "");
   }
+  // drop photos that did not survive the move (see isBrokenImage)
+  stay.photos = okPhotos(stay.photos);
+  if (isBrokenImage(stay.cover)) stay.cover = stay.photos[0] ?? null;
+  if (isBrokenImage(stay.photo)) stay.photo = stay.photos[0] ?? null;
+  if (stay.albums) stay.albums = stay.albums.map((x) => ({ ...x, photos: okPhotos(x.photos) })).filter((x) => x.photos.length);
+  stay.rooms = (stay.rooms ?? []).map((x) => ({ ...x, photos: okPhotos(x.photos) }));
   const c = visibleContacts(stay.plan, r ?? { whatsapp: base?.whatsapp });
   const revs = (await getDbReviews()).get(slug);
   return { ...(await withEditedReviews(stay, await editedReviewSlugs(), revs)), whatsapp: c.whatsapp, telegram: c.telegram, phone: c.phone, directContacts: c.direct };
@@ -281,7 +289,7 @@ export const getArticleIndex = async (locale: Locale = "ru"): Promise<ArticleSum
       village: null, photo: o.photo, excerpt: plainText(o.html ?? "").slice(0, 180),
     });
   }
-  return list;
+  return list.map((a) => (isBrokenImage(a.photo) ? { ...a, photo: null } : a));
 };
 
 export const getArticle = async (path: string, locale: Locale = "ru"): Promise<Article | null> => {
@@ -313,10 +321,26 @@ export const byPromotion = (a: StaySummary, b: StaySummary) =>
 
 /** Photos are served from Cloudflare R2 (bucket issykkul-photos) via img.issykkul.biz. */
 export const IMAGE_BASE = process.env.NEXT_PUBLIC_IMAGE_BASE ?? "https://img.issykkul.biz";
+/**
+ * Old-site photos that are HTML error pages in R2 (the old server did not return them during the move):
+ * src/lib/broken-images.json, list in migration/broken-images.txt. They are left out of pages until restored.
+ */
+const BROKEN = new Set<string>(brokenImages as string[]);
+const imgKey = (p: string) => {
+  let k = p.replace(/^https?:\/\/[^/]+/i, "");
+  try { k = decodeURIComponent(k); } catch {}
+  return k.toLowerCase();
+};
+export const isBrokenImage = (p: string | null | undefined) => !!p && BROKEN.has(imgKey(p));
+const okPhotos = (xs: string[] | undefined) => (xs ?? []).filter((p) => !isBrokenImage(p));
+
 export const img = (p: string | null | undefined) => (p ? (p.startsWith("http") ? p : IMAGE_BASE + p) : null);
 
 /** Rewrites image paths inside migrated HTML to the current image host. */
-export const withImageBase = (html: string) => html.replace(/src="\/portals\//gi, `src="${IMAGE_BASE}/portals/`);
+export const withImageBase = (html: string) =>
+  html
+    .replace(/<img\b[^>]*\bsrc="([^"]+)"[^>]*>/gi, (tag, src: string) => (isBrokenImage(src) ? "" : tag))
+    .replace(/src="\/portals\//gi, `src="${IMAGE_BASE}/portals/`);
 
 export function villageName(villages: Village[], slug: string | null, locale: Locale): string {
   const v = villages.find((x) => x.slug === slug);
