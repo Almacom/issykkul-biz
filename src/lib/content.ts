@@ -118,6 +118,8 @@ export interface ArticleSummary {
 export interface Article extends ArticleSummary {
   html: string;
   relatedStays: string[];
+  /** set in the admin (page_overrides.stay_village): show stays of this village instead, or 'none' */
+  stayVillage?: string | null;
   faq?: { q: string; a: string }[];
   albums?: { title: string; photos: string[] }[];
   /** EN/KY: the text is translated (the page is indexed in that language). */
@@ -312,6 +314,7 @@ export const getArticle = async (path: string, locale: Locale = "ru"): Promise<A
     ...a,
     h1: t(o.h1) || a.h1, seoTitle: t(o.seo_title) || t(o.h1) || a.seoTitle, seoDescription: t(o.seo_description) || a.seoDescription,
     html: o.html != null ? sanitizeHtml(t(o.html)!) : a.html,
+    stayVillage: o.stay_village ?? null,
   };
 };
 

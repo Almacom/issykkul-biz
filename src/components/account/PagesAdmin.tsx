@@ -7,7 +7,7 @@ import { RichEditor } from "./RichEditor";
 interface PageRow { path: string; section: string; h1: string }
 interface Override {
   path: string; section: string | null; h1: string | null; seo_title: string | null; seo_description: string | null;
-  html: string | null; hidden: boolean; is_new: boolean; updated_at: string;
+  html: string | null; hidden: boolean; is_new: boolean; updated_at: string; stay_village?: string | null;
 }
 
 const SECTIONS = ["guide", "guide/sela", "guide/ekskursii", "guide/plyazhi", "guide/kak-dobratsya", "guide/kogda-ehat", "guide/tury", "blog", "rasskazy"];
@@ -122,7 +122,11 @@ function NewPage({ uid, onCreated }: { uid: string; onCreated: (path: string) =>
 function PageEditor({ path, override, uid, onClose }: { path: string; override?: Override; uid: string; onClose: () => void }) {
   const t = useTranslations("pagesAdmin");
   const [base, setBase] = useState<{ h1: string; seoTitle: string; seoDescription: string; html: string; section: string } | null | undefined>(undefined);
-  const [f, setF] = useState({ h1: "", seo_title: "", seo_description: "", hidden: false });
+  const [f, setF] = useState({ h1: "", seo_title: "", seo_description: "", hidden: false, stay_village: "" });
+  const [villages, setVillages] = useState<{ slug: string; name: { ru: string } }[]>([]);
+  useEffect(() => {
+    fetch("/content/villages.json").then((r) => r.json()).then((xs: { slug: string; name: { ru: string } }[]) => setVillages(xs)).catch(() => {});
+  }, []);
   const [html, setHtml] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
@@ -133,6 +137,7 @@ function PageEditor({ path, override, uid, onClose }: { path: string; override?:
       setF({
         h1: override?.h1 ?? a?.h1 ?? "", seo_title: override?.seo_title ?? a?.seoTitle ?? "",
         seo_description: override?.seo_description ?? a?.seoDescription ?? "", hidden: override?.hidden ?? false,
+        stay_village: override?.stay_village ?? "",
       });
       setHtml(override?.html ?? a?.html ?? "");
     });
@@ -143,7 +148,7 @@ function PageEditor({ path, override, uid, onClose }: { path: string; override?:
     const { error } = await supabase().from("page_overrides").upsert({
       path, section: override?.section ?? base?.section ?? (path.split("/").slice(1, -1).join("/") || "guide"),
       h1: f.h1.trim() || null, seo_title: f.seo_title.trim() || null, seo_description: f.seo_description.trim() || null,
-      html, hidden: f.hidden, is_new: override?.is_new ?? !base, updated_by: uid, updated_at: new Date().toISOString(),
+      html, hidden: f.hidden, stay_village: f.stay_village || null, is_new: override?.is_new ?? !base, updated_by: uid, updated_at: new Date().toISOString(),
     });
     setBusy(false);
     setMsg(error ? error.message : t("saved"));
@@ -172,6 +177,13 @@ function PageEditor({ path, override, uid, onClose }: { path: string; override?:
         </div>
         <label>{t("content")}</label>
         <RichEditor key={path} value={html} onChange={setHtml} minHeight={420} />
+        <label>{t("staysLabel")}
+          <select value={f.stay_village} onChange={(e) => setF({ ...f, stay_village: e.target.value })}>
+            <option value="">{t("staysAuto")}</option>
+            <option value="none">{t("staysNone")}</option>
+            {villages.map((v) => <option key={v.slug} value={v.slug}>{v.name.ru}</option>)}
+          </select>
+        </label>
         <label className="acc-check"><input type="checkbox" checked={f.hidden} onChange={(e) => setF({ ...f, hidden: e.target.checked })} />{t("hideOnSite")}</label>
         <div className="acc-actions">
           <button className="btn" onClick={save} disabled={busy}>{busy ? "…" : t("save")}</button>

@@ -121,7 +121,7 @@ export default async function TextPage({ params }: P) {
   const isSectionIndex = SECTIONS.includes(sectionKey);
   // Village guide pages: stays in the village first, then the article, then nearby villages.
   const villageSlug = article?.section === "guide/sela" ? article.village : null;
-  const stays = (isLanding || villageSlug || article?.relatedStays.length) ? await getStayIndex() : [];
+  const stays = (isLanding || villageSlug || article?.relatedStays.length || article?.stayVillage) ? await getStayIndex() : [];
   const villageStays = villageSlug ? stays.filter((s) => s.village === villageSlug).sort(byPromotion) : [];
   const nearby = villageSlug && VILLAGE_XY[villageSlug]
     ? Object.entries(VILLAGE_XY)
@@ -140,9 +140,13 @@ export default async function TextPage({ params }: P) {
   const landing = isLanding ? LANDINGS[landingKey] : undefined;
   const landingList = isLanding ? landingStays(landingKey, stays, article?.relatedStays ?? []) : [];
   if (isLanding && !landing?.byPrice) landingList.sort(byPromotion);
-  const related = !isLanding && article?.relatedStays.length
-    ? article.relatedStays.map((s) => stays.find((x) => x.slug === s)).filter((x): x is NonNullable<typeof x> => !!x).slice(0, 8)
-    : [];
+  // stays under an article: chosen in the admin (a village or none), else the old site's related stays
+  const related = isLanding ? []
+    : article?.stayVillage === "none" ? []
+    : article?.stayVillage ? stays.filter((s) => s.village === article.stayVillage).sort(byPromotion).slice(0, 8)
+    : article?.relatedStays.length
+      ? article.relatedStays.map((s) => stays.find((x) => x.slug === s)).filter((x): x is NonNullable<typeof x> => !!x).slice(0, 8)
+      : [];
   const isReviewsPage = reviewsPageNo > 0;
   // "Reviews with photos" on the old site was the list of tourists' stories: show them as cards
   const cardsSection = p === "/otzyvy/s-foto" ? "rasskazy" : isSectionIndex ? sectionKey : null;

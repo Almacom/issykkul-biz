@@ -142,6 +142,8 @@ export function getHiddenSlugs(): Promise<Set<string>> {
 export interface PageOverride {
   path: string; section: string | null; h1: string | null; seo_title: string | null; seo_description: string | null;
   html: string | null; photo: string | null; hidden: boolean; is_new: boolean; updated_at: string;
+  /** stays under the article: null = the old site's related stays, a village slug, or 'none' (0030) */
+  stay_village?: string | null;
 }
 
 let pagesCache: Promise<Map<string, PageOverride>> | null = null;
