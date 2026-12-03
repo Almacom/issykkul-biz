@@ -33,6 +33,7 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
   });
   const locale = useLocale() as "ru" | "en" | "ky";
   const tj = useTranslations("driverJoin");
+  const ts = useTranslations("stay");
   const [carPhotos, setCarPhotos] = useState<string[]>((listing.data?.photos ?? []).map(listingPhotoUrl));
   const [langs, setLangs] = useState<string[]>(listing.data?.languages ?? ["Русский"]);
   const [cities, setCities] = useState<string[]>(listing.data?.cities ?? []);
@@ -61,6 +62,8 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
   const [stockNote, setStockNote] = useState(d.roomsNote ?? "");
   const [rooms, setRooms] = useState<RoomDraft[]>(toDraft(d.rooms ?? []));
   const [geo, setGeo] = useState(d.geo ?? "");
+  const [ext, setExt] = useState<{ site: string; rating: string; count: string; url: string }[]>(
+    (d.externalRatings ?? []).map((x) => ({ site: x.site, rating: String(x.rating), count: x.count ? String(x.count) : "", url: x.url })));
   const [cover, setCover] = useState<string[]>(d.cover ? [d.cover] : []);
   const [gallery, setGallery] = useState<string[]>(d.gallery ?? []);
   const [albums, setAlbums] = useState<AlbumDraft[]>(d.albums ?? []);
@@ -121,6 +124,9 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
         ...(listing.kind !== "driver" ? {
           location: clean(location), locationNote: locationNote.trim() || undefined,
           geo: parseGeo(geo) ?? undefined,
+          externalRatings: ext
+            .map((x) => ({ site: x.site as "booking", rating: parseFloat(x.rating.replace(",", ".")), count: parseInt(x.count.replace(/\D/g, ""), 10) || undefined, url: x.url.trim() }))
+            .filter((x) => x.rating > 0 && /^https:\/\//.test(x.url)),
           cover: cover[0] || undefined,
           gallery: gallery.length ? gallery : undefined,
           albums: albums.filter((a) => a.photos.length).map((a) => ({ title: a.title.trim(), photos: a.photos })),
@@ -214,6 +220,22 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
         <input value={geo} onChange={(e) => setGeo(e.target.value)} placeholder="42.6492, 77.0817" />
         <span className="muted small">{geo && !parseGeo(geo) ? t("fGeoBad") : t("fGeoHint")}</span>
       </label>
+      <fieldset className="acc-fs">
+        <legend>{t("fExt")}</legend>
+        <p className="muted small" style={{ margin: 0 }}>{t("fExtHint")}</p>
+        {ext.map((x, i) => (
+          <div key={i} className="acc-inline" style={{ flexWrap: "wrap" }}>
+            <select value={x.site} onChange={(e) => setExt(ext.map((y, j) => (j === i ? { ...y, site: e.target.value } : y)))}>
+              {["booking", "airbnb", "google", "tripadvisor"].map((s) => <option key={s} value={s}>{ts(`ext.${s}`)}</option>)}
+            </select>
+            <input inputMode="decimal" style={{ maxWidth: 90 }} value={x.rating} placeholder={x.site === "booking" ? "9,2" : "4,8"} onChange={(e) => setExt(ext.map((y, j) => (j === i ? { ...y, rating: e.target.value } : y)))} />
+            <input inputMode="numeric" style={{ maxWidth: 110 }} value={x.count} placeholder={t("fExtCount")} onChange={(e) => setExt(ext.map((y, j) => (j === i ? { ...y, count: e.target.value } : y)))} />
+            <input type="url" style={{ flex: 1, minWidth: 200 }} value={x.url} placeholder="https://www.booking.com/hotel/kg/..." onChange={(e) => setExt(ext.map((y, j) => (j === i ? { ...y, url: e.target.value } : y)))} />
+            <button type="button" className="btn sm ghost" onClick={() => setExt(ext.filter((_, j) => j !== i))} aria-label={t("remove")}>✕</button>
+          </div>
+        ))}
+        <button type="button" className="btn sm ghost" onClick={() => setExt([...ext, { site: "booking", rating: "", count: "", url: "" }])}>{t("fExtAdd")}</button>
+      </fieldset>
       <NameValueEditor title={t("fLocation")} rows={location} onRows={setLocation} note={locationNote} onNote={setLocationNote} namePh={t("fPlace")} valuePh={t("fDistance")} />
       <NameValueEditor title={t("fStock")} rows={stock} onRows={setStock} note={stockNote} onNote={setStockNote} namePh={t("fStockName")} valuePh={t("fStockValue")} />
       <RoomsEditor slug={listing.slug} rooms={rooms} onRooms={setRooms} />

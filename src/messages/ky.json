@@ -146,7 +146,14 @@
     "mapExact": "Картадагы чекитти ээлери көрсөткөн.",
     "mapApprox": "Болжолдуу жери: {village}. Так даректи ээлеринен сураңыз.",
     "replyOwner": "Ээсинин жообу",
-    "replyService": "Issykkul.Biz кызматынын жообу"
+    "replyService": "Issykkul.Biz кызматынын жообу",
+    "ext": {
+      "booking": "Booking.com",
+      "airbnb": "Airbnb",
+      "google": "Google",
+      "tripadvisor": "Tripadvisor"
+    },
+    "extCount": "{n} пикир"
   },
   "transfers": {
     "title": "Ысык-Көл боюнча трансферлер",
@@ -690,7 +697,11 @@
     "revReplyPh": "Жооптун тексти — сайтта пикирдин астында көрүнөт",
     "revReplySave": "Жоопту сактоо",
     "revReplyAdd": "Жооп берүү",
-    "revReplied": "жооп бар"
+    "revReplied": "жооп бар",
+    "fExt": "Башка сайттардагы рейтинг",
+    "fExtHint": "Booking, Airbnb, Google же Tripadvisor'догу объекттин баасы жана шилтемеси. Бетте шилтемеси бар белги пайда болот; пикирлердин өзү ошол сайтта калат.",
+    "fExtCount": "пикир",
+    "fExtAdd": "+ Рейтинг кошуу"
   },
   "currency": {
     "label": "Валюта",

@@ -102,6 +102,8 @@ export interface Stay extends StaySummary {
   translated?: boolean;
   /** Exact point "lat,lng" set in the dashboard (StayMap). */
   geo?: string | null;
+  /** Rating on Booking / Airbnb / Google / Tripadvisor with a link (set in the listing editor). */
+  externalRatings?: { site: "booking" | "airbnb" | "google" | "tripadvisor"; rating: number; count?: number; url: string }[];
 }
 
 export interface Review {
@@ -224,6 +226,7 @@ export const getStayBySlug = async (slug: string, locale: Locale = "ru"): Promis
   }
   const dd = r?.data;
   if (dd?.geo) stay.geo = dd.geo;
+  if (dd?.externalRatings?.length) stay.externalRatings = dd.externalRatings.filter((x) => /^https:\/\//.test(x.url) && x.rating > 0);
   if (dd?.cover) stay.cover = dd.cover;
   if (dd?.gallery?.length) stay.photos = [...dd.gallery, ...stay.photos.filter((p) => !dd.gallery!.includes(p))];
   if (dd?.albums) stay.albums = dd.albums.map((a) => ({ title: t(a.title), photos: a.photos }));

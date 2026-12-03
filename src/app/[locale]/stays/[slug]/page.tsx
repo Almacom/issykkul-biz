@@ -118,6 +118,13 @@ export default async function StayPage({ params }: P) {
                   </span>
                 </a>
               ) : null}
+                {stay.externalRatings?.map((x) => (
+                  <a key={x.site + x.url} className="ext-rating" href={x.url} target="_blank" rel="nofollow noopener noreferrer">
+                    <span>{t(`stay.ext.${x.site}`)}</span>
+                    <b>{String(x.rating).replace(".", locale === "en" ? "." : ",")}<small>/{x.site === "booking" ? 10 : 5}</small></b>
+                    {x.count ? <span className="note">{t("stay.extCount", { n: x.count })} →</span> : <span className="note">→</span>}
+                  </a>
+                ))}
                 <a className="write-review" href="#write-review">
                   <span>{t("reviewForm.stayed")}</span>
                   <b>✎ {t("reviewForm.open")}</b>

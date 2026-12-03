@@ -146,7 +146,14 @@
     "mapExact": "The point is set by the hosts.",
     "mapApprox": "Approximate location: {village}. Ask the hosts for the exact address.",
     "replyOwner": "Host's reply",
-    "replyService": "Reply from Issykkul.Biz"
+    "replyService": "Reply from Issykkul.Biz",
+    "ext": {
+      "booking": "Booking.com",
+      "airbnb": "Airbnb",
+      "google": "Google",
+      "tripadvisor": "Tripadvisor"
+    },
+    "extCount": "{n, plural, one {# review} other {# reviews}}"
   },
   "transfers": {
     "title": "Transfers around Issyk-Kul",
@@ -690,7 +697,11 @@
     "revReplyPh": "Reply text — shown under the review on the site",
     "revReplySave": "Save reply",
     "revReplyAdd": "Reply",
-    "revReplied": "replied"
+    "revReplied": "replied",
+    "fExt": "Rating on other sites",
+    "fExtHint": "Score and link to the stay's page on Booking, Airbnb, Google or Tripadvisor. A badge with the link appears on the page; the reviews themselves stay on that site.",
+    "fExtCount": "reviews",
+    "fExtAdd": "+ Add a rating"
   },
   "currency": {
     "label": "Currency",

@@ -146,7 +146,14 @@
     "mapExact": "Точка на карте указана хозяевами.",
     "mapApprox": "Примерное место: {village}. Точный адрес уточняйте у хозяев.",
     "replyOwner": "Ответ хозяина",
-    "replyService": "Ответ сервиса Issykkul.Biz"
+    "replyService": "Ответ сервиса Issykkul.Biz",
+    "ext": {
+      "booking": "Booking.com",
+      "airbnb": "Airbnb",
+      "google": "Google",
+      "tripadvisor": "Tripadvisor"
+    },
+    "extCount": "{n, plural, one {# отзыв} few {# отзыва} other {# отзывов}}"
   },
   "transfers": {
     "title": "Трансферы по Иссык-Кулю",
@@ -690,7 +697,11 @@
     "revReplyPh": "Текст ответа — будет виден под отзывом на сайте",
     "revReplySave": "Сохранить ответ",
     "revReplyAdd": "Ответить",
-    "revReplied": "есть ответ"
+    "revReplied": "есть ответ",
+    "fExt": "Рейтинг на других сайтах",
+    "fExtHint": "Оценка и ссылка на страницу объекта на Booking, Airbnb, Google или Tripadvisor. На странице появится плашка со ссылкой; сами отзывы остаются на том сайте.",
+    "fExtCount": "отзывов",
+    "fExtAdd": "+ Добавить рейтинг"
   },
   "currency": {
     "label": "Валюта",
