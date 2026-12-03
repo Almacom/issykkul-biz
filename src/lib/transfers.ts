@@ -26,6 +26,7 @@ export const PLACES: { ru: string; en: string; ky: string }[] = [
   { ru: "Каджы-Сай", en: "Kaji-Say", ky: "Кажы-Сай" },
   { ru: "Джети-Огуз", en: "Jeti-Oguz", ky: "Жети-Өгүз" },
   { ru: "Граница Каркара (Кеген)", en: "Karkara border (Kegen)", ky: "Каркыра чек арасы (Кеген)" },
+  { ru: "Ала-Тоо Резорт (Жыргалан)", en: "Ala-Too Resort (Jyrgalan)", ky: "Ала-Тоо Резорт (Жыргалаң)" },
   { ru: "Лесное (Ак-Суу)", en: "Lesnoe (Ak-Suu)", ky: "Лесное (Ак-Суу)" },
   { ru: "Каракол (горнолыжная база)", en: "Karakol (ski base)", ky: "Каракол (тоо лыжа базасы)" },
 ];
@@ -66,6 +67,8 @@ export const TRANSFER_ROUTES: TransferRoute[] = [
   { slug: "lesnoe-karakol", from: "Лесное (Ак-Суу)", to: "Каракол", km: 10, hours: "0.5", village: "karakol" },
   { slug: "karakol-granitsa-karkara", from: "Каракол", to: "Граница Каркара (Кеген)", km: 110, hours: "2–2.5" },
   { slug: "granitsa-karkara-karakol", from: "Граница Каркара (Кеген)", to: "Каракол", km: 110, hours: "2–2.5", village: "karakol" },
+  { slug: "karakol-ala-too-resort", from: "Каракол", to: "Ала-Тоо Резорт (Жыргалан)", km: 60, hours: "1–1.5" },
+  { slug: "ala-too-resort-karakol", from: "Ала-Тоо Резорт (Жыргалан)", to: "Каракол", km: 60, hours: "1–1.5", village: "karakol" },
 ];
 export const routeBySlug = (slug: string) => TRANSFER_ROUTES.find((r) => r.slug === slug);
 
