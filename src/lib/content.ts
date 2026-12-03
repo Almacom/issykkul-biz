@@ -206,6 +206,11 @@ export const getStayBySlug = async (slug: string, locale: Locale = "ru"): Promis
         photos: [],
         whatsapp: "",
       };
+  // renamed in the dashboard: the page heading and title follow the new name (the migrated ones kept the old)
+  if (base && r?.name && r.name !== base.name) {
+    stay.h1 = t(r.name);
+    stay.seoTitle = `${t(r.name)} — цены, фото, отзывы`;
+  }
   if (r?.data?.descriptionHtml) stay.descriptionHtml = sanitizeHtml(t(r.data.descriptionHtml));
   else if (r?.data?.description) stay.descriptionHtml = textToHtml(t(r.data.description));
   if (r?.data?.free || r?.data?.paid) {
