@@ -17,6 +17,7 @@ export const VILLAGE_XY: Record<string, [number, number]> = {
   chyrpykty: [592, 103],
   ananyevo: [620, 110],
   karakol: [935, 205],
+  "altyn-arashan": [960, 240],
   "kyzyl-suu": [800, 300],
   tamga: [560, 330],
   "kadzhi-say": [470, 333],

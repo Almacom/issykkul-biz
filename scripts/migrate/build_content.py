@@ -88,6 +88,7 @@ VILLAGES = [  # slug, ru, en, ky, regex, shore
     ("kadzhi-say", "Каджы-Сай", "Kadzhi-Say", "Кажы-Сай", r"Ка[дж]{1,2}[иы][- ][Сс]а", "s"),
     ("bokonbaevo", "Боконбаево", "Bokonbaevo", "Бөкөнбаев", r"Боконбаев|Бөкөнбаев", "s"),
     ("baet", "Бает", "Baet", "Бает", r"\bБает", "s"),
+    ("altyn-arashan", "Алтын-Арашан", "Altyn-Arashan", "Алтын-Арашан", r"Алтын[- ]Араш", "e"),  # last: many stays only mention the springs (added Dec 2026)
 ]
 
 def find_village(*texts):
