@@ -240,6 +240,17 @@ function ClaimSearch({ uid, claimed, onDone }: { uid: string; claimed: number[];
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
 
+  // from a stay page («Это ваш объект?»): /cabinet?claim=<slug> → that stay is found and picked
+  useEffect(() => {
+    const slug = new URLSearchParams(location.search).get("claim");
+    if (!slug) return;
+    supabase().from("listings").select("id, name, slug").is("owner_id", null).eq("slug", slug).maybeSingle().then(({ data }) => {
+      if (!data) return;
+      setFound([data as Pick<Listing, "id" | "name" | "slug">]); setPick((data as Listing).id); setQ((data as Listing).name);
+      setTimeout(() => document.getElementById("claim")?.scrollIntoView({ behavior: "smooth" }), 300);
+    });
+  }, []);
+
   async function search(e: React.FormEvent) {
     e.preventDefault();
     const term = q.trim().replace(/[%,()]/g, " ");
@@ -259,7 +270,7 @@ function ClaimSearch({ uid, claimed, onDone }: { uid: string; claimed: number[];
   }
 
   return (
-    <section className="acc-sec">
+    <section className="acc-sec" id="claim">
       <h2>{t("claimTitle")}</h2>
       <p className="muted">{t("claimLead")}</p>
       <form onSubmit={search} className="acc-inline">

@@ -102,6 +102,8 @@ export interface Stay extends StaySummary {
   translated?: boolean;
   /** Exact point "lat,lng" set in the dashboard (StayMap). */
   geo?: string | null;
+  /** A host has claimed this page (false: compiled by the service from public data). */
+  claimed?: boolean;
   /** Rating on Booking / Airbnb / Google / Tripadvisor with a link (set in the listing editor). */
   externalRatings?: { site: "booking" | "airbnb" | "google" | "tripadvisor"; rating: number; count?: number; url: string }[];
 }
@@ -255,6 +257,7 @@ export const getStayBySlug = async (slug: string, locale: Locale = "ru"): Promis
   if (isBrokenImage(stay.photo)) stay.photo = stay.photos[0] ?? null;
   if (stay.albums) stay.albums = stay.albums.map((x) => ({ ...x, photos: okPhotos(x.photos) })).filter((x) => x.photos.length);
   stay.rooms = (stay.rooms ?? []).map((x) => ({ ...x, photos: okPhotos(x.photos) }));
+  stay.claimed = !!r?.owner_id;
   const c = visibleContacts(stay.plan, r ?? { whatsapp: base?.whatsapp });
   const revs = (await getDbReviews()).get(slug);
   return { ...(await withEditedReviews(stay, await editedReviewSlugs(), revs)), whatsapp: c.whatsapp, telegram: c.telegram, phone: c.phone, directContacts: c.direct };

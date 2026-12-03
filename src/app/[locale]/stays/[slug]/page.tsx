@@ -187,6 +187,13 @@ export default async function StayPage({ params }: P) {
               waText={t("stay.waText", { name: stay.name })}
               labels={{ whatsapp: t("stay.askWa"), telegram: t("stay.telegram"), showPhone: t("stay.showPhone") }} />
             <p className="note" style={{ margin: 0 }}>{stay.directContacts === false ? t("stay.viaAgency") : t("stay.direct")}</p>
+            {!stay.claimed && (
+              <div className="unclaimed">
+                <b>{t("stay.unclaimedTitle")}</b>
+                <span>{t("stay.unclaimedText")}</span>
+                <Link href={`/login?role=owner&next=${encodeURIComponent(`/cabinet?claim=${slug}`)}`}>{t("stay.unclaimedOwner")} →</Link>
+              </div>
+            )}
             <InquiryForm slug={slug} />
           </aside>
         </div>

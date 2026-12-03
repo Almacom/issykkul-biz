@@ -10,6 +10,8 @@ import agency from "./agency.json";
 
 export interface DbListing {
   slug: string;
+  /** set once a host has claimed the listing (or added it from the dashboard) */
+  owner_id?: string | null;
   kind: "stay" | "driver";
   name: string;
   status: string;
@@ -41,7 +43,7 @@ export const AGENCY_WHATSAPP = agency.whatsapp; // src/lib/agency.json
 /** True for the agency number: it is shown for WhatsApp only, never as a phone to call. */
 export const isAgencyNumber = (n?: string | null) => !!n && n.replace(/\D/g, "") === AGENCY_WHATSAPP.replace(/\D/g, "");
 
-const FIELDS = "slug,kind,name,status,plan,plan_until,whatsapp,telegram,phone,data,legacy_id,created_at";
+const FIELDS = "slug,kind,name,status,plan,plan_until,whatsapp,telegram,phone,data,legacy_id,created_at,owner_id";
 
 const STAMP = Date.now().toString(36);
 let cache: Promise<Map<string, DbListing>> | null = null;

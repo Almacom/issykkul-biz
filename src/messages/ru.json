@@ -153,7 +153,10 @@
       "google": "Google",
       "tripadvisor": "Tripadvisor"
     },
-    "extCount": "{n, plural, one {# отзыв} few {# отзыва} other {# отзывов}}"
+    "extCount": "{n, plural, one {# отзыв} few {# отзыва} other {# отзывов}}",
+    "unclaimedTitle": "Страница не подтверждена хозяином",
+    "unclaimedText": "Информацию собрал сервис Issykkul.Biz. Цены и свободные места уточняйте в WhatsApp — мы передадим ваш вопрос хозяину.",
+    "unclaimedOwner": "Это ваш объект? Подтвердите и управляйте страницей"
   },
   "transfers": {
     "title": "Трансферы по Иссык-Кулю",

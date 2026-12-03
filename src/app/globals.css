@@ -886,3 +886,8 @@ main{overflow-x:clip}
 .ext-rating b{font-size:18px}
 .ext-rating b small{font-size:12px;color:var(--muted);font-weight:600}
 .ext-rating:hover{border-color:var(--lake)}
+
+/* stay page: listing not yet claimed by its host */
+.unclaimed { display: grid; gap: 4px; margin-top: 12px; padding: 10px 12px; border: 1px dashed var(--line, #d6dbe1); border-radius: 10px; font-size: 13px; line-height: 1.4; color: #555; }
+.unclaimed b { color: #222; font-size: 13px; }
+.unclaimed a { font-weight: 600; }

@@ -153,7 +153,10 @@
       "google": "Google",
       "tripadvisor": "Tripadvisor"
     },
-    "extCount": "{n} пикир"
+    "extCount": "{n} пикир",
+    "unclaimedTitle": "Бетти ээси ырастай элек",
+    "unclaimedText": "Маалыматты Issykkul.Biz кызматы чогулткан. Бааларды жана бош орундарды WhatsApp аркылуу сураңыз — суроону ээсине жеткиребиз.",
+    "unclaimedOwner": "Бул сиздин объектиңизби? Ырастап, бетти башкарыңыз"
   },
   "transfers": {
     "title": "Ысык-Көл боюнча трансферлер",

@@ -153,7 +153,10 @@
       "google": "Google",
       "tripadvisor": "Tripadvisor"
     },
-    "extCount": "{n, plural, one {# review} other {# reviews}}"
+    "extCount": "{n, plural, one {# review} other {# reviews}}",
+    "unclaimedTitle": "Not yet confirmed by the host",
+    "unclaimedText": "This page was compiled by Issykkul.Biz. Ask about prices and free dates on WhatsApp — we will pass your question to the host.",
+    "unclaimedOwner": "Is this your place? Confirm it and manage the page"
   },
   "transfers": {
     "title": "Transfers around Issyk-Kul",
