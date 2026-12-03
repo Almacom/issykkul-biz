@@ -860,3 +860,11 @@ main{overflow-x:clip}
 .st-table tr.st-off td{opacity:.55}
 .st-act{white-space:nowrap}
 .st-act .btn{margin:2px}
+/* transfer route pages */
+.rt-cols{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.rt-cols h2{margin-top:0}
+.rt-steps{padding-left:18px;display:grid;gap:6px}
+.rt-faq{border-bottom:1px solid var(--line);padding:10px 0}
+.rt-faq summary{cursor:pointer;font-weight:600}
+.rt-faq p{margin:8px 0 0;color:var(--muted)}
+@media (max-width:900px){.rt-cols{grid-template-columns:1fr}}

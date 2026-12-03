@@ -56,7 +56,7 @@ export default async function TransfersPage({ params }: { params: Promise<{ loca
           <div className="sec-head"><div><div className="kicker">{t("routesKicker")}</div><h2>{t("routesTitle")}</h2><p>{t("routesLead")}</p></div></div>
           <div className="tr-routes">
             {TRANSFER_ROUTES.map((r) => (
-              <Link key={r.from + r.to} className="tr-route" href={{ pathname: "/transfers", query: { from: r.from, to: r.to } }}>
+              <Link key={r.slug} className="tr-route" href={`/transfers/${r.slug}`}>
                 <span className="muted small">{placeLabel(r.from, locale)}</span>
                 <b>→ {placeLabel(r.to, locale)}</b>
                 <span className="muted small">{t("kmHours", { km: r.km, h: r.hours })}</span>

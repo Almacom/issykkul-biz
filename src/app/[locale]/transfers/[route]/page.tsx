@@ -1,0 +1,119 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { routing, type Locale } from "@/i18n/routing";
+import { Link } from "@/i18n/navigation";
+import { getStayIndex, getVillages } from "@/lib/content";
+import { TRANSFER_ROUTES, placeLabel, routeBySlug } from "@/lib/transfers";
+import { TransferRequestForm } from "@/components/TransferRequestForm";
+import { StayCard } from "@/components/StayCard";
+
+type P = { params: Promise<{ locale: Locale; route: string }> };
+
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return routing.locales.flatMap((locale) => TRANSFER_ROUTES.map((r) => ({ locale, route: r.slug })));
+}
+
+const lp = (locale: Locale, path: string) => (locale === "ru" ? path : `/${locale}${path}`);
+
+/** Route pages are fully translated (UI strings + per-route notes), so every language is indexed with hreflang. */
+export async function generateMetadata({ params }: P): Promise<Metadata> {
+  const { locale, route } = await params;
+  const r = routeBySlug(route);
+  if (!r) return {};
+  const t = await getTranslations({ locale, namespace: "tr" });
+  const v = { from: placeLabel(r.from, locale), to: placeLabel(r.to, locale), km: r.km, h: r.hours };
+  const path = `/transfers/${r.slug}`;
+  return {
+    title: { absolute: t("rtTitle", v) },
+    description: t("rtDesc", v),
+    alternates: { canonical: lp(locale, path), languages: { ru: path, en: lp("en", path), ky: lp("ky", path), "x-default": path } },
+  };
+}
+
+export default async function RoutePage({ params }: P) {
+  const { locale, route } = await params;
+  setRequestLocale(locale);
+  const r = routeBySlug(route);
+  if (!r) notFound();
+  const t = await getTranslations("tr");
+  const from = placeLabel(r.from, locale), to = placeLabel(r.to, locale);
+  const v = { from, to, km: r.km, h: r.hours };
+  const [stays, villages] = await Promise.all([getStayIndex(), getVillages()]);
+  const near = r.village ? stays.filter((s) => s.village === r.village).sort((a, b) => Number(!!b.photo) - Number(!!a.photo)).slice(0, 6) : [];
+  const others = TRANSFER_ROUTES.filter((x) => x.slug !== r.slug && (x.from === r.from || x.to === r.to || x.from === r.to)).slice(0, 8);
+  const faq = [1, 2, 3, 4].map((i) => ({ q: t(`rtQ${i}`, v), a: t(`rtA${i}`, v) }));
+
+  return (
+    <>
+      <section className="block tr-hero">
+        <div className="wrap">
+          <p className="muted small" style={{ margin: "0 0 8px" }}><Link href="/transfers">{t("rtBack")}</Link> / {from} — {to}</p>
+          <h1 className="tr-h1">{t("rtH1", v)}</h1>
+          <p className="tr-lead">{t("rtLead", v)}</p>
+          <div className="tr-badges">
+            <span><b>{r.km} км</b> {t("rtDistance")}</span>
+            <span><b>~{r.hours} ч</b> {t("rtTime")}</span>
+            <span><b>0%</b> {t("noCommission")}</span>
+            <span>{t("payDriver")}</span>
+          </div>
+          <div id="request" className="tr-box">
+            <TransferRequestForm initialFrom={r.from} initialTo={r.to} />
+          </div>
+        </div>
+      </section>
+
+      <section className="block sec-tight">
+        <div className="wrap rt-cols">
+          <div>
+            <h2>{t("rtAbout")}</h2>
+            <p>{t(`rtNote.${r.slug}`)}</p>
+            <ol className="rt-steps">
+              {[1, 2, 3].map((i) => <li key={i}><b>{t(`step${i}t`)}.</b> {t(`step${i}`)}</li>)}
+            </ol>
+          </div>
+          <div>
+            <h2>{t("rtFaqTitle")}</h2>
+            {faq.map((f) => <details key={f.q} className="rt-faq"><summary>{f.q}</summary><p>{f.a}</p></details>)}
+          </div>
+        </div>
+      </section>
+
+      {near.length > 0 && (
+        <section className="block sec-tight">
+          <div className="wrap">
+            <div className="sec-head">
+              <div><h2>{t("rtStaysTitle", { to })}</h2></div>
+              <Link href={{ pathname: "/stays", query: { village: r.village } }}>{t("rtStaysAll", { to })} →</Link>
+            </div>
+            <div className="grid">{near.map((s) => <StayCard key={s.slug} stay={s} villages={villages} />)}</div>
+          </div>
+        </section>
+      )}
+
+      {others.length > 0 && (
+        <section className="block sec-tight">
+          <div className="wrap">
+            <div className="sec-head"><div><h2>{t("rtOther")}</h2></div></div>
+            <div className="tr-routes">
+              {others.map((x) => (
+                <Link key={x.slug} className="tr-route" href={`/transfers/${x.slug}`}>
+                  <span className="muted small">{placeLabel(x.from, locale)}</span>
+                  <b>→ {placeLabel(x.to, locale)}</b>
+                  <span className="muted small">{t("kmHours", { km: x.km, h: x.hours })}</span>
+                  <span className="tr-route-cta">{t("getPrices")} →</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        "@context": "https://schema.org", "@type": "FAQPage",
+        mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+      }).replace(/</g, "\\u003c") }} />
+    </>
+  );
+}

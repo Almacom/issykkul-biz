@@ -8,6 +8,7 @@
 export const PLACES: { ru: string; en: string; ky: string }[] = [
   { ru: "Аэропорт Манас (Бишкек)", en: "Manas Airport (Bishkek)", ky: "Манас аэропорту (Бишкек)" },
   { ru: "Бишкек", en: "Bishkek", ky: "Бишкек" },
+  { ru: "Бишкек (ж/д вокзал)", en: "Bishkek (railway station)", ky: "Бишкек (темир жол вокзалы)" },
   { ru: "Аэропорт Алматы", en: "Almaty Airport", ky: "Алматы аэропорту" },
   { ru: "Алматы", en: "Almaty", ky: "Алматы" },
   { ru: "Аэропорт Иссык-Куль (Тамчы)", en: "Issyk-Kul Airport (Tamchy)", ky: "Ысык-Көл аэропорту (Тамчы)" },
@@ -37,17 +38,30 @@ export const placeCanonical = (label: string) => {
   return PLACES.find((p) => [p.ru, p.en, p.ky].some((x) => x.toLowerCase() === s))?.ru ?? label.trim();
 };
 
-/** Popular routes: approximate distance and driving time (shown as a guide, prices come from drivers). */
-export const TRANSFER_ROUTES: { from: string; to: string; km: number; hours: string }[] = [
-  { from: "Аэропорт Манас (Бишкек)", to: "Чолпон-Ата", km: 270, hours: "3.5–4" },
-  { from: "Аэропорт Манас (Бишкек)", to: "Бостери", km: 280, hours: "3.5–4" },
-  { from: "Бишкек", to: "Чолпон-Ата", km: 250, hours: "3.5" },
-  { from: "Бишкек", to: "Каракол", km: 400, hours: "6" },
-  { from: "Аэропорт Манас (Бишкек)", to: "Тамга", km: 350, hours: "5" },
-  { from: "Алматы", to: "Чолпон-Ата", km: 470, hours: "7–8" },
-  { from: "Аэропорт Иссык-Куль (Тамчы)", to: "Чолпон-Ата", km: 40, hours: "0.5" },
-  { from: "Чолпон-Ата", to: "Каракол", km: 150, hours: "2.5" },
+/**
+ * Popular routes, each with its own page /transfers/<slug> (src/app/[locale]/transfers/[route]/page.tsx):
+ * approximate distance and driving time (a guide; prices come from drivers), the destination village for stays,
+ * and a note in src/messages (tr.rtNote.<slug>). Four slugs are the old site's transfer pages (kept for search).
+ */
+export interface TransferRoute { slug: string; from: string; to: string; km: number; hours: string; village?: string }
+export const TRANSFER_ROUTES: TransferRoute[] = [
+  { slug: "aeroport-manas-issyk-kul", from: "Аэропорт Манас (Бишкек)", to: "Чолпон-Ата", km: 270, hours: "3.5–4", village: "cholpon-ata" },
+  { slug: "aeroport-manas-bosteri", from: "Аэропорт Манас (Бишкек)", to: "Бостери", km: 280, hours: "3.5–4", village: "bosteri" },
+  { slug: "aeroport-manas-karakol", from: "Аэропорт Манас (Бишкек)", to: "Каракол", km: 420, hours: "6–7", village: "karakol" },
+  { slug: "aeroport-manas-tamga", from: "Аэропорт Манас (Бишкек)", to: "Тамга", km: 350, hours: "5", village: "tamga" },
+  { slug: "bishkek-cholpon-ata", from: "Бишкек", to: "Чолпон-Ата", km: 250, hours: "3.5", village: "cholpon-ata" },
+  { slug: "bishkek-bosteri", from: "Бишкек", to: "Бостери", km: 260, hours: "3.5–4", village: "bosteri" },
+  { slug: "bishkek-karakol", from: "Бишкек", to: "Каракол", km: 400, hours: "6", village: "karakol" },
+  { slug: "bishkek-balykchy", from: "Бишкек", to: "Балыкчы", km: 175, hours: "2.5", village: "balykchy" },
+  { slug: "bishkek-kara-oy", from: "Бишкек", to: "Кара-Ой", km: 230, hours: "3–3.5", village: "kara-oy" },
+  { slug: "bishkek-bokonbaevo", from: "Бишкек", to: "Бокомбаево", km: 265, hours: "4", village: "bokonbaevo" },
+  { slug: "zhd-vokzal-bishkek-issyk-kul", from: "Бишкек (ж/д вокзал)", to: "Чолпон-Ата", km: 250, hours: "3.5", village: "cholpon-ata" },
+  { slug: "almaty-issyk-kul", from: "Алматы", to: "Чолпон-Ата", km: 470, hours: "7–8", village: "cholpon-ata" },
+  { slug: "almaty-karakol", from: "Алматы", to: "Каракол", km: 620, hours: "9–10", village: "karakol" },
+  { slug: "aeroport-issyk-kul", from: "Аэропорт Иссык-Куль (Тамчы)", to: "Чолпон-Ата", km: 40, hours: "0.5–1", village: "cholpon-ata" },
+  { slug: "cholpon-ata-karakol", from: "Чолпон-Ата", to: "Каракол", km: 150, hours: "2.5", village: "karakol" },
 ];
+export const routeBySlug = (slug: string) => TRANSFER_ROUTES.find((r) => r.slug === slug);
 
 /** Telegram bot for notifications (supabase/migrations/0008_telegram.sql). */
 export const TG_BOT = "IssykkulBizBot";
