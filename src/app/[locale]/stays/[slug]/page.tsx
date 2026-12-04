@@ -57,10 +57,14 @@ export default async function StayPage({ params }: P) {
   const v = villages.find((x) => x.slug === stay.village);
   const landing = TYPE_LANDING[stay.type];
   const gallery = stay.photos.slice(0, 5);
-  const groups: PhotoGroup[] = [
+  const albumGroups: PhotoGroup[] = [
     ...(stay.albums ?? []).map((a) => ({ title: a.title, urls: a.photos.map((p) => img(p)!) })),
     ...stay.rooms.filter((r) => r.photos.length).map((r) => ({ title: r.name, urls: r.photos.map((p) => img(p)!) })),
   ];
+  // photos added in the dashboard (data.gallery) are in no album: show them first in the viewer
+  const inAlbums = new Set(albumGroups.flatMap((g) => g.urls));
+  const loose = stay.photos.map((p) => img(p)!).filter((u, i, all) => u && !inAlbums.has(u) && all.indexOf(u) === i);
+  const groups: PhotoGroup[] = loose.length ? [{ title: "", urls: loose }, ...albumGroups] : albumGroups;
 
   const jsonLd = {
     "@context": "https://schema.org",
