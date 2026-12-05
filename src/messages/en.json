@@ -975,7 +975,11 @@
       "ala-too-resort-bishkek": "From Ala-Too Resort to Bishkek it is about 460 km via Karakol and the north shore, 7–7.5 hours. Leave in the morning: it gets dark early in winter, and the mountain stretch to Karakol is easier in daylight. If you are flying from Manas, allow extra time.",
       "bishkek-gornolyzhnaya-baza": "The Karakol ski base is in the gorge above the town of Karakol, at around 2,300 m. From Bishkek it is about 410 km along the north shore via Cholpon-Ata, roughly 6.5 hours. The last 12 km are a mountain road: in winter you need a car with winter tyres, ideally 4WD. Many go straight to the slopes and stay in Karakol: add the address in the comment.",
       "gornolyzhnaya-baza-bishkek": "From the Karakol ski base to Bishkek it is about 410 km, roughly 6.5 hours: first down to Karakol, then along the north shore via Cholpon-Ata. Leave in the morning or early afternoon to drive the mountain road in daylight. Mention the number of skis and snowboards — you need a car with room for gear.",
-      "poputka-bishkek-karakol": "There are three ways from Bishkek to Karakol. A marshrutka or bus from the new bus station is the cheapest, but with stops and on a schedule. A shared taxi from the same station leaves when the car is full. A private car booked here goes when it suits you, door to door, with luggage, skis or child seats; the price per car can be split among the group. Agree on stops, for example in Cholpon-Ata or at viewpoints, with the driver."
+      "poputka-bishkek-karakol": "There are three ways from Bishkek to Karakol. A marshrutka or bus from the new bus station is the cheapest, but with stops and on a schedule. A shared taxi from the same station leaves when the car is full. A private car booked here goes when it suits you, door to door, with luggage, skis or child seats; the price per car can be split among the group. Agree on stops, for example in Cholpon-Ata or at viewpoints, with the driver.",
+      "marshrutka-bishkek-karakol": "A marshrutka is the cheapest way to Karakol, but it only leaves when full, stops in villages on the way, and there is little room for luggage and skis. A private car booked here picks you up at the door, leaves without waiting and stops when you ask — for example for lunch in Cholpon-Ata.",
+      "kak-doehat-iz-bishkeka-v-karakol": "Marshrutka: 500–600 som, 6–7 hours, from Bishkek's new bus station, leaves when full. Shared taxi: from the same station, price per seat by agreement. Private car: about 6 hours door to door, drivers name the price, it can be split among the group. Plane: about an hour, around 4,000 som, not daily. Own car: via Tokmok, the Boom gorge and Balykchy, then along the north shore — paved all the way.",
+      "samolet-bishkek-karakol": "Bishkek — Karakol flights are subsidized: the state pays part of the fare, so there are few of them and the schedule depends on the season. Book early. Karakol airport is near the town — book a transfer from the plane to your hotel or straight to the ski base. If there are no tickets, drivers can take you from Bishkek or Manas airport by car.",
+      "balykchy-bishkek": "From Balykchy to Bishkek it is about 175 km and 2.5 hours via the Boom gorge and Tokmok — the shortest way from Issyk-Kul to the capital. If you are going to Manas airport, say so in the request — the driver will take you to the terminal."
     },
     "driverFree": "🎁 Sending prices is free until {date}. The Driver plan will be needed later.",
     "rtDriverTitle": "Are you a driver? Sign up and get orders",
@@ -999,8 +1003,51 @@
         "rtA3": "About 400 km along the north shore via Balykchy and Cholpon-Ata — roughly 6 hours by car. A marshrutka takes longer because of stops.",
         "rtQ4": "Can I travel with other passengers?",
         "rtA4": "Yes. If you travel alone or as a couple, write «happy to share the ride» in the request comment — the driver may offer a seat. For a group, a whole car is better value."
+      },
+      "marshrutka-bishkek-karakol": {
+        "title": "Bishkek — Karakol marshrutka: price, where it leaves, travel time | Issykkul.Biz",
+        "desc": "Marshrutka Bishkek — Karakol: about 500–600 som, departs from the new bus station, 6–7 hours on the road. And how to go by private car door to door.",
+        "rtH1": "Marshrutka Bishkek — Karakol",
+        "rtLead": "Marshrutkas to Karakol leave from Bishkek's new bus station; a ticket costs about 500–600 som and the trip takes 6–7 hours with stops. For a trip without waiting or changes, send a request — drivers will send prices for a private car.",
+        "rtQ1": "How much is the Bishkek — Karakol marshrutka?",
+        "rtA1": "About 500–600 som per seat (2026 prices, may be higher in season). Check the exact price at the bus station or with the driver.",
+        "rtQ2": "Where does the marshrutka to Karakol leave from?",
+        "rtA2": "From Bishkek's new bus station at the crossing of the ring road and Alma-Atinskaya street. Marshrutkas leave when full; there are more in the morning.",
+        "rtQ3": "How long does the marshrutka from Bishkek to Karakol take?",
+        "rtA3": "About 6–7 hours: 400 km along the north shore via Balykchy and Cholpon-Ata plus stops.",
+        "rtQ4": "Why take a private car instead?",
+        "rtA4": "The driver picks you up at home, your hotel or the airport and drops you at the door in Karakol, with no waiting or changes and room for luggage and skis. The price per car can be split — for 3–4 people the difference with a marshrutka is small."
+      },
+      "kak-doehat-iz-bishkeka-v-karakol": {
+        "title": "How to get from Bishkek to Karakol: marshrutka, shared taxi, private car, flight | Issykkul.Biz",
+        "desc": "All ways from Bishkek to Karakol: marshrutka 500–600 som, shared taxi, private car, flight about 4,000 som. Travel time, where to leave from, prices from drivers.",
+        "rtH1": "How to get from Bishkek to Karakol",
+        "rtLead": "Karakol is about 400 km away along the north shore of Issyk-Kul. You can go by marshrutka, shared taxi, private car or fly. Below is a comparison, and the form gets you drivers' prices for a private car.",
+        "rtQ1": "What is the fastest way from Bishkek to Karakol?",
+        "rtA1": "By plane — about an hour in the air, but flights are not daily. By car — about 6 hours along the north shore without changes.",
+        "rtQ2": "What is the cheapest way from Bishkek to Karakol?",
+        "rtA2": "A marshrutka from the new bus station — about 500–600 som per seat. A private car for 3–4 people costs not much more when the price is split.",
+        "rtQ3": "How much is a taxi from Bishkek to Karakol?",
+        "rtA3": "Drivers name the price per car — send a request with the date and number of passengers, offers come within a few hours. No commission: you pay the driver directly.",
+        "rtQ4": "How much is a flight from Bishkek to Karakol?",
+        "rtA4": "Subsidized Asman Airlines flights sold for about 4,000 som one way in 2026. The schedule changes with the season — check the airline's website."
+      },
+      "samolet-bishkek-karakol": {
+        "title": "Bishkek — Karakol flight: ticket price, schedule, airport transfer | Issykkul.Biz",
+        "desc": "Flights Bishkek — Karakol and Karakol — Bishkek: about 4,000 som, subsidized Asman Airlines flights, about an hour in the air. Transfer from Karakol airport to your hotel or the ski base.",
+        "rtH1": "Flights Bishkek — Karakol",
+        "rtLead": "Subsidized Asman Airlines flights connect Bishkek and Karakol: about an hour in the air, a ticket costs about 4,000 som one way. Flights are not daily — if the dates do not suit you, drivers can take you by car in 6 hours.",
+        "rtQ1": "How much is a Bishkek — Karakol plane ticket?",
+        "rtA1": "In 2026 the subsidized fare was about 4,000 som one way (up to 4,600 som before). Check the current price on the airline's website or with agencies.",
+        "rtQ2": "How much is a Karakol — Bishkek flight?",
+        "rtA2": "The return flight costs the same — about 4,000 som one way at the subsidized fare. Tickets for holidays and weekends sell out fast.",
+        "rtQ3": "How often do planes fly Bishkek — Karakol?",
+        "rtA3": "The schedule changes with the season: in winter 2026 there were up to four flights a week (Tue, Thu, Fri, Sun), later on Fridays and Sundays. Check the schedule with Asman Airlines before your trip.",
+        "rtQ4": "How do I get from Karakol airport to my hotel or the ski base?",
+        "rtA4": "Send a transfer request with your flight number in the comment — the driver meets you at the airport and takes you to your hotel in Karakol or to the ski base. If the flight is cancelled, the same driver can take you from Bishkek by car."
       }
-    }
+    },
+    "rtFlight": "in the air"
   },
   "search": {
     "title": "Search",

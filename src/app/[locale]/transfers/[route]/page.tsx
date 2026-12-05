@@ -57,7 +57,7 @@ export default async function RoutePage({ params }: P) {
           <p className="tr-lead">{c("rtLead")}</p>
           <div className="tr-badges">
             <span><b>{r.km} км</b> {t("rtDistance")}</span>
-            <span><b>~{r.hours} ч</b> {t("rtTime")}</span>
+            <span><b>~{r.hours} ч</b> {r.air ? t("rtFlight") : t("rtTime")}</span>
             <span><b>0%</b> {t("noCommission")}</span>
             <span>{t("payDriver")}</span>
           </div>
