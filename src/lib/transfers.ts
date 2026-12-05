@@ -79,5 +79,15 @@ export const TRANSFER_ROUTES: TransferRoute[] = [
 ];
 export const routeBySlug = (slug: string) => TRANSFER_ROUTES.find((r) => r.slug === slug);
 
+/** "How to get there" articles get the transfer request form; the start point is prefilled:
+ * Kazakhstan cities come via Almaty, the rest (Russia etc.) fly into Manas, the Bishkek article starts in Bishkek. */
+const VIA_ALMATY = ["almaty", "karaganda", "petropavlovsk", "ust-kamenogorsk", "pavlodar", "astana", "shimkent", "taraz", "chimbulak"];
+export function articleTransferFrom(path: string): string | null {
+  const m = path.match(/^\/guide\/kak-dobratsya\/([^/]+)$/);
+  if (!m) return null;
+  if (m[1] === "kak-doehat-ot-bishkeka-do-ozera-issyk-kul") return "Бишкек";
+  return VIA_ALMATY.some((c) => m[1].startsWith(c)) ? "Алматы" : "Аэропорт Манас (Бишкек)";
+}
+
 /** Telegram bot for notifications (supabase/migrations/0008_telegram.sql). */
 export const TG_BOT = "IssykkulBizBot";

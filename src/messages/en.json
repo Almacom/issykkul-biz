@@ -980,7 +980,10 @@
     "rtDriverTitle": "Are you a driver? Sign up and get orders",
     "rtDriverText": "Tourists post requests for {from} — {to} and all around Issyk-Kul. You name your own price, no commission.",
     "rtDriverFree": "Free until {date}.",
-    "rtDriverCta": "Become a driver"
+    "rtDriverCta": "Become a driver",
+    "artJump": "Book a transfer",
+    "artTitle": "Book a transfer to Issyk-Kul",
+    "artLead": "Send a request — drivers will send their prices, you pick the best one and agree directly. No commission."
   },
   "search": {
     "title": "Search",

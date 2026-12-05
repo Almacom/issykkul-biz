@@ -22,6 +22,8 @@ import { Scene } from "@/components/Scene";
 import { VILLAGE_XY } from "@/lib/geo";
 import { StayCard } from "@/components/StayCard";
 import { Reviews } from "@/components/Reviews";
+import { TransferRequestForm } from "@/components/TransferRequestForm";
+import { articleTransferFrom } from "@/lib/transfers";
 
 type P = { params: Promise<{ locale: Locale; path: string[] }> };
 
@@ -104,6 +106,7 @@ export default async function TextPage({ params }: P) {
   const { locale, path } = await params;
   setRequestLocale(locale);
   const p = "/" + path.map(decodeURIComponent).join("/");
+  const trFrom = articleTransferFrom(p);
   const t = await getTranslations();
   // /otzyvy/2, /otzyvy/3… are pages of the reviews list
   const reviewsPageNo = Number(p.match(/^\/otzyvy\/(\d+)$/)?.[1] ?? (p === "/otzyvy" ? 1 : 0));
@@ -181,6 +184,7 @@ export default async function TextPage({ params }: P) {
           </p>
         )}
         {locale !== "ru" && article && !article.translated && !isSectionIndex && <div className="notice">{t("guide.ruOnly")}</div>}
+        {trFrom !== null && <p style={{ margin: "0 0 22px" }}><a className="btn" href="#transfer">🚖 {t("tr.artJump")}</a></p>}
 
         {isGuideRoot && (
           <div style={{ display: "grid", gap: 34 }}>
@@ -248,6 +252,13 @@ export default async function TextPage({ params }: P) {
             )}
             {p === "/guide/pogoda-na-issyk-kule" && <WeatherWidget />}
             {article.html && !landing?.ownText && <ArticleBody html={cardsSection ? sectionIntro(article.html) : article.html} />}
+            {trFrom !== null && (
+              <div id="transfer" className="tr-box" style={{ scrollMarginTop: 90 }}>
+                <h2 style={{ fontSize: 24, margin: "0 0 6px" }}>{t("tr.artTitle")}</h2>
+                <p className="muted" style={{ margin: "0 0 14px" }}>{t("tr.artLead")}</p>
+                <TransferRequestForm initialFrom={trFrom} />
+              </div>
+            )}
             {p === "/o-nas" && (
               <Testimonials
                 items={await getTestimonials()}
