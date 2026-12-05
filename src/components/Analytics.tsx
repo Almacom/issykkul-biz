@@ -42,6 +42,18 @@ export function Analytics() {
 
   return (
     <>
+      {/* Travelpayouts (affiliate links / widgets, account 22950): every public page; not loaded on private pages
+          (dashboards, sign-in, trip links) so a third-party script never runs where names, phones and e-mails are */}
+      <Script id="tp-init" strategy="afterInteractive" data-cmp-ab="2">{`
+        (function(){
+          if (${LOCAL.toString()}.test(location.hostname) || ${PRIVATE.toString()}.test(location.pathname)) return;
+          var script = document.createElement("script");
+          script.async = 1;
+          script.setAttribute("data-cmp-ab", "2");
+          script.src = "https://emrldtp.cc/MjI5NTA.js?t=22950";
+          document.head.appendChild(script);
+        })();
+      `}</Script>
       <Script id="metrika-init" strategy="afterInteractive">{`
         (function(){
           if (${LOCAL.toString()}.test(location.hostname)) return;
