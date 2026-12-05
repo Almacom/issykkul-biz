@@ -52,17 +52,19 @@ export default async function RoutePage({ params }: P) {
     <>
       <section className="block tr-hero">
         <div className="wrap">
-          <p className="muted small" style={{ margin: "0 0 8px" }}><Link href="/transfers">{t("rtBack")}</Link> / {from} — {to}</p>
+          <p className="muted small" style={{ margin: "0 0 8px" }}><Link href="/transfers">{t("rtBack")}</Link> / {r.custom ? c("rtH1") : `${from} — ${to}`}</p>
           <h1 className="tr-h1">{c("rtH1")}</h1>
           <p className="tr-lead">{c("rtLead")}</p>
-          <div className="tr-badges">
-            <span><b>{r.km} км</b> {t("rtDistance")}</span>
-            <span><b>~{r.hours} ч</b> {r.air ? t("rtFlight") : t("rtTime")}</span>
-            <span><b>0%</b> {t("noCommission")}</span>
-            <span>{t("payDriver")}</span>
-          </div>
+          {!r.noBadges && (
+            <div className="tr-badges">
+              <span><b>{r.km} км</b> {t("rtDistance")}</span>
+              <span><b>~{r.hours} ч</b> {r.air ? t("rtFlight") : t("rtTime")}</span>
+              <span><b>0%</b> {t("noCommission")}</span>
+              <span>{t("payDriver")}</span>
+            </div>
+          )}
           <div id="request" className="tr-box">
-            <TransferRequestForm initialFrom={r.from} initialTo={r.to} />
+            <TransferRequestForm initialFrom={r.formFrom ?? r.from} initialTo={r.formTo ?? r.to} />
           </div>
         </div>
       </section>
