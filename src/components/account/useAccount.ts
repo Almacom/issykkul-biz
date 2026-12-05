@@ -11,22 +11,32 @@ export function useAccount() {
 
   const loadProfile = useCallback(async (s: Session | null) => {
     if (!s) { setProfile(null); return; }
-    const { data } = await supabase().from("profiles").select("*").eq("id", s.user.id).maybeSingle();
-    setProfile((data as Profile) ?? null);
+    try {
+      const { data } = await supabase().from("profiles").select("*").eq("id", s.user.id).maybeSingle();
+      setProfile((data as Profile) ?? null);
+    } catch { setProfile(null); }
   }, []);
 
   useEffect(() => {
     const sb = supabase();
-    sb.auth.getSession().then(async ({ data }) => {
-      setSession(data.session);
-      await loadProfile(data.session);
-      setLoading(false);
-    });
+    let alive = true;
+    // never leave the page on «…»: if the stored session cannot be read (slow network, in-app browser), show the page anyway
+    const giveUp = setTimeout(() => { if (alive) setLoading(false); }, 8000);
+    sb.auth.getSession()
+      .then(async ({ data }) => {
+        if (!alive) return;
+        setSession(data.session);
+        await loadProfile(data.session);
+      })
+      .catch(() => {})
+      .finally(() => { clearTimeout(giveUp); if (alive) setLoading(false); });
+    // Supabase runs this callback while it holds its auth lock: calling Supabase inside it directly deadlocks
+    // (sign-in hangs on «…»), so the profile is loaded right after the callback returns.
     const { data: sub } = sb.auth.onAuthStateChange((_e, s) => {
       setSession(s);
-      loadProfile(s);
+      setTimeout(() => { if (alive) loadProfile(s); }, 0);
     });
-    return () => sub.subscription.unsubscribe();
+    return () => { alive = false; clearTimeout(giveUp); sub.subscription.unsubscribe(); };
   }, [loadProfile]);
 
   return { session, profile, loading, reloadProfile: () => loadProfile(session) };
