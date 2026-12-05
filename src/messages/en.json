@@ -974,7 +974,8 @@
       "bishkek-ala-too-resort": "Ala-Too Resort ski area is in the Jyrgalan valley, about 60 km beyond Karakol. From Bishkek the road follows the north shore of Issyk-Kul via Cholpon-Ata and Karakol — about 460 km, 7–7.5 hours. In winter the last stretch is in the mountains: you need a car with winter tyres. Mention the number of skis or snowboards.",
       "ala-too-resort-bishkek": "From Ala-Too Resort to Bishkek it is about 460 km via Karakol and the north shore, 7–7.5 hours. Leave in the morning: it gets dark early in winter, and the mountain stretch to Karakol is easier in daylight. If you are flying from Manas, allow extra time.",
       "bishkek-gornolyzhnaya-baza": "The Karakol ski base is in the gorge above the town of Karakol, at around 2,300 m. From Bishkek it is about 410 km along the north shore via Cholpon-Ata, roughly 6.5 hours. The last 12 km are a mountain road: in winter you need a car with winter tyres, ideally 4WD. Many go straight to the slopes and stay in Karakol: add the address in the comment.",
-      "gornolyzhnaya-baza-bishkek": "From the Karakol ski base to Bishkek it is about 410 km, roughly 6.5 hours: first down to Karakol, then along the north shore via Cholpon-Ata. Leave in the morning or early afternoon to drive the mountain road in daylight. Mention the number of skis and snowboards — you need a car with room for gear."
+      "gornolyzhnaya-baza-bishkek": "From the Karakol ski base to Bishkek it is about 410 km, roughly 6.5 hours: first down to Karakol, then along the north shore via Cholpon-Ata. Leave in the morning or early afternoon to drive the mountain road in daylight. Mention the number of skis and snowboards — you need a car with room for gear.",
+      "poputka-bishkek-karakol": "There are three ways from Bishkek to Karakol. A marshrutka or bus from the new bus station is the cheapest, but with stops and on a schedule. A shared taxi from the same station leaves when the car is full. A private car booked here goes when it suits you, door to door, with luggage, skis or child seats; the price per car can be split among the group. Agree on stops, for example in Cholpon-Ata or at viewpoints, with the driver."
     },
     "driverFree": "🎁 Sending prices is free until {date}. The Driver plan will be needed later.",
     "rtDriverTitle": "Are you a driver? Sign up and get orders",
@@ -983,7 +984,23 @@
     "rtDriverCta": "Become a driver",
     "artJump": "Book a transfer",
     "artTitle": "Book a transfer to Issyk-Kul",
-    "artLead": "Send a request — drivers will send their prices, you pick the best one and agree directly. No commission."
+    "artLead": "Send a request — drivers will send their prices, you pick the best one and agree directly. No commission.",
+    "rtCustom": {
+      "poputka-bishkek-karakol": {
+        "title": "Bishkek — Karakol shared ride: prices, where cars leave, private car | Issykkul.Biz",
+        "desc": "How to get from Bishkek to Karakol: shared taxi, marshrutka or a private car. Travel time, where cars leave from, prices. Send a request — drivers will send their prices, no commission.",
+        "rtH1": "Shared ride Bishkek — Karakol",
+        "rtLead": "About 400 km and 6 hours along the north shore of Issyk-Kul. Instead of looking for a shared taxi at the bus station, send a request: drivers going to Karakol will send their prices, you pick one and agree directly on WhatsApp.",
+        "rtQ1": "How much is a shared ride from Bishkek to Karakol?",
+        "rtA1": "A seat in a shared taxi depends on the season and the driver; a marshrutka costs about 500–600 som. Drivers send the price for a whole car in reply to your request — easy to split among passengers.",
+        "rtQ2": "Where do shared taxis and marshrutkas to Karakol leave from?",
+        "rtA2": "Marshrutkas and cars to Issyk-Kul leave from Bishkek's new bus station at the crossing of the ring road and Alma-Atinskaya street. Cars leave when full, so come in the morning. A driver booked by request picks you up at any address or at the airport.",
+        "rtQ3": "How long is the trip from Bishkek to Karakol?",
+        "rtA3": "About 400 km along the north shore via Balykchy and Cholpon-Ata — roughly 6 hours by car. A marshrutka takes longer because of stops.",
+        "rtQ4": "Can I travel with other passengers?",
+        "rtA4": "Yes. If you travel alone or as a couple, write «happy to share the ride» in the request comment — the driver may offer a seat. For a group, a whole car is better value."
+      }
+    }
   },
   "search": {
     "title": "Search",

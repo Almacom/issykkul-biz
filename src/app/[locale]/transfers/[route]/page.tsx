@@ -27,8 +27,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const v = { from: placeLabel(r.from, locale), to: placeLabel(r.to, locale), km: r.km, h: r.hours };
   const path = `/transfers/${r.slug}`;
   return {
-    title: { absolute: t("rtTitle", v) },
-    description: t("rtDesc", v),
+    title: { absolute: r.custom ? t(`rtCustom.${r.slug}.title`) : t("rtTitle", v) },
+    description: r.custom ? t(`rtCustom.${r.slug}.desc`) : t("rtDesc", v),
     alternates: { canonical: lp(locale, path), languages: { ru: path, en: lp("en", path), ky: lp("ky", path), "x-default": path } },
   };
 }
@@ -43,16 +43,18 @@ export default async function RoutePage({ params }: P) {
   const v = { from, to, km: r.km, h: r.hours };
   const [stays, villages] = await Promise.all([getStayIndex(), getVillages()]);
   const near = r.village ? stays.filter((s) => s.village === r.village).sort((a, b) => Number(!!b.photo) - Number(!!a.photo)).slice(0, 6) : [];
-  const others = TRANSFER_ROUTES.filter((x) => x.slug !== r.slug && (x.from === r.from || x.to === r.to || x.from === r.to)).slice(0, 8);
-  const faq = [1, 2, 3, 4].map((i) => ({ q: t(`rtQ${i}`, v), a: t(`rtA${i}`, v) }));
+  const others = TRANSFER_ROUTES.filter((x) => !x.custom && x.slug !== r.slug && (x.from === r.from || x.to === r.to || x.from === r.to)).slice(0, 8);
+  // keyword pages (custom) have their own H1, lead and FAQ
+  const c = (k: string) => (r.custom ? t(`rtCustom.${r.slug}.${k}`) : t(k, v));
+  const faq = [1, 2, 3, 4].map((i) => ({ q: c(`rtQ${i}`), a: c(`rtA${i}`) }));
 
   return (
     <>
       <section className="block tr-hero">
         <div className="wrap">
           <p className="muted small" style={{ margin: "0 0 8px" }}><Link href="/transfers">{t("rtBack")}</Link> / {from} — {to}</p>
-          <h1 className="tr-h1">{t("rtH1", v)}</h1>
-          <p className="tr-lead">{t("rtLead", v)}</p>
+          <h1 className="tr-h1">{c("rtH1")}</h1>
+          <p className="tr-lead">{c("rtLead")}</p>
           <div className="tr-badges">
             <span><b>{r.km} км</b> {t("rtDistance")}</span>
             <span><b>~{r.hours} ч</b> {t("rtTime")}</span>

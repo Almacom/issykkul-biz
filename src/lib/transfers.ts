@@ -46,7 +46,8 @@ export const placeCanonical = (label: string) => {
  * approximate distance and driving time (a guide; prices come from drivers), the destination village for stays,
  * and a note in src/messages (tr.rtNote.<slug>). Four slugs are the old site's transfer pages (kept for search).
  */
-export interface TransferRoute { slug: string; from: string; to: string; km: number; hours: string; village?: string }
+/** custom: a keyword page (e.g. «попутка») with its own title, H1, lead and FAQ in tr.rtCustom.<slug>; not listed among routes. */
+export interface TransferRoute { slug: string; from: string; to: string; km: number; hours: string; village?: string; custom?: boolean }
 export const TRANSFER_ROUTES: TransferRoute[] = [
   { slug: "aeroport-manas-issyk-kul", from: "Аэропорт Манас (Бишкек)", to: "Чолпон-Ата", km: 270, hours: "3.5–4", village: "cholpon-ata" },
   { slug: "aeroport-manas-bosteri", from: "Аэропорт Манас (Бишкек)", to: "Бостери", km: 280, hours: "3.5–4", village: "bosteri" },
@@ -71,6 +72,7 @@ export const TRANSFER_ROUTES: TransferRoute[] = [
   { slug: "ala-too-resort-karakol", from: "Ала-Тоо Резорт (Жыргалан)", to: "Каракол", km: 60, hours: "1–1.5", village: "karakol" },
   { slug: "karakol-gornolyzhnaya-baza", from: "Каракол", to: "Каракол (горнолыжная база)", km: 12, hours: "0.5" },
   { slug: "gornolyzhnaya-baza-karakol", from: "Каракол (горнолыжная база)", to: "Каракол", km: 12, hours: "0.5", village: "karakol" },
+  { slug: "poputka-bishkek-karakol", from: "Бишкек", to: "Каракол", km: 400, hours: "6", village: "karakol", custom: true },
   { slug: "karakol-bishkek", from: "Каракол", to: "Бишкек", km: 400, hours: "6" },
   { slug: "bishkek-ala-too-resort", from: "Бишкек", to: "Ала-Тоо Резорт (Жыргалан)", km: 460, hours: "7–7.5" },
   { slug: "ala-too-resort-bishkek", from: "Ала-Тоо Резорт (Жыргалан)", to: "Бишкек", km: 460, hours: "7–7.5" },
