@@ -71,6 +71,11 @@ export const TRANSFER_ROUTES: TransferRoute[] = [
   { slug: "ala-too-resort-karakol", from: "Ала-Тоо Резорт (Жыргалан)", to: "Каракол", km: 60, hours: "1–1.5", village: "karakol" },
   { slug: "karakol-gornolyzhnaya-baza", from: "Каракол", to: "Каракол (горнолыжная база)", km: 12, hours: "0.5" },
   { slug: "gornolyzhnaya-baza-karakol", from: "Каракол (горнолыжная база)", to: "Каракол", km: 12, hours: "0.5", village: "karakol" },
+  { slug: "karakol-bishkek", from: "Каракол", to: "Бишкек", km: 400, hours: "6" },
+  { slug: "bishkek-ala-too-resort", from: "Бишкек", to: "Ала-Тоо Резорт (Жыргалан)", km: 460, hours: "7–7.5" },
+  { slug: "ala-too-resort-bishkek", from: "Ала-Тоо Резорт (Жыргалан)", to: "Бишкек", km: 460, hours: "7–7.5" },
+  { slug: "bishkek-gornolyzhnaya-baza", from: "Бишкек", to: "Каракол (горнолыжная база)", km: 410, hours: "6.5" },
+  { slug: "gornolyzhnaya-baza-bishkek", from: "Каракол (горнолыжная база)", to: "Бишкек", km: 410, hours: "6.5" },
 ];
 export const routeBySlug = (slug: string) => TRANSFER_ROUTES.find((r) => r.slug === slug);
 
