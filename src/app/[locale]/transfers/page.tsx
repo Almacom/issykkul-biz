@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
+import { driverFreeLabel, driverFreeNow } from "@/lib/data";
 import { getArticleIndex } from "@/lib/content";
 import { TRANSFER_ROUTES, placeLabel } from "@/lib/transfers";
 import { TransferRequestForm } from "@/components/TransferRequestForm";
@@ -72,11 +73,11 @@ export default async function TransfersPage({ params }: { params: Promise<{ loca
           <div className="cta">
             <div>
               <h2>{t("driversTitle")}</h2>
-              <p>{t("driversLead")}</p>
+              <p>{t("driversLead")}{driverFreeNow() && <> <b>{t("rtDriverFree", { date: driverFreeLabel(locale) })}</b></>}</p>
             </div>
             <div className="acc-actions">
               <Link className="btn sand" href="/become-driver">{t("driversJoin")}</Link>
-              <Link className="btn ghost" href="/pricing" style={{ color: "inherit", borderColor: "currentColor" }}>{t("driversPlan")}</Link>
+              <Link className="btn ghost" href="/become-driver#plan" style={{ color: "inherit", borderColor: "currentColor" }}>{t("driversPlan")}</Link>
             </div>
           </div>
         </div>

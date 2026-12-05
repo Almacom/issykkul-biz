@@ -85,7 +85,7 @@ export function DriverRequests({ listing, tgOn }: { listing: Listing; tgOn: bool
       {free && listing.status === "published" && <div className="notice">{t("driverFree", { date: driverFreeLabel(locale) })}</div>}
       {!active && (
         <div className="notice">
-          {listing.status !== "published" ? t("driverPending") : t("driverNoPlan")} <Link href="/pricing">{t("driversPlan")}</Link>
+          {listing.status !== "published" ? t("driverPending") : t("driverNoPlan")} <Link href="/become-driver#plan">{t("driversPlan")}</Link>
         </div>
       )}
       <div className="sub-nav">
