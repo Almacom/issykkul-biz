@@ -708,7 +708,11 @@
     "fExtAdd": "+ Добавить рейтинг",
     "tgAdminConnect": "Получать заявки в Telegram",
     "tgAdminOn": "Telegram подключён",
-    "tgAdminHint": "Каждая новая заявка на трансфер с WhatsApp туриста придёт вам в бот @IssykkulBizBot."
+    "tgAdminHint": "Каждая новая заявка на трансфер с WhatsApp туриста придёт вам в бот @IssykkulBizBot.",
+    "drvTgLink": "Ссылка Telegram",
+    "drvTgHint": "Откроет WhatsApp водителя с готовым сообщением: ссылка подключает его к боту заявок",
+    "drvTgCopied": "Сообщение скопировано, отправьте его водителю:",
+    "drvTgMsg": "Здравствуйте! Чтобы получать заявки на трансфер от Issykkul.Biz в Telegram, нажмите на ссылку и затем «Старт» (Start):\n{link}"
   },
   "currency": {
     "label": "Валюта",

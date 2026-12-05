@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { supabase, type Claim, type Listing, type ListingPlan, type ListingStatus } from "@/lib/supabase";
 import { PLAN_PRICES, formatSom } from "@/lib/data";
 import { listingPhotoUrl } from "@/lib/drivers";
+import { TG_BOT } from "@/lib/transfers";
 import { useAccount } from "./useAccount";
 import { ListingEditor } from "./ListingEditor";
 import { PagesAdmin } from "./PagesAdmin";
@@ -445,6 +446,16 @@ function AllDrivers({ onChange }: { onChange: () => void }) {
     const { error } = await supabase().from("listings").update({ status }).eq("id", r.id);
     if (error) alert(error.message); else { load(); onChange(); }
   }
+  /** Telegram link for a driver who has not connected the bot: sent to the driver's WhatsApp, or copied. */
+  async function tgLink(r: DriverRow) {
+    const { data, error } = await supabase().rpc("admin_tg_link_for", { p_listing: r.id });
+    if (error || !data) { alert(error?.message ?? "error"); return; }
+    const link = `https://t.me/${TG_BOT}?start=d${data}`;
+    const msg = t("drvTgMsg", { link });
+    const wa = (r.whatsapp || r.owner_phone || "").replace(/\D/g, "");
+    if (wa) window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, "_blank");
+    else { try { await navigator.clipboard.writeText(msg); } catch {} alert(`${t("drvTgCopied")}\n\n${msg}`); }
+  }
   const s = q.trim().toLowerCase();
   const shown = (rows ?? []).filter((r) => !s || [r.name, r.email, r.whatsapp, r.data?.car, r.data?.plate].some((x) => x?.toLowerCase().includes(s)));
   const today = new Date().toISOString().slice(0, 10);
@@ -483,6 +494,7 @@ function AllDrivers({ onChange }: { onChange: () => void }) {
             <div className="acc-actions" style={{ flexDirection: "column", alignItems: "stretch" }}>
               {r.status !== "published" && <button className="btn sm" onClick={() => setStatus(r, "published")}>{t("publish")}</button>}
               {r.status !== "hidden" && <button className="btn sm ghost" onClick={() => setStatus(r, "hidden")}>{t("hide")}</button>}
+              {!r.tg && (r.email || r.owner) && <button className="btn sm tg" onClick={() => tgLink(r)} title={t("drvTgHint")}>{t("drvTgLink")}</button>}
               <button className="btn sm ghost" onClick={() => setMore(more === r.id ? null : r.id)}>{more === r.id ? t("close") : t("drvMore")}</button>
             </div>
           </div>

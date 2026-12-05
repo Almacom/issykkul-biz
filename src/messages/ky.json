@@ -708,7 +708,11 @@
     "fExtAdd": "+ Рейтинг кошуу",
     "tgAdminConnect": "Арыздарды Telegram'да алуу",
     "tgAdminOn": "Telegram туташты",
-    "tgAdminHint": "Туристтин WhatsApp'ы менен ар бир жаңы трансфер арызы @IssykkulBizBot ботуна келет."
+    "tgAdminHint": "Туристтин WhatsApp'ы менен ар бир жаңы трансфер арызы @IssykkulBizBot ботуна келет.",
+    "drvTgLink": "Telegram шилтемеси",
+    "drvTgHint": "Айдоочунун WhatsApp'ын даяр билдирүү менен ачат: шилтеме аны буйрутмалар ботуна туташтырат",
+    "drvTgCopied": "Билдирүү көчүрүлдү, айдоочуга жөнөтүңүз:",
+    "drvTgMsg": "Саламатсызбы! Issykkul.Biz трансфер буйрутмаларын Telegram'да алуу үчүн шилтемени ачып, «Старт» (Start) басыңыз:\n{link}"
   },
   "currency": {
     "label": "Валюта",

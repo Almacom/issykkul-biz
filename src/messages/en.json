@@ -708,7 +708,11 @@
     "fExtAdd": "+ Add a rating",
     "tgAdminConnect": "Get requests in Telegram",
     "tgAdminOn": "Telegram connected",
-    "tgAdminHint": "Every new transfer request with the tourist's WhatsApp will come to you in @IssykkulBizBot."
+    "tgAdminHint": "Every new transfer request with the tourist's WhatsApp will come to you in @IssykkulBizBot.",
+    "drvTgLink": "Telegram link",
+    "drvTgHint": "Opens the driver's WhatsApp with a ready message: the link connects them to the requests bot",
+    "drvTgCopied": "Message copied, send it to the driver:",
+    "drvTgMsg": "Hello! To get Issykkul.Biz transfer requests in Telegram, open this link and press Start:\n{link}"
   },
   "currency": {
     "label": "Currency",
