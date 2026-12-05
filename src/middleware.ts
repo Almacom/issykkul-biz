@@ -38,8 +38,8 @@ function legacy(req: NextRequest): NextResponse | null {
   const withQuery = lower + q;
   const key = withQuery in MAP ? withQuery : lower in MAP ? lower : null;
   if (key === null) {
-    // unknown old page: send to the home page rather than a dead end
-    return lower.includes(".aspx") ? permanent(req, "/") : null;
+    // unknown old page: a real 404 (a redirect to the home page is a "soft 404" for Yandex and Google)
+    return null;
   }
   const target = MAP[key];
   if (target === null) return new NextResponse(GONE_HTML, { status: 410, headers: { "content-type": "text/html; charset=utf-8" } });
