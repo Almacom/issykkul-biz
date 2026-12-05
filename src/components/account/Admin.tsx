@@ -6,6 +6,7 @@ import { supabase, type Claim, type Listing, type ListingPlan, type ListingStatu
 import { PLAN_PRICES, formatSom } from "@/lib/data";
 import { listingPhotoUrl } from "@/lib/drivers";
 import { TG_BOT } from "@/lib/transfers";
+import { ReportsAdmin } from "./ReportsAdmin";
 import { useAccount } from "./useAccount";
 import { ListingEditor } from "./ListingEditor";
 import { PagesAdmin } from "./PagesAdmin";
@@ -16,8 +17,8 @@ import { InquiriesList } from "./InquiriesList";
 import { PaymentsAdmin } from "./PaymentsAdmin";
 import { RebuildButton } from "./RebuildButton";
 
-type Tab = "stats" | "claims" | "pending" | "drivers" | "payments" | "reviews" | "inquiries" | "transfers" | "all" | "admins" | "pages";
-const TABS: Tab[] = ["all", "stats", "pages", "claims", "pending", "drivers", "payments", "reviews", "inquiries", "transfers", "admins"];
+type Tab = "stats" | "reports" | "claims" | "pending" | "drivers" | "payments" | "reviews" | "inquiries" | "transfers" | "all" | "admins" | "pages";
+const TABS: Tab[] = ["all", "stats", "pages", "claims", "pending", "drivers", "payments", "reviews", "inquiries", "transfers", "reports", "admins"];
 
 
 export function Admin() {
@@ -40,7 +41,7 @@ export function Admin() {
   const [drvMode, setDrvMode] = useState<"new" | "all">("new");
   const [pending, setPending] = useState<Listing[]>([]);
   const [revs, setRevs] = useState<PendingReview[]>([]);
-  const [counts, setCounts] = useState({ all: 0, pages: 0, admins: 0, reviews: 0, trOpen: 0, trAll: 0, inqNew: 0, inqAll: 0, pay: 0, drivers: 0 });
+  const [counts, setCounts] = useState({ all: 0, pages: 0, admins: 0, reviews: 0, trOpen: 0, trAll: 0, inqNew: 0, inqAll: 0, pay: 0, drivers: 0, repNew: 0 });
 
   const load = useCallback(async () => {
     const sb = supabase();
@@ -51,7 +52,7 @@ export function Admin() {
     ]);
     setRevs((rs as PendingReview[]) ?? []);
     // numbers for the other tabs
-    const [all, admins, newPages, newReviews, idx, stays, trOpen, trAll, inqNew, inqAll, pay, drivers] = await Promise.all([
+    const [all, admins, newPages, newReviews, idx, stays, trOpen, trAll, inqNew, inqAll, pay, drivers, reps] = await Promise.all([
       sb.from("listings").select("id", { count: "exact", head: true }),
       sb.from("admin_emails").select("email", { count: "exact", head: true }),
       sb.from("page_overrides").select("path", { count: "exact", head: true }).eq("is_new", true),
@@ -64,11 +65,13 @@ export function Admin() {
       sb.from("inquiries").select("id", { count: "exact", head: true }),
       sb.from("plan_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
       sb.from("listings").select("id", { count: "exact", head: true }).eq("kind", "driver").neq("status", "pending"),
+      sb.rpc("admin_reports"),
     ]);
     setCounts({
       all: all.count ?? 0, admins: admins.count ?? 0, pages: idx.length + (newPages.count ?? 0),
       reviews: stays.reduce((n, x) => n + (x.reviewCount || 0), 0) + (newReviews.count ?? 0),
       trOpen: trOpen.count ?? 0, trAll: trAll.count ?? 0, inqNew: inqNew.count ?? 0, inqAll: inqAll.count ?? 0, pay: pay.count ?? 0, drivers: drivers.count ?? 0,
+      repNew: ((reps.data as { status: string }[] | null) ?? []).filter((x) => x.status === "new").length,
     });
     setClaims((cs as Claim[]) ?? []);
     setPending((ps as Listing[]) ?? []);
@@ -124,11 +127,14 @@ export function Admin() {
         <button className={tab === "reviews" ? "on" : ""} onClick={() => setTab("reviews")}>{t("tabReviews")} ({revs.length ? `${revs.length} / ` : ""}{counts.reviews.toLocaleString("ru-RU")})</button>
         <button className={tab === "inquiries" ? "on" : ""} onClick={() => setTab("inquiries")}>{t("tabInquiries")} ({counts.inqNew ? `${counts.inqNew} / ` : ""}{counts.inqAll})</button>
         <button className={tab === "transfers" ? "on" : ""} onClick={() => setTab("transfers")}>{t("tabTransfers")} ({counts.trOpen ? `${counts.trOpen} / ` : ""}{counts.trAll})</button>
+        <button className={tab === "reports" ? "on" : ""} onClick={() => setTab("reports")}>{t("tabReports")}{counts.repNew ? ` (${counts.repNew})` : ""}</button>
         <button className={tab === "all" ? "on" : ""} onClick={() => setTab("all")}>{t("tabAll")} ({counts.all})</button>
         <button className={tab === "stats" ? "on" : ""} onClick={() => setTab("stats")}>{t("tabStats")}</button>
         <button className={tab === "pages" ? "on" : ""} onClick={() => setTab("pages")}>{t("tabPages")} ({counts.pages})</button>
         {isSuper && <button className={tab === "admins" ? "on" : ""} onClick={() => setTab("admins")}>{t("tabAdmins")} ({counts.admins})</button>}
       </div>
+
+      {tab === "reports" && <ReportsAdmin onChange={load} />}
 
       {tab === "claims" && (
         <section className="acc-sec">

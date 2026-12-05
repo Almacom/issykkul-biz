@@ -10,6 +10,7 @@ import { useAccount } from "./account/useAccount";
 import { StarPicker, Stars } from "./Stars";
 import { listingPhotoUrl } from "@/lib/drivers";
 import { useMoney } from "./Currency";
+import { ReportForm } from "./ReportForm";
 
 interface Offer {
   id: number; price: number; note: string | null; created_at: string; driver: string;
@@ -22,6 +23,7 @@ interface Trip {
   code: string; from: string; to: string; date: string; time: string | null; passengers: number; note: string | null;
   name: string; status: "open" | "chosen" | "completed" | "cancelled"; chosen: number | null; offers: Offer[];
   can_rate?: boolean; mine?: boolean; guest?: boolean; my_rating?: { rating: number; text: string | null } | null;
+  can_rechoose?: boolean; my_report?: string | null;
 }
 
 /** Calls go with the visitor's session: only the request's own tourist (or an admin) gets it back. */
@@ -35,6 +37,7 @@ async function rpc<T>(fn: string, body: object): Promise<T> {
 /** The tourist's request page (/transfers/trip?t=TOKEN): offers cheapest first, choose a driver, see their contacts. */
 export function TripView() {
   const t = useTranslations("tr");
+  const ts = useTranslations("trust");
   const locale = useLocale();
   const money = useMoney();
   const token = useSearchParams().get("t") ?? "";
@@ -65,9 +68,9 @@ export function TripView() {
   }, [load, authLoading, session]);
 
   async function choose(id: number) {
-    if (!confirm(t("chooseConfirm"))) return;
+    if (!confirm(trip?.chosen ? ts("switchConfirm") : t("chooseConfirm"))) return;
     setBusy(true);
-    await rpc("choose_transfer_offer", { p_token: token, p_offer: id }).catch(() => {});
+    await rpc("choose_transfer_offer", { p_token: token, p_offer: id }).catch((e: Error) => { if (e.message.includes("choice_limit")) alert(ts("choiceLimit")); });
     await load();
     setBusy(false);
   }
@@ -112,11 +115,26 @@ export function TripView() {
           <p className="trip-driver"><b>{chosen.driver}</b>{chosen.car ? ` · ${chosen.car}` : ""}{chosen.plate ? ` · ${chosen.plate}` : ""}
             {" "}<button type="button" className="linkbtn" onClick={() => setCar(chosen)}>{t("carDetails")}</button></p>
           <p className="muted">{t("payAtPickup", { price: money(chosen.price) })}</p>
-          <p className="muted small disclaimer">{t("disclaimerTourist")}</p>
           <div className="acc-actions">
             {chosen.whatsapp && <a className="btn wa" href={wa(chosen.whatsapp)} target="_blank" rel="noopener">{t("writeDriver")}</a>}
             {chosen.phone && !isAgencyNumber(chosen.phone) && <a className="btn ghost" href={`tel:${chosen.phone}`}>{chosen.phone}</a>}
           </div>
+          <div className="safety">
+            <b>🛡 {ts("safetyTitle")}</b>
+            <ul>
+              <li>{ts("safetyPrepay")}</li>
+              <li>{chosen.plate ? ts("safetyPlate", { plate: chosen.plate }) : ts("safetyPlateNo")}</li>
+              <li>{ts("safetyPrice", { price: money(chosen.price) })}</li>
+              <li>{ts("safetySite")}</li>
+            </ul>
+          </div>
+          <ReportForm title={ts("reportDriver")} current={trip.my_report}
+            reasons={["no_show", "other_car", "price_up", "prepay", "rude", "other"].map((v) => ({ value: v, label: ts(v === "no_show" ? "r.no_show_driver" : `r.${v}`) }))}
+            send={async (reason, text) => {
+              try { await rpc("report_driver", { p_token: token, p_reason: reason, p_text: text }); load(); return null; }
+              catch { return t("errSend"); }
+            }} />
+          <p className="muted small disclaimer">{t("disclaimerTourist")}</p>
         </div>
       )}
 
@@ -144,6 +162,7 @@ export function TripView() {
       <div>
         <h2 className="vsec">{t("offersTitle")} {trip.offers.length > 0 && <span className="muted">({trip.offers.length})</span>}</h2>
         {trip.offers.length === 0 && trip.status === "open" && <div className="notice">{t("waiting")}</div>}
+        {trip.offers.length > 0 && trip.status === "open" && <p className="muted small">🛡 {ts("safetyBefore")}</p>}
         <div className="offers">
           {trip.offers.map((o, i) => (
             <div key={o.id} className={`offer${o.id === trip.chosen ? " on" : ""}`}>
@@ -166,7 +185,7 @@ export function TripView() {
                 <span className="offer-more small">{t("carDetails")} →</span>
                 </span>
               </button>
-              {(trip.status === "open" || trip.status === "chosen") && o.id !== trip.chosen && (
+              {(trip.status === "open" || trip.status === "chosen") && o.id !== trip.chosen && trip.can_rechoose !== false && (
                 <button className="btn sm" disabled={busy} onClick={() => choose(o.id)}>{trip.chosen ? t("switchTo") : t("choose")}</button>
               )}
               {o.id === trip.chosen && <span className="tag st-published">{t("chosen")}</span>}
@@ -175,7 +194,7 @@ export function TripView() {
         </div>
       </div>
 
-      {car && <CarDialog o={car} chosen={car.id === trip.chosen} canChoose={(trip.status === "open" || trip.status === "chosen") && car.id !== trip.chosen} busy={busy}
+      {car && <CarDialog o={car} chosen={car.id === trip.chosen} canChoose={(trip.status === "open" || trip.status === "chosen") && car.id !== trip.chosen && trip.can_rechoose !== false} busy={busy}
         onChoose={async () => { await choose(car.id); setCar(null); }} onClose={() => setCar(null)} />}
 
       <div className="muted small">

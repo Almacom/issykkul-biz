@@ -6,18 +6,20 @@ import { supabase, type Listing } from "@/lib/supabase";
 import { TG_BOT, placeLabel } from "@/lib/transfers";
 import { driverFreeLabel, driverFreeNow } from "@/lib/data";
 import { StarPicker, Stars } from "../Stars";
+import { ReportForm } from "../ReportForm";
 
 type Rating = { avg: number | null; n: number };
 type Given = { rating: number; text: string | null } | null;
 
 interface OpenRequest {
   id: number; code: string; from: string; to: string; date: string; time: string | null; passengers: number;
-  note: string | null; offers: number; best: number | null; my_price: number | null; tourist_rating?: Rating | null;
+  note: string | null; offers: number; best: number | null; my_price: number | null; tourist_rating?: Rating | null; no_shows?: number;
 }
 interface MyOffer {
   id: number; price: number; code: string; from: string; to: string; date: string; time: string | null; passengers: number;
   status: Status; name: string | null; whatsapp: string | null; note: string | null; offers: number; best: number | null;
   request_id: number; can_complete?: boolean; tourist_rating?: Rating | null; my_rating?: Given; their_rating?: Given;
+  my_report?: string | null; no_shows?: number | null;
 }
 type Status = "waiting" | "won" | "completed" | "lost" | "cancelled" | "expired";
 const STATUSES: Status[] = ["waiting", "won", "completed", "lost", "cancelled", "expired"];
@@ -29,6 +31,8 @@ const day = (d: string) => new Date(d + "T00:00:00").toLocaleDateString("ru-RU",
 /** Driver dashboard: open transfer requests (send a price — paid "driver" plan required, free until DRIVER_FREE_UNTIL) and own offers. */
 export function DriverRequests({ listing, tgOn }: { listing: Listing; tgOn: boolean }) {
   const t = useTranslations("tr");
+  const ts = useTranslations("trust");
+  const today = new Date().toISOString().slice(0, 10);
   const locale = useLocale();
   const pl = (x: string) => placeLabel(x, locale);
   const [tab, setTab] = useState<"new" | "mine">("new");
@@ -60,7 +64,7 @@ export function DriverRequests({ listing, tgOn }: { listing: Listing; tgOn: bool
     const p = parseInt((price[r.id] ?? "").replace(/\D/g, ""), 10);
     if (!p) return;
     const { error } = await supabase().rpc("make_transfer_offer", { p_request: r.id, p_price: p, p_note: note[r.id] ?? "" });
-    setMsg({ ...msg, [r.id]: error ? (error.message.includes("plan_required") ? t("planRequired") : error.message.includes("closed") ? t("closed") : error.message) : t("sent") });
+    setMsg({ ...msg, [r.id]: error ? (error.message.includes("plan_required") ? t("planRequired") : error.message.includes("closed") ? t("closed") : error.message.includes("new_driver_limit") ? ts("newDriverLimit") : error.message.includes("blocked") ? ts("blockedDriver") : error.message) : t("sent") });
     if (!error) load();
   }
 
@@ -103,6 +107,7 @@ export function DriverRequests({ listing, tgOn }: { listing: Listing; tgOn: bool
               <h3>{pl(r.from)} → {pl(r.to)}</h3>
               <p className="muted">{day(r.date)}{r.time ? `, ${r.time}` : ""} · {t("paxN", { n: r.passengers })} · {r.code}</p>
               {r.note && <p className="acc-quote">{r.note}</p>}
+              {r.no_shows ? <p className="acc-error small" style={{ margin: "4px 0" }}>⚠️ {ts("noShowsWarn", { n: r.no_shows })}</p> : null}
               <p className="small" style={{ margin: "4px 0" }}>{t("touristRating")}: {r.tourist_rating?.n ? <Stars value={r.tourist_rating.avg} n={r.tourist_rating.n} /> : <span className="muted">{t("touristNew")}</span>}</p>
               <p className="muted small">{t("offersSoFar", { n: r.offers })}{r.best ? ` · ${t("bestSoFar", { price: fmt(r.best) })}` : ""}</p>
             </div>
@@ -145,7 +150,21 @@ export function DriverRequests({ listing, tgOn }: { listing: Listing; tgOn: bool
                 <b>{t("wonContact")}</b> {o.name} · <a href={`https://wa.me/${o.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener">WhatsApp {o.whatsapp}</a>
                 {o.tourist_rating?.n ? <> · <Stars value={o.tourist_rating.avg} n={o.tourist_rating.n} /></> : null}
                 {o.note && <div className="muted small">{o.note}</div>}
+                {o.no_shows ? <div className="acc-error small">⚠️ {ts("noShowsWarn", { n: o.no_shows })}</div> : null}
+                <div className="small" style={{ marginTop: 6 }}>🛡 {ts("driverSafety")}</div>
                 <div className="muted small disclaimer">{t("disclaimerDriver")}</div>
+              </div>
+            )}
+            {(o.status === "won" || o.status === "completed") && (
+              <div style={{ marginTop: 6 }}>
+                <ReportForm title={o.date <= today ? ts("noShowTourist") : ts("reportTourist")} current={o.my_report}
+                  initialReason={o.date <= today ? "no_show" : "cancelled"}
+                  reasons={(o.date <= today ? ["no_show", "cancelled", "rude", "other"] : ["cancelled", "rude", "other"]).map((v) => ({ value: v, label: ts(v === "no_show" ? "r.no_show_tourist" : `r.${v}`) }))}
+                  send={async (reason, text) => {
+                    const { error } = await supabase().rpc("report_tourist", { p_request: o.request_id, p_reason: reason, p_text: text });
+                    if (error) return error.message.includes("too_early") ? ts("tooEarly") : t("errSend");
+                    load(); return null;
+                  }} />
               </div>
             )}
             {o.status === "won" && !o.can_complete && <p className="muted small" style={{ margin: "6px 0 0" }}>{t("completeLater")}</p>}

@@ -712,7 +712,8 @@
     "drvTgLink": "Telegram link",
     "drvTgHint": "Opens the driver's WhatsApp with a ready message: the link connects them to the requests bot",
     "drvTgCopied": "Message copied, send it to the driver:",
-    "drvTgMsg": "Hello! To get Issykkul.Biz transfer requests in Telegram, open this link and press Start:\n{link}"
+    "drvTgMsg": "Hello! To get Issykkul.Biz transfer requests in Telegram, open this link and press Start:\n{link}",
+    "tabReports": "Complaints"
   },
   "currency": {
     "label": "Currency",
@@ -1096,7 +1097,8 @@
         "rtA4": "Most people stay in Karakol in guest houses and hotels and drive to the base every morning; there are also hotels near the base. Agree with a driver on rides there and back for all your ski days — easier than looking for a taxi in the morning."
       }
     },
-    "rtFlight": "in the air"
+    "rtFlight": "in the air",
+    "errBlocked": "Requests from this number are not accepted. If this is a mistake, message us on WhatsApp."
   },
   "search": {
     "title": "Search",
@@ -1278,7 +1280,8 @@
       "fwd": "Front-wheel",
       "rwd": "Rear-wheel",
       "awd": "All-wheel (4×4)"
-    }
+    },
+    "errBlocked": "Applications with this number or e-mail are not accepted. If this is a mistake, message us on WhatsApp."
   },
   "weather": {
     "towns": {
@@ -1393,5 +1396,63 @@
     "notConfigured": "Not set up yet: the GH_REBUILD_TOKEN secret is missing in Cloudflare.",
     "adminsOnly": "Admins only.",
     "failed": "Could not start the build. Try again later."
+  },
+  "trust": {
+    "reportDriver": "Report the driver",
+    "reportTourist": "Report the tourist",
+    "noShowTourist": "Tourist did not show up / report",
+    "reason": "What happened?",
+    "text": "Details (optional)",
+    "send": "Send report",
+    "cancel": "Cancel",
+    "sent": "Report sent. An administrator will check it and contact you if needed.",
+    "already": "You reported: “{reason}”.",
+    "change": "Change",
+    "r": {
+      "no_show_driver": "The driver did not come",
+      "no_show_tourist": "The tourist did not show up",
+      "other_car": "A different car or driver came",
+      "price_up": "The driver raised the price",
+      "prepay": "Asked for prepayment",
+      "rude": "Rude behaviour",
+      "cancelled": "Cancelled at the last moment",
+      "other": "Other"
+    },
+    "safetyTitle": "Safety",
+    "safetyPrepay": "Do not send the driver any prepayment — pay when you meet or after the trip.",
+    "safetyPlate": "Check the number plate: {plate}. If a different car or driver comes, you may refuse the trip.",
+    "safetyPlateNo": "Check the car against the photos in the driver's card.",
+    "safetyPrice": "The price {price} is fixed here. If the driver asks for more, report it.",
+    "safetySite": "Issykkul.Biz never asks you to pay for a transfer.",
+    "safetyBefore": "Pay the driver when you meet. Do not send prepayment.",
+    "switchConfirm": "Change the driver? You can do this only once.",
+    "choiceLimit": "The driver can be changed only once.",
+    "driverSafety": "The price is fixed on the site: do not raise it on the spot and do not ask for prepayment. After two complaints the profile is hidden until checked.",
+    "noShowsWarn": "Drivers reported that this tourist did not show up: {n}",
+    "newDriverLimit": "Until you have completed trips, you may keep at most 3 offers at a time. Wait for the tourists' answers.",
+    "blockedDriver": "Sending prices is not available. Please contact the administration.",
+    "tooEarly": "You can mark a no-show on the day of the trip.",
+    "adminHint": "Complaints from tourists about drivers and from drivers about tourists. After 2 complaints or an average below 3.5 (3+ ratings) a driver is hidden automatically and you get a Telegram message. A tourist with 2 no-shows cannot send requests.",
+    "fromTourist": "Tourist reports",
+    "fromDriver": "Driver reports",
+    "stNew": "New",
+    "stResolved": "Resolved",
+    "tourist": "Tourist",
+    "driver": "Driver",
+    "noShowsN": "no-shows: {n}",
+    "driverReportsN": "complaints: {n}",
+    "driverHidden": "hidden",
+    "republish": "Publish again",
+    "blockPhone": "Block number",
+    "blockEmail": "Block e-mail",
+    "resolve": "Mark resolved",
+    "reopen": "Reopen",
+    "blocklist": "Block list",
+    "kindPhone": "Phone",
+    "blockReason": "Reason",
+    "blockAdd": "Block",
+    "unblock": "Unblock",
+    "blockConfirm": "Block {value}? A driver with this contact is hidden, requests and applications from it are refused.",
+    "unblockConfirm": "Remove from the block list?"
   }
 }

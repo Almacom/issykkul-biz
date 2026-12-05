@@ -42,7 +42,7 @@ export function TransferRequestForm({ initialFrom = "", initialTo = "" }: { init
     const row = (data as { code: string; token: string }[] | null)?.[0];
     if (error || !row?.token) {
       const m = error?.message ?? "";
-      setErr(m.includes("too_many") ? t("errTooMany") : m.includes("date_in_past") ? t("errDate") : t("errSend"));
+      setErr(m.includes("blocked") ? t("errBlocked") : m.includes("too_many") ? t("errTooMany") : m.includes("date_in_past") ? t("errDate") : t("errSend"));
       return;
     }
     router.push(`/transfers/trip?t=${row.token}`);
