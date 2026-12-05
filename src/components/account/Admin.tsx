@@ -164,7 +164,7 @@ export function Admin() {
               {l.data?.description && <p className="acc-quote">{l.data.description}</p>}
               {l.kind === "driver" && (
                 <>
-                  <p className="small">{[l.data?.email, l.data?.company ? t("driverCompany") : null, l.data?.vehicle && tj(`v.${l.data.vehicle}`), l.data?.car, l.data?.seats && `${l.data.seats} ${t("seatsShort")}`, l.data?.plate].filter(Boolean).join(" · ")}</p>
+                  <p className="small">{[l.data?.email, l.data?.company ? t("driverCompany") : null, l.data?.vehicle && tj(`v.${l.data.vehicle}`), l.data?.car, l.data?.seats && `${l.data.seats} ${t("seatsShort")}`, l.data?.drive && tj(`d.${l.data.drive}`), l.data?.plate].filter(Boolean).join(" · ")}</p>
                   {l.data?.languages?.length ? <p className="small muted">{l.data.languages.join(", ")}</p> : null}
                   {l.data?.cities?.length ? <p className="small">{l.data.cities.join(" · ")}</p> : null}
                   {l.data?.photos?.length ? (
@@ -462,7 +462,7 @@ function AllDrivers({ onChange }: { onChange: () => void }) {
             <div className="car-info">
               <h3 style={{ margin: 0 }}>{r.name} {r.super && <span className="tag super">🏅</span>}</h3>
               <p className="small" style={{ margin: "4px 0" }}>
-                {[r.data?.vehicle && tj(`v.${r.data.vehicle}`), r.data?.car, r.data?.seats && `${r.data.seats} ${t("seatsShort")}`, r.data?.plate].filter(Boolean).join(" · ")}
+                {[r.data?.vehicle && tj(`v.${r.data.vehicle}`), r.data?.car, r.data?.seats && `${r.data.seats} ${t("seatsShort")}`, r.data?.drive && tj(`d.${r.data.drive}`), r.data?.plate].filter(Boolean).join(" · ")}
               </p>
               <p className="muted small" style={{ margin: "4px 0" }}>
                 {[r.email, r.whatsapp && <a key="wa" href={`https://wa.me/${r.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener">WhatsApp {r.whatsapp}</a>, r.tg ? "Telegram ✓" : null]
@@ -503,7 +503,7 @@ function DriverDetails({ r }: { r: DriverRow }) {
     [t("drvOwner"), [r.owner, r.email].filter(Boolean).join(" · ") || "—"],
     [t("drvContacts"), [r.whatsapp && `WhatsApp ${r.whatsapp}`, r.phone && `${t("drvPhone")} ${r.phone}`, r.owner_phone && r.owner_phone !== r.whatsapp && `${t("drvProfilePhone")} ${r.owner_phone}`, r.telegram && `Telegram ${r.telegram}`, r.tg ? t("drvTgBot") : null].filter(Boolean).join(" · ") || "—"],
     [t("drvType"), r.data?.company ? tt("carCompany") : tt("carSolo")],
-    [t("drvCar"), [r.data?.vehicle && tj(`v.${r.data.vehicle}`), r.data?.car, r.data?.seats && `${r.data.seats} ${t("seatsShort")}`, r.data?.plate].filter(Boolean).join(" · ") || "—"],
+    [t("drvCar"), [r.data?.vehicle && tj(`v.${r.data.vehicle}`), r.data?.car, r.data?.seats && `${r.data.seats} ${t("seatsShort")}`, r.data?.drive && tj(`d.${r.data.drive}`), r.data?.plate].filter(Boolean).join(" · ") || "—"],
     [t("drvLangs"), r.data?.languages?.join(", ") || "—"],
     [t("drvPlaces"), r.data?.cities?.length ? r.data.cities.join(", ") : t("drvAllPlaces")],
     [t("drvPlan"), <>{tp(`${r.plan}.name`)}{r.plan_until ? ` · ${t("until", { date: d(r.plan_until) })}` : ""}{lastSub ? ` · ${t("drvPlanUpdated", { date: d(lastSub.at) })}` : ""}</>],

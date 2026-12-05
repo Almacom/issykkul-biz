@@ -14,7 +14,7 @@ import { useMoney } from "./Currency";
 interface Offer {
   id: number; price: number; note: string | null; created_at: string; driver: string;
   car: string | null; seats: string | null; whatsapp: string | null; phone: string | null; plate: string | null;
-  vehicle?: string | null; company?: boolean; photos?: string[]; languages?: string[]; cities?: string[];
+  vehicle?: string | null; drive?: string | null; company?: boolean; photos?: string[]; languages?: string[]; cities?: string[];
   about?: string | null; since?: string; trips?: number; super?: boolean;
   rating?: { avg: number | null; n: number }; reviews?: { rating: number; text: string; date: string }[];
 }
@@ -209,6 +209,7 @@ function CarDialog({ o, chosen, canChoose, busy, onChoose, onClose }: {
   const rows: [string, string][] = [
     [t("carType"), [o.vehicle ? tj(`v.${o.vehicle}`) : "", o.car ?? ""].filter(Boolean).join(" · ")],
     [t("carSeats"), o.seats ?? ""],
+    [tj("fDrive"), o.drive ? tj(`d.${o.drive}`) : ""],
     [t("carPlate"), o.plate ?? (chosen ? "" : t("carPlateHidden"))],
     [t("carDriver"), `${o.driver} · ${o.company ? t("carCompany") : t("carSolo")}`],
     [t("carLangs"), (o.languages ?? []).join(", ")],

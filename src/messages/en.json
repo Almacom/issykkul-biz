@@ -1155,7 +1155,14 @@
     "existsText": "The application is sent for review. There is already an account for {email} — sign in with it and the application will appear in your dashboard.",
     "doneSignedIn": "The application is sent for review and is already in your dashboard. We will message you on WhatsApp.",
     "ctaCabinet": "Open dashboard",
-    "freePromo": "🎁 Free until {date}: send prices for requests without paying for a plan."
+    "freePromo": "🎁 Free until {date}: send prices for requests without paying for a plan.",
+    "fDrive": "Drive",
+    "fDrivePick": "Choose",
+    "d": {
+      "fwd": "Front-wheel",
+      "rwd": "Rear-wheel",
+      "awd": "All-wheel (4×4)"
+    }
   },
   "weather": {
     "towns": {

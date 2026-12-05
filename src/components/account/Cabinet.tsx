@@ -141,7 +141,7 @@ export function Cabinet() {
                 <div className="car-info">
                   <h3 style={{ margin: 0 }}>{l.data?.car || l.name}</h3>
                   <p className="muted small" style={{ margin: "4px 0" }}>
-                    {[l.data?.vehicle && tj(`v.${l.data.vehicle}`), l.data?.seats && `${l.data.seats} ${t("seatsShort")}`, l.data?.plate].filter(Boolean).join(" · ")}
+                    {[l.data?.vehicle && tj(`v.${l.data.vehicle}`), l.data?.seats && `${l.data.seats} ${t("seatsShort")}`, l.data?.drive && tj(`d.${l.data.drive}`), l.data?.plate].filter(Boolean).join(" · ")}
                   </p>
                   <p className="muted small" style={{ margin: 0 }}>
                     <span className={`tag st-${l.status}`}>{t(`status.${l.status}`)}</span>{" "}

@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
 import { PLACES } from "@/lib/transfers";
-import { LANGS, SEATS, VEHICLES } from "@/lib/drivers";
+import { LANGS, SEATS, DRIVES, VEHICLES } from "@/lib/drivers";
 import { shrinkImage } from "@/lib/image";
 import { supabase } from "@/lib/supabase";
 import { useAccount } from "./account/useAccount";
@@ -17,7 +17,7 @@ export function DriverApplyForm() {
   const t = useTranslations("driverJoin");
   const locale = useLocale() as "ru" | "en" | "ky";
   const { session } = useAccount();
-  const [f, setF] = useState({ name: "", whatsapp: "", email: "", password: "", password2: "", company: false, vehicle: "minivan", seats: "6", model: "", plate: "", agree: false });
+  const [f, setF] = useState({ name: "", whatsapp: "", email: "", password: "", password2: "", company: false, vehicle: "minivan", seats: "6", drive: "", model: "", plate: "", agree: false });
   const [langs, setLangs] = useState<string[]>(["Русский"]);
   const [cities, setCities] = useState<string[]>([]);
   const [photos, setPhotos] = useState<{ blob: Blob; url: string }[]>([]);
@@ -58,7 +58,7 @@ export function DriverApplyForm() {
     // otherwise claim_driver_applications() links it after the e-mail is confirmed
     const { error } = await supabase().rpc("apply_driver", {
       p_name: f.name, p_whatsapp: f.whatsapp, p_email: f.email, p_company: f.company, p_vehicle: f.vehicle, p_seats: Number(f.seats),
-      p_model: f.model, p_plate: f.plate, p_photos: keys, p_languages: langs, p_cities: cities,
+      p_model: f.model, p_plate: f.plate, p_photos: keys, p_languages: langs, p_cities: cities, p_drive: f.drive || null,
     });
     if (error) {
       const m = error.message;
@@ -133,6 +133,12 @@ export function DriverApplyForm() {
           <label>{t("fSeats")}
             <select value={f.seats} onChange={(e) => setF({ ...f, seats: e.target.value })}>
               {SEATS.map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </label>
+          <label>{t("fDrive")}
+            <select required value={f.drive} onChange={(e) => setF({ ...f, drive: e.target.value })}>
+              <option value="" disabled>{t("fDrivePick")}</option>
+              {DRIVES.map((d) => <option key={d} value={d}>{t(`d.${d}`)}</option>)}
             </select>
           </label>
         </div>

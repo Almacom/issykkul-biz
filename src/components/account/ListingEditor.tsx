@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { AMENITY_OPTIONS } from "@/lib/amenities";
 import { RichEditor } from "./RichEditor";
-import { LANGS, SEATS, VEHICLES, listingPhotoUrl } from "@/lib/drivers";
+import { LANGS, SEATS, DRIVES, VEHICLES, listingPhotoUrl } from "@/lib/drivers";
 import { PLACES } from "@/lib/transfers";
 import { useLocale, useTranslations } from "next-intl";
 import { MainPhotosEditor, PhotosEditor, NameValueEditor, RoomsEditor, type AlbumDraft, type NameValue, type RoomDraft } from "./StayDetailsEditor";
@@ -30,6 +30,7 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
     seats: listing.data?.seats ?? "",
     plate: listing.data?.plate ?? "",
     vehicle: listing.data?.vehicle ?? "minivan",
+    drive: listing.data?.drive ?? "",
   });
   const locale = useLocale() as "ru" | "en" | "ky";
   const tj = useTranslations("driverJoin");
@@ -116,7 +117,7 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
         descriptionHtml: descHtml || undefined,
         ...(listing.kind === "driver" ? {
           car: f.car.trim() || undefined, seats: f.seats.trim() || undefined, plate: f.plate.trim().toUpperCase() || undefined,
-          vehicle: f.vehicle, photos: carPhotos, languages: langs, cities,
+          vehicle: f.vehicle, drive: f.drive || undefined, photos: carPhotos, languages: langs, cities,
         } : {}),
         priceFrom: Number.isFinite(price) ? price : undefined,
         free,
@@ -166,6 +167,12 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
             <label>{t("fSeats")}
               <select value={f.seats} onChange={(e) => setF({ ...f, seats: e.target.value })}>
                 {[...new Set([...SEATS.map(String), f.seats].filter(Boolean))].map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </label>
+            <label>{tj("fDrive")}
+              <select value={f.drive} onChange={(e) => setF({ ...f, drive: e.target.value })}>
+                <option value="">—</option>
+                {DRIVES.map((d) => <option key={d} value={d}>{tj(`d.${d}`)}</option>)}
               </select>
             </label>
             <label>{t("fPlate")}<input value={f.plate} onChange={set("plate")} placeholder="01KG123ABC" /></label>
