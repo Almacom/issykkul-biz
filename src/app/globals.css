@@ -891,3 +891,8 @@ main{overflow-x:clip}
 .unclaimed { display: grid; gap: 4px; margin-top: 12px; padding: 10px 12px; border: 1px dashed var(--line, #d6dbe1); border-radius: 10px; font-size: 13px; line-height: 1.4; color: #555; }
 .unclaimed b { color: #222; font-size: 13px; }
 .unclaimed a { font-weight: 600; }
+
+/* drivers' free period banner */
+.dj-free { display: inline-block; margin: 12px 0 0; padding: 8px 14px; border-radius: 10px; background: var(--lake-soft); color: var(--lake); font-weight: 600; font-size: 15px; }
+.rt-driver{margin-top:0;border:2px solid var(--lake)}
+.rt-driver > div > b{font-size:18px}

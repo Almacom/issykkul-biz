@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { getStayIndex, getVillages } from "@/lib/content";
 import { TRANSFER_ROUTES, placeLabel, routeBySlug } from "@/lib/transfers";
 import { TransferRequestForm } from "@/components/TransferRequestForm";
+import { driverFreeLabel, driverFreeNow } from "@/lib/data";
 import { StayCard } from "@/components/StayCard";
 
 type P = { params: Promise<{ locale: Locale; route: string }> };
@@ -60,6 +61,21 @@ export default async function RoutePage({ params }: P) {
           </div>
           <div id="request" className="tr-box">
             <TransferRequestForm initialFrom={r.from} initialTo={r.to} />
+          </div>
+        </div>
+      </section>
+
+      {/* recruit drivers: route pages rank well in search, drivers find them too */}
+      <section className="block sec-tight">
+        <div className="wrap">
+          <div className="driver-banner rt-driver">
+            <div>
+              <b>🚖 {t("rtDriverTitle")}</b>
+              <p className="muted" style={{ margin: "4px 0 0" }}>
+                {t("rtDriverText", { from, to })}{driverFreeNow() && <> <b>{t("rtDriverFree", { date: driverFreeLabel(locale) })}</b></>}
+              </p>
+            </div>
+            <Link className="btn" href="/become-driver">{t("rtDriverCta")}</Link>
           </div>
         </div>
       </section>

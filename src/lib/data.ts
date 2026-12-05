@@ -13,3 +13,11 @@ export const PLAN_PRICES: Record<Plan, { month: number; year: number }> = {
 };
 
 export const formatSom = (n: number) => n.toLocaleString("ru-RU").replace(/ /g, " ");
+
+/** Drivers send prices without a paid plan until this date (exclusive). Same as app_settings.driver_free_until
+ * in the DB (0032_driver_free.sql) — change both. */
+export const DRIVER_FREE_UNTIL = "2027-02-01";
+export const driverFreeNow = () => new Date().toISOString().slice(0, 10) < DRIVER_FREE_UNTIL;
+/** The end date in words, as it reads after «до» / "until" / «чейин»: change together with DRIVER_FREE_UNTIL. */
+export const driverFreeLabel = (locale: string) =>
+  ({ ru: "1 февраля 2027", en: "1 February 2027", ky: "2027-жылдын 1-февралына" } as Record<string, string>)[locale] ?? "01.02.2027";

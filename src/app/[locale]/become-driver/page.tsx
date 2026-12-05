@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { PLAN_PRICES, formatSom } from "@/lib/data";
+import { PLAN_PRICES, driverFreeLabel, driverFreeNow, formatSom } from "@/lib/data";
 import { placeLabel } from "@/lib/transfers";
 import { DriverApplyForm } from "@/components/DriverApplyForm";
 import { PricingPlans } from "@/components/PricingPlans";
@@ -29,6 +29,7 @@ export default async function BecomeDriverPage({ params }: P) {
             <p className="eyebrow">{t("eyebrow")}</p>
             <h1>{t("title")}</h1>
             <p className="lead">{t("lead")}</p>
+            {driverFreeNow() && <p className="dj-free">{t("freePromo", { date: driverFreeLabel(locale) })}</p>}
             <div className="acc-actions">
               <a className="btn" href="#apply">{t("ctaApply")}</a>
               <Link className="btn ghost" href="/cabinet">{t("ctaLogin")}</Link>
@@ -72,6 +73,7 @@ export default async function BecomeDriverPage({ params }: P) {
 
       <section className="block" id="plan" style={{ scrollMarginTop: 80 }}>
         <div className="wrap">
+          {driverFreeNow() && <p className="dj-free">{t("freePromo", { date: driverFreeLabel(locale) })}</p>}
           <PricingPlans plans={["driver"]} title={t("planTitle")} lead={t("planLead")} ctaHref="#apply" />
         </div>
       </section>

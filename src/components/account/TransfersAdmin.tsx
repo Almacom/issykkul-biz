@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
-import { placeLabel } from "@/lib/transfers";
+import { TG_BOT, placeLabel } from "@/lib/transfers";
 
 interface Offer { id: number; price: number; note: string | null; created_at: string; listings: { name: string; slug: string; whatsapp: string | null } | null }
 interface Request {
@@ -48,9 +48,33 @@ export function TransfersAdmin({ isSuper = false }: { isSuper?: boolean }) {
     if (error) alert(error.message); else load();
   }
 
+  // admin's own Telegram: new requests come to the bot with the tourist's WhatsApp (tg_on_new_request)
+  const [tgOn, setTgOn] = useState<boolean | null>(null);
+  useEffect(() => {
+    (async () => {
+      const sb = supabase();
+      const { data: u } = await sb.auth.getUser();
+      if (!u.user) return;
+      const { data } = await sb.from("profiles").select("tg_chat_id").eq("id", u.user.id).maybeSingle();
+      setTgOn(!!data?.tg_chat_id);
+    })();
+  }, []);
+  async function connectTelegram() {
+    const { data } = await supabase().rpc("tg_link_driver_start");
+    if (data) window.open(`https://t.me/${TG_BOT}?start=d${data}`, "_blank");
+  }
+
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
   return (
     <section className="acc-sec">
+      {tgOn !== null && (
+        <div className="tg-row">
+          {tgOn
+            ? <span className="tag st-published">✓ {t("tgAdminOn")}</span>
+            : <button className="btn sm tg" onClick={connectTelegram}>{t("tgAdminConnect")}</button>}
+          <span className="muted small">{t("tgAdminHint")}</span>
+        </div>
+      )}
       <div className="sub-nav">
         {(["", "open", "chosen", "completed", "cancelled"] as const).map((s) => (
           <a key={s || "all"} href="#transfers" className={status === s ? "on" : ""} onClick={(e) => { e.preventDefault(); setStatus(s); setPage(0); }}>

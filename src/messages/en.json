@@ -251,7 +251,8 @@
     "driversTitle": "Are you a driver?",
     "driversText": "Drivers have their own plan: travellers' transfer requests, no commission.",
     "driversCta": "Driver plan",
-    "buy": "Get the plan"
+    "buy": "Get the plan",
+    "driversFree": "🎁 Free for drivers until {date}."
   },
   "types": {
     "hotel": "Hotel",
@@ -704,7 +705,10 @@
     "fExt": "Rating on other sites",
     "fExtHint": "Score and link to the stay's page on Booking, Airbnb, Google or Tripadvisor. A badge with the link appears on the page; the reviews themselves stay on that site.",
     "fExtCount": "reviews",
-    "fExtAdd": "+ Add a rating"
+    "fExtAdd": "+ Add a rating",
+    "tgAdminConnect": "Get requests in Telegram",
+    "tgAdminOn": "Telegram connected",
+    "tgAdminHint": "Every new transfer request with the tourist's WhatsApp will come to you in @IssykkulBizBot."
   },
   "currency": {
     "label": "Currency",
@@ -964,7 +968,12 @@
       "granitsa-karkara-karakol": "If you come from Almaty via Kegen, after the Karkara crossing the driver meets you on the Kyrgyz side and takes you to Karakol — about 110 km via the Karkara valley and Tyup. Give the approximate time you cross the border so the driver does not wait long. Check the crossing's hours and the winter road before you go.",
       "karakol-ala-too-resort": "The new Ala-Too Resort ski area is in the Jyrgalan valley, about 60 km east of Karakol. It is handy to stay in Karakol and ride to the slopes: the driver picks you up at your hotel in the morning and drops you at the lifts. Mention how many skis or snowboards you have — you need a car with room for gear and winter tyres.",
       "ala-too-resort-karakol": "The way back from the Ala-Too Resort slopes to Karakol — about 60 km, 1–1.5 hours. Agree on the time with the driver in advance, for when the lifts close, and give the number of skis or snowboards. You can book the return trip with the same driver."
-    }
+    },
+    "driverFree": "🎁 Sending prices is free until {date}. The Driver plan will be needed later.",
+    "rtDriverTitle": "Are you a driver? Sign up and get orders",
+    "rtDriverText": "Tourists post requests for {from} — {to} and all around Issyk-Kul. You name your own price, no commission.",
+    "rtDriverFree": "Free until {date}.",
+    "rtDriverCta": "Become a driver"
   },
   "search": {
     "title": "Search",
@@ -1138,7 +1147,8 @@
     "verifyNote": "The application is sent for review. Now confirm your e-mail:",
     "existsText": "The application is sent for review. There is already an account for {email} — sign in with it and the application will appear in your dashboard.",
     "doneSignedIn": "The application is sent for review and is already in your dashboard. We will message you on WhatsApp.",
-    "ctaCabinet": "Open dashboard"
+    "ctaCabinet": "Open dashboard",
+    "freePromo": "🎁 Free until {date}: send prices for requests without paying for a plan."
   },
   "weather": {
     "towns": {

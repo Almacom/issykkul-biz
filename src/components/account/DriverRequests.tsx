@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { supabase, type Listing } from "@/lib/supabase";
 import { TG_BOT, placeLabel } from "@/lib/transfers";
+import { driverFreeLabel, driverFreeNow } from "@/lib/data";
 import { StarPicker, Stars } from "../Stars";
 
 type Rating = { avg: number | null; n: number };
@@ -25,7 +26,7 @@ const TAG: Record<Status, string> = { waiting: "st-pending", won: "st-published"
 const fmt = (n: number) => n.toLocaleString("ru-RU");
 const day = (d: string) => new Date(d + "T00:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "short", weekday: "short" });
 
-/** Driver dashboard: open transfer requests (send a price — paid "driver" plan required) and own offers. */
+/** Driver dashboard: open transfer requests (send a price — paid "driver" plan required, free until DRIVER_FREE_UNTIL) and own offers. */
 export function DriverRequests({ listing, tgOn }: { listing: Listing; tgOn: boolean }) {
   const t = useTranslations("tr");
   const locale = useLocale();
@@ -38,7 +39,8 @@ export function DriverRequests({ listing, tgOn }: { listing: Listing; tgOn: bool
   const [price, setPrice] = useState<Record<number, string>>({});
   const [note, setNote] = useState<Record<number, string>>({});
   const [msg, setMsg] = useState<Record<number, string>>({});
-  const active = listing.status === "published" && listing.plan === "driver" && (!listing.plan_until || listing.plan_until >= new Date().toISOString().slice(0, 10));
+  const free = driverFreeNow();
+  const active = listing.status === "published" && (free || (listing.plan === "driver" && (!listing.plan_until || listing.plan_until >= new Date().toISOString().slice(0, 10))));
 
   const load = useCallback(async () => {
     const sb = supabase();
@@ -80,6 +82,7 @@ export function DriverRequests({ listing, tgOn }: { listing: Listing; tgOn: bool
           : <button className="btn sm tg" onClick={connectTelegram}>{t("tgConnectDriver")}</button>}
         <span className="muted small">{t("tgDriverHint")}</span>
       </div>
+      {free && listing.status === "published" && <div className="notice">{t("driverFree", { date: driverFreeLabel(locale) })}</div>}
       {!active && (
         <div className="notice">
           {listing.status !== "published" ? t("driverPending") : t("driverNoPlan")} <Link href="/pricing">{t("driversPlan")}</Link>
