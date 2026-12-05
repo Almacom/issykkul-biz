@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient, processLock, type SupabaseClient } from "@supabase/supabase-js";
 
 import { SUPABASE_KEY, SUPABASE_URL } from "./supabase-config";
 export { SUPABASE_KEY, SUPABASE_URL };
@@ -8,7 +8,9 @@ let client: SupabaseClient | null = null;
 /** Browser client (the cabinet and admin pages are client-rendered). */
 export function supabase(): SupabaseClient {
   client ??= createClient(SUPABASE_URL, SUPABASE_KEY, {
-    auth: { flowType: "implicit", persistSession: true, detectSessionInUrl: true },
+    // processLock instead of the browser's navigator.locks: in some in-app browsers (Android Google / Telegram)
+    // that lock never resolves and the dashboard hangs on «…» after sign-in
+    auth: { flowType: "implicit", persistSession: true, detectSessionInUrl: true, lock: processLock },
   });
   return client;
 }
