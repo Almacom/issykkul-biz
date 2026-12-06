@@ -106,7 +106,7 @@ TERMS_HTML = f"""<h2>1. Общие положения</h2>
 <h2>6. Персональные данные</h2>
 <p>Мы храним только то, что нужно для работы Сайта: e-mail для входа в кабинет, данные заявок на трансфер и отзывы. Мы не передаём их третьим лицам, кроме хозяев и водителей, с которыми вы сами решили связаться.</p>
 <h2>7. Контакты</h2>
-<p>Вопросы по работе Сайта: WhatsApp <a href="https://wa.me/{AGENCY_DIGITS}">{AGENCY_PRETTY}</a>, e-mail <a href="mailto:info@issykkul.biz">info@issykkul.biz</a>.</p>"""
+<p>Вопросы по работе Сайта: <a href="https://wa.me/{AGENCY_DIGITS}">написать в WhatsApp</a> (только сообщения), e-mail <a href="mailto:info@issykkul.biz">info@issykkul.biz</a>.</p>"""
 
 
 def replace_number(s: str) -> str:

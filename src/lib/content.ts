@@ -357,9 +357,15 @@ const okPhotos = (xs: string[] | undefined) => (xs ?? []).filter((p) => !isBroke
 
 export const img = (p: string | null | undefined) => (p ? (p.startsWith("http") ? p : IMAGE_BASE + p) : null);
 
-/** Rewrites image paths inside migrated HTML to the current image host. */
+/** The agency number takes WhatsApp text only (owner's choice): no call links, no number shown in page text. */
+const AGENCY_TEL = /<a\b[^>]*href="tel:[^"]*709[^"]*009[^"]*004[^"]*"[^>]*>[\s\S]*?<\/a>/gi;
+const AGENCY_TEXT = /(WhatsApp:?\s*)?\+996[\s-]?\(?709\)?[\s-]?009[\s-]?004/g;
+
+/** Rewrites image paths inside migrated HTML to the current image host; hides the agency phone number. */
 export const withImageBase = (html: string) =>
   html
+    .replace(AGENCY_TEL, "")
+    .replace(AGENCY_TEXT, "Написать в WhatsApp")
     .replace(/<img\b[^>]*\bsrc="([^"]+)"[^>]*>/gi, (tag, src: string) => (isBrokenImage(src) ? "" : tag))
     .replace(/src="\/portals\//gi, `src="${IMAGE_BASE}/portals/`);
 

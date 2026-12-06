@@ -62,7 +62,7 @@ export async function Footer() {
           <div>
             <h4>{t("contact")}</h4>
             <ul>
-              <li><a href={wa} target="_blank" rel="noopener">WhatsApp {AGENCY_WHATSAPP.replace(/^\+996(\d{3})(\d{3})(\d{3})$/, "+996 $1 $2 $3")}</a></li>
+              <li><a href={wa} target="_blank" rel="noopener">{t("writeWa")}</a></li>
               <li><Link href="/o-nas">{t("aboutUs")}</Link></li>
               <li><Link href="/faq">{t("faq")}</Link></li>
             </ul>
