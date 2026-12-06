@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { supabase, type Claim, type Listing, type ListingPlan, type ListingStatus } from "@/lib/supabase";
-import { PLAN_PRICES, formatSom } from "@/lib/data";
+import { PLAN_PRICES, formatSom, planPrice } from "@/lib/data";
 import { listingPhotoUrl } from "@/lib/drivers";
 import { TG_BOT } from "@/lib/transfers";
 import { ReportsAdmin } from "./ReportsAdmin";
@@ -384,7 +384,7 @@ function PlanForm({ listing, uid, onDone }: { listing: Listing; uid: string; onD
   const ends = addMonths(from, period === "year" ? 12 : 1);
 
   function choose(p: typeof plan, per: typeof period) {
-    setPlan(p); setPeriod(per); setAmount(String(PLAN_PRICES[p][per]));
+    setPlan(p); setPeriod(per); setAmount(String(planPrice(p, per)));
   }
 
   async function save(e: React.FormEvent) {

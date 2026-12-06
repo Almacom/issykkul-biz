@@ -12,6 +12,20 @@ export const PLAN_PRICES: Record<Plan, { month: number; year: number }> = {
   driver: { month: 500, year: 5000 },
 };
 
+/**
+ * Peak season (April–September, owner's decision Dec 2026): the monthly host plans cost twice as much.
+ * The yearly price and the driver plan stay the same. The month is the one the paid period starts in.
+ */
+export const PEAK_MONTHS = [4, 5, 6, 7, 8, 9];
+export const isPeakMonth = (d: Date = new Date()) => PEAK_MONTHS.includes(d.getMonth() + 1);
+export const peakMonthPrice = (plan: Plan) => (plan === "driver" ? PLAN_PRICES[plan].month : PLAN_PRICES[plan].month * 2);
+export function planPrice(plan: Plan, period: "month" | "year", start: Date = new Date()): number {
+  if (period === "year") return PLAN_PRICES[plan].year;
+  return isPeakMonth(start) ? peakMonthPrice(plan) : PLAN_PRICES[plan].month;
+}
+/** What a year costs month by month minus the yearly price. */
+export const yearSaving = (plan: Plan) => PLAN_PRICES[plan].month * 6 + peakMonthPrice(plan) * 6 - PLAN_PRICES[plan].year;
+
 export const formatSom = (n: number) => n.toLocaleString("ru-RU").replace(/ /g, " ");
 
 /** Drivers send prices without a paid plan until this date (exclusive). Same as app_settings.driver_free_until

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { PLAN_PRICES, formatSom, type Plan } from "@/lib/data";
+import { PLAN_PRICES, formatSom, peakMonthPrice, yearSaving, type Plan } from "@/lib/data";
 import { Link } from "@/i18n/navigation";
 import { useAccount } from "./account/useAccount";
 
@@ -29,7 +29,8 @@ export function PricingPlans({ plans = ["start", "standard", "premium"], title, 
       <div className={`plans${plans.length === 1 ? " plans-one" : ""}`}>
         {plans.map((p) => {
           const price = PLAN_PRICES[p][bill];
-          const save = PLAN_PRICES[p].month * 12 - PLAN_PRICES[p].year;
+          const save = yearSaving(p);
+          const peak = bill === "month" && price > 0 && peakMonthPrice(p) !== price ? peakMonthPrice(p) : 0;
           const hl = p === "premium";
           return (
             <div key={p} className={`plan${hl ? " hl" : ""}`} data-tag={t("popular")}>
@@ -37,7 +38,7 @@ export function PricingPlans({ plans = ["start", "standard", "premium"], title, 
               <div className="amt">
                 {price ? `${formatSom(price)} ${tc("som")}` : t("free")} {price ? <small>{bill === "year" ? t("perYear") : t("perMonth")}</small> : null}
               </div>
-              <div className="save">{bill === "year" && save > 0 ? t("save", { sum: formatSom(save) }) : ""}</div>
+              <div className="save">{bill === "year" && save > 0 ? t("save", { sum: formatSom(save) }) : peak ? t("peak", { price: formatSom(peak) }) : ""}</div>
               <ul>
                 {(t.raw(`plans.${p}.f`) as string[]).map((f) => <li key={f}>{f}</li>)}
                 {(t.raw(`plans.${p}.no`) as string[]).map((f) => <li key={f} className="no">{f}</li>)}

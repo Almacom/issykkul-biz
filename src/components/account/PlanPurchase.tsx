@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { supabase, type Listing } from "@/lib/supabase";
-import { PLAN_PRICES, formatSom, type Plan } from "@/lib/data";
+import { PLAN_PRICES, formatSom, isPeakMonth, planPrice, yearSaving, type Plan } from "@/lib/data";
 import agency from "@/lib/agency.json";
 import { useAccount } from "./useAccount";
 
@@ -49,8 +49,17 @@ export function PlanPurchase() {
     if (session) supabase().rpc("my_driver_stats").then(({ data }) => setSuperDriver(!!(data as { super?: boolean } | null)?.super));
   }, [session]);
   const discount = plan === "driver" && superDriver;
-  const amount = discount ? Math.round(PLAN_PRICES[plan][period] * 0.9) : PLAN_PRICES[plan][period];
-  const save = PLAN_PRICES[plan].month * 12 - PLAN_PRICES[plan].year;
+  // the new period starts today, or the day after the current paid plan ends (decide_plan_request extends it)
+  const start = useMemo(() => {
+    const today = new Date();
+    const until = listing && listing.plan !== "start" && listing.plan_until ? new Date(`${listing.plan_until}T12:00:00`) : null;
+    if (until) until.setDate(until.getDate() + 1);
+    return until && until > today ? until : today;
+  }, [listing]);
+  const price = (per: "month" | "year") => planPrice(plan, per, start);
+  const amount = discount ? Math.round(price(period) * 0.9) : price(period);
+  const save = yearSaving(plan);
+  const peak = plan !== "driver" && isPeakMonth(start);
 
   async function paid(e: React.FormEvent) {
     e.preventDefault();
@@ -115,13 +124,16 @@ export function PlanPurchase() {
       <div className="plan-pick">
         {(["month", "year"] as const).map((per) => (
           <button type="button" key={per} className={`plan-opt${period === per ? " on" : ""}`} onClick={() => setPeriod(per)}>
-            <b>{discount ? <><s className="muted">{formatSom(PLAN_PRICES[plan][per])}</s> {formatSom(Math.round(PLAN_PRICES[plan][per] * 0.9))}</> : formatSom(PLAN_PRICES[plan][per])} сом</b>
+            <b>{discount ? <><s className="muted">{formatSom(price(per))}</s> {formatSom(Math.round(price(per) * 0.9))}</> : formatSom(price(per))} сом</b>
             <span className="muted small">{t(per)}{per === "year" && save > 0 ? ` · ${t("save", { sum: formatSom(save) })}` : ""}</span>
           </button>
         ))}
       </div>
 
       {discount && <p className="notice" style={{ margin: 0 }}>🏅 {t("superDiscount")}</p>}
+      {period === "month" && plan !== "driver" && (
+        <p className="muted small" style={{ margin: 0 }}>{peak ? t("peakNow", { base: formatSom(PLAN_PRICES[plan].month) }) : t("peakLater", { price: formatSom(PLAN_PRICES[plan].month * 2) })}</p>
+      )}
       <div className="acc-card pay-box">
         <h2 style={{ margin: 0, fontSize: 20 }}>{t("howToPay", { amount: formatSom(amount) })}</h2>
         {PAYMENTS.length ? (

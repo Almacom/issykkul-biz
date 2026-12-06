@@ -254,7 +254,8 @@
     "driversText": "Drivers have their own plan: travellers' transfer requests, no commission.",
     "driversCta": "Driver plan",
     "buy": "Get the plan",
-    "driversFree": "🎁 Free for drivers until {date}."
+    "driversFree": "🎁 Free for drivers until {date}.",
+    "peak": "April–September: {price} som/mo"
   },
   "types": {
     "hotel": "Hotel",
@@ -1410,7 +1411,9 @@
       "activated": "activated",
       "rejected": "rejected"
     },
-    "superDiscount": "You are a super driver: the 10% discount is already applied."
+    "superDiscount": "You are a super driver: the 10% discount is already applied.",
+    "peakNow": "It is peak season now (April–September): a month costs twice as much, off-season {base} som. The yearly plan keeps the usual price.",
+    "peakLater": "In peak season (April–September) a month costs {price} som. The yearly plan keeps the usual price all year."
   },
   "rebuild": {
     "button": "Update the site",
