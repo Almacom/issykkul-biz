@@ -54,4 +54,4 @@ Owner works with Claude Code; explain changes in Russian.
 - `npm run deploy` — build and deploy to Cloudflare (normally done automatically from GitHub)
 
 ## Launch
-Live on https://www.issykkul.biz since 2 Dec 2026 (Worker custom domains www + apex; apex 301 → www; old A records to 62.213.94.122 removed, `stage` A record left; `app_settings.site_url` and the Telegram webhook point to www). Remaining: Google Search Console + Yandex.Webmaster (owner), optional DMARC TXT.
+Live on https://www.issykkul.biz since 2 Dec 2026 (Worker custom domains www + apex; apex 301 → www; old A records to 62.213.94.122 removed; `app_settings.site_url` and the Telegram webhook point to www). Google Search Console and Yandex.Webmaster are connected (owner). DMARC TXT is set. The old hosting (Infobox) was closed in Dec 2026 after the photos were restored from its backup.
