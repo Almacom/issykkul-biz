@@ -10,10 +10,11 @@ export async function Header() {
   const locale = await getLocale();
   const items = [
     { href: "/stays", label: t("stays") },
-    { href: "/guide", label: t("guide") },
     { href: "/transfers", label: t("transfers") },
+    { href: "/guide", label: t("guide") },
     { href: "/otzyvy", label: t("reviews") },
-    { href: "/pricing", label: t("pricingShort") },
+    { href: "/pricing", label: t("advertise") },
+    { href: "/become-driver", label: t("becomeDriver") },
   ];
   return (
     <header className="top">

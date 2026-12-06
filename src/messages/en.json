@@ -4,6 +4,8 @@
     "description": "Guesthouses, hotels, yurt camps and cottages on Issyk-Kul. Message hosts and drivers directly on WhatsApp and Telegram, no commission."
   },
   "nav": {
+    "advertise": "List your property",
+    "becomeDriver": "Become a driver",
     "home": "Home",
     "stays": "Stays",
     "transfers": "Transfers",
