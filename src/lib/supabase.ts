@@ -4,13 +4,26 @@ import { SUPABASE_KEY, SUPABASE_URL } from "./supabase-config";
 export { SUPABASE_KEY, SUPABASE_URL };
 
 let client: SupabaseClient | null = null;
+/** the key the session was always stored under (derived from the project URL), kept when the client goes through the proxy */
+const STORAGE_KEY = `sb-${new URL(SUPABASE_URL).hostname.split(".")[0]}-auth-token`;
+
+/** a request that hangs (bad mobile network) must fail instead of blocking sign-in forever */
+function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit) {
+  const ctl = new AbortController();
+  const id = setTimeout(() => ctl.abort(), 45_000);
+  init?.signal?.addEventListener("abort", () => ctl.abort());
+  return fetch(input, { ...init, signal: ctl.signal }).finally(() => clearTimeout(id));
+}
 
 /** Browser client (the cabinet and admin pages are client-rendered). */
 export function supabase(): SupabaseClient {
-  client ??= createClient(SUPABASE_URL, SUPABASE_KEY, {
+  // in the browser, go through our own domain (/api/sb → Supabase): *.supabase.co is unreachable on some networks
+  const url = typeof window !== "undefined" && /(^|\.)issykkul\.biz$/.test(location.hostname) ? `${location.origin}/api/sb` : SUPABASE_URL;
+  client ??= createClient(url, SUPABASE_KEY, {
+    global: { fetch: fetchWithTimeout },
     // processLock instead of the browser's navigator.locks: in some in-app browsers (Android Google / Telegram)
     // that lock never resolves and the dashboard hangs on «…» after sign-in
-    auth: { flowType: "implicit", persistSession: true, detectSessionInUrl: true, lock: processLock },
+    auth: { flowType: "implicit", persistSession: true, detectSessionInUrl: true, lock: processLock, storageKey: STORAGE_KEY },
   });
   return client;
 }

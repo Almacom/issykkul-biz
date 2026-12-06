@@ -901,3 +901,6 @@ main{overflow-x:clip}
 .safety{margin:12px 0;padding:12px 14px;border-radius:12px;background:var(--lake-soft);border:1px solid #d6e9f7;font-size:14px}
 .safety ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
 .report-form{margin-top:8px;padding:12px;border:1px solid #e3e7ea;border-radius:12px;max-width:520px}
+.wa-list{display:grid;gap:6px;margin-top:10px;padding:12px;border-radius:12px;background:var(--lake-soft)}
+.wa-item{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:10px;background:#fff;text-decoration:none;color:inherit;border:1px solid #dfe7ee}
+.wa-item.sent{opacity:.55}

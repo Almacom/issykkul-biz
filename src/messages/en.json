@@ -713,7 +713,12 @@
     "drvTgHint": "Opens the driver's WhatsApp with a ready message: the link connects them to the requests bot",
     "drvTgCopied": "Message copied, send it to the driver:",
     "drvTgMsg": "Hello! To get Issykkul.Biz transfer requests in Telegram, open this link and press Start:\n{link}",
-    "tabReports": "Complaints"
+    "tabReports": "Complaints",
+    "waDrivers": "WhatsApp drivers",
+    "waDriversHint": "Tap a driver — WhatsApp opens with the request text ready, just press Send. Sent ones get ✓.",
+    "waNone": "No drivers with WhatsApp on this route.",
+    "waOffered": "already offered",
+    "waNotSigned": "not signed in"
   },
   "currency": {
     "label": "Currency",

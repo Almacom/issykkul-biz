@@ -64,6 +64,17 @@ export function TransfersAdmin({ isSuper = false }: { isSuper?: boolean }) {
     if (data) window.open(`https://t.me/${TG_BOT}?start=d${data}`, "_blank");
   }
 
+  const [waFor, setWaFor] = useState<number | null>(null);
+  const [waLinks, setWaLinks] = useState<WaLink[] | null>(null);
+  const [waSent, setWaSent] = useState<string[]>([]);
+  async function toggleWa(id: number) {
+    if (waFor === id) { setWaFor(null); return; }
+    setWaFor(id); setWaLinks(null);
+    const { data, error } = await supabase().rpc("admin_wa_links", { p_request: id });
+    if (error) alert(error.message);
+    setWaLinks((data as WaLink[]) ?? []);
+  }
+
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
   return (
     <section className="acc-sec">
@@ -126,13 +137,31 @@ export function TransfersAdmin({ isSuper = false }: { isSuper?: boolean }) {
           <div className="acc-actions">
             <a className="btn sm ghost" href={`/transfers/trip?t=${r.token}`} target="_blank" rel="noopener">{t("trOpen")}</a>
             {r.status === "open" && <button className="btn sm ghost" onClick={() => cancel(r)}>{t("trCancel")}</button>}
+            {r.status === "open" && <button className="btn sm wa" onClick={() => toggleWa(r.id)}>📲 {t("waDrivers")}</button>}
           </div>
+          {waFor === r.id && (
+            <div className="wa-list">
+              <p className="muted small" style={{ margin: 0 }}>{t("waDriversHint")}</p>
+              {waLinks === null && <p className="muted small">…</p>}
+              {waLinks?.length === 0 && <p className="muted small">{t("waNone")}</p>}
+              {waLinks?.map((d) => (
+                <a key={d.url} className={`wa-item${waSent.includes(d.url) ? " sent" : ""}`} href={d.url} target="_blank" rel="noopener"
+                  onClick={() => setWaSent((x) => [...x, d.url])}>
+                  <b>{d.name}</b> <span className="muted small">{d.phone}</span>
+                  {d.offered ? <span className="tag st-published">{t("waOffered")}</span> : d.tg ? <span className="tag">Telegram ✓</span> : !d.registered ? <span className="tag st-pending">{t("waNotSigned")}</span> : null}
+                  {waSent.includes(d.url) && <span className="small"> ✓</span>}
+                </a>
+              ))}
+            </div>
+          )}
           {isSuper && <StatusEditor r={r} onSave={(st, offer) => setStatus2(r, st, offer)} />}
         </div>
       ))}
     </section>
   );
 }
+
+type WaLink = { name: string; phone: string; url: string; tg: boolean; registered: boolean; offered: boolean };
 
 function StatusEditor({ r, onSave }: { r: Request; onSave: (st: Request["status"], offer: number | null) => void }) {
   const t = useTranslations("account");
