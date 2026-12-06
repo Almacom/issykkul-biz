@@ -22,8 +22,16 @@ export function NavLinks({ items, driverItems }: { items: Item[]; driverItems: I
     });
   }, [isDriver]);
   const list = isDriver ? driverItems : items;
+  // phones: the menu folds under a burger button (CSS shows it at ≤760px); closes on navigation
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [path]);
   return (
-    <nav className="main">
+    <>
+    <button type="button" className={`burger${open ? " open" : ""}`} aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <span /><span /><span />
+      {isDriver && fresh > 0 && !open && <span className="nav-count">{fresh}</span>}
+    </button>
+    <nav className={`main${open ? " open" : ""}`}>
       {list.map((i, k) => {
         const base = i.href.split("#")[0];
         const on = base === "/" ? path === "/" : path.startsWith(base) && (!isDriver || k === 0);
@@ -35,5 +43,6 @@ export function NavLinks({ items, driverItems }: { items: Item[]; driverItems: I
         );
       })}
     </nav>
+    </>
   );
 }

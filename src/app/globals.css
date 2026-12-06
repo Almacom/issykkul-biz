@@ -38,7 +38,24 @@ nav.main a.on,nav.main a:hover{color:var(--ink);background:var(--lake-soft)}
 .btn.sm{padding:8px 14px;font-size:14px}
 .btn.wa{background:#1FA855;color:#fff}.btn.tg{background:#2AABEE;color:#fff}
 @media (max-width:1180px){nav.main{order:3;flex-basis:100%;margin-top:-6px;padding-bottom:6px}}
-@media (max-width:760px){.top .wrap{padding-block:8px}nav.main{margin-top:0;padding-bottom:0}nav.main a{font-size:14px;padding:7px 8px}}
+.burger{display:none}
+@media (max-width:760px){
+  .top .wrap{padding-block:8px;gap:8px}
+  .top .top-tools{display:contents}
+  .top .top-tools>:not(.prefs){order:1;margin-left:auto}
+  .top .top-tools>.prefs{display:none;order:5;margin:0 0 8px}
+  header.top:has(nav.main.open) .top-tools>.prefs{display:block}
+  .top-tools>.prefs .prefs-menu{left:0;right:auto}
+  .burger{order:2;display:grid;place-content:center;gap:4px;position:relative;width:40px;height:40px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;padding:0}
+  .burger>span:not(.nav-count){display:block;width:18px;height:2px;border-radius:2px;background:var(--ink);transition:transform .2s,opacity .2s}
+  .burger.open>span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+  .burger.open>span:nth-child(2){opacity:0}
+  .burger.open>span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+  .burger .nav-count{position:absolute;top:-6px;right:-6px}
+  nav.main{display:none;order:3;flex-direction:column;gap:2px;margin:0;padding:6px 0 4px;overflow:visible;border-top:1px solid var(--line)}
+  nav.main.open{display:flex}
+  nav.main a{font-size:17px;padding:12px 12px;border-radius:12px}
+}
 
 /* hero */
 .hero{position:relative;color:#fff;overflow:hidden}
@@ -417,7 +434,7 @@ input[type=range]{width:100%;accent-color:var(--lake)}
 .f-search{width:100%;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--bg);color:var(--ink)}
 @media (max-width:1180px){.hsearch{margin-left:auto}.hsearch input{width:120px}.hsearch input:focus{width:180px}}
 @media (min-width:1181px){.hsearch{padding:0}.hsearch input,.hsearch input:focus{width:0;padding:0}}
-@media (max-width:760px){.hsearch{order:3;flex:1 1 100%;margin-top:6px}.hsearch input,.hsearch input:focus{width:100%}}
+@media (max-width:760px){.hsearch{display:none;order:4;flex:1 1 100%;margin:0 0 6px}.hsearch input,.hsearch input:focus{width:100%}header.top:has(nav.main.open) .hsearch{display:flex}}
 
 /* transfers: request form, steps, routes */
 .tr-hero{background:linear-gradient(180deg,var(--lake-soft),var(--bg) 70%)}
