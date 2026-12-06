@@ -1,7 +1,7 @@
 import { createClient, processLock, type SupabaseClient } from "@supabase/supabase-js";
 
-import { SUPABASE_KEY, SUPABASE_URL } from "./supabase-config";
-export { SUPABASE_KEY, SUPABASE_URL };
+import { SUPABASE_KEY, SUPABASE_URL, supabaseApiUrl } from "./supabase-config";
+export { SUPABASE_KEY, SUPABASE_URL, supabaseApiUrl };
 
 let client: SupabaseClient | null = null;
 /** the key the session was always stored under (derived from the project URL), kept when the client goes through the proxy */
@@ -18,7 +18,7 @@ function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit) {
 /** Browser client (the cabinet and admin pages are client-rendered). */
 export function supabase(): SupabaseClient {
   // in the browser, go through our own domain (/api/sb → Supabase): *.supabase.co is unreachable on some networks
-  const url = typeof window !== "undefined" && /(^|\.)issykkul\.biz$/.test(location.hostname) ? `${location.origin}/api/sb` : SUPABASE_URL;
+  const url = supabaseApiUrl();
   client ??= createClient(url, SUPABASE_KEY, {
     global: { fetch: fetchWithTimeout },
     // processLock instead of the browser's navigator.locks: in some in-app browsers (Android Google / Telegram)

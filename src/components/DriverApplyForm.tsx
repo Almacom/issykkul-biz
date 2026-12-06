@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
+import { SUPABASE_KEY, supabaseApiUrl } from "@/lib/supabase-config";
 import { PLACES } from "@/lib/transfers";
 import { LANGS, SEATS, DRIVES, VEHICLES } from "@/lib/drivers";
 import { shrinkImage } from "@/lib/image";
@@ -49,7 +49,7 @@ export function DriverApplyForm() {
     const keys: string[] = [];
     for (const p of photos) {
       const key = `apply/${crypto.randomUUID()}.jpg`;
-      const up = await fetch(`${SUPABASE_URL}/storage/v1/object/listing-photos/${key}`, {
+      const up = await fetch(`${supabaseApiUrl()}/storage/v1/object/listing-photos/${key}`, {
         method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "image/jpeg" }, body: p.blob,
       }).catch(() => null);
       if (up?.ok) keys.push(key);

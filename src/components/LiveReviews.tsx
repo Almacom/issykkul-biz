@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
+import { SUPABASE_KEY, supabaseApiUrl } from "@/lib/supabase-config";
 import { reviewFromDb } from "@/lib/review-photos";
 import type { Review } from "@/lib/content";
 import { ReviewCard } from "./ReviewCard";
@@ -13,7 +13,7 @@ export function LiveReviews({ slug, known }: { slug: string; known: number[] }) 
   const [fresh, setFresh] = useState<Review[]>([]);
   useEffect(() => {
     const have = new Set(known);
-    fetch(`${SUPABASE_URL}/rest/v1/reviews?select=*&listing_slug=eq.${encodeURIComponent(slug)}&status=eq.published&order=created_at.desc&limit=50`, {
+    fetch(`${supabaseApiUrl()}/rest/v1/reviews?select=*&listing_slug=eq.${encodeURIComponent(slug)}&status=eq.published&order=created_at.desc&limit=50`, {
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
     })
       .then((r) => (r.ok ? r.json() : []))

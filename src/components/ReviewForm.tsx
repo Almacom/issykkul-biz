@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
+import { SUPABASE_KEY, supabaseApiUrl } from "@/lib/supabase-config";
 import { shrinkImage } from "@/lib/image";
 
 const MAX_PHOTOS = 6;
@@ -44,12 +44,12 @@ export function ReviewForm({ slug }: { slug: string }) {
     const keys: string[] = [];
     for (const p of photos) {
       const key = `pending/${crypto.randomUUID()}.jpg`;
-      const up = await fetch(`${SUPABASE_URL}/storage/v1/object/review-photos/${key}`, {
+      const up = await fetch(`${supabaseApiUrl()}/storage/v1/object/review-photos/${key}`, {
         method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "image/jpeg" }, body: p.blob,
       }).catch(() => null);
       if (up?.ok) keys.push(key);
     }
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/reviews`, {
+    const res = await fetch(`${supabaseApiUrl()}/rest/v1/reviews`, {
       method: "POST",
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" },
       body: JSON.stringify({

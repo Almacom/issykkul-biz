@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
+import { SUPABASE_KEY, supabaseApiUrl } from "@/lib/supabase-config";
 import { effectivePlan, isAgencyNumber, visibleContacts, type DbListing } from "@/lib/listings";
 
 type Props = {
@@ -28,7 +28,7 @@ export function ContactButtons({ kind, id, labels, small, waText, live, ...initi
   const [c, setC] = useState({ phone: initial.phone, whatsapp: initial.whatsapp, telegram: initial.telegram });
   useEffect(() => {
     if (!live) return;
-    fetch(`${SUPABASE_URL}/rest/v1/listings?slug=eq.${encodeURIComponent(live)}&select=plan,plan_until,whatsapp,telegram,phone`, {
+    fetch(`${supabaseApiUrl()}/rest/v1/listings?slug=eq.${encodeURIComponent(live)}&select=plan,plan_until,whatsapp,telegram,phone`, {
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
     })
       .then((r) => (r.ok ? r.json() : []))
