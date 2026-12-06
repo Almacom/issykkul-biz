@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/routing";
 import { PLAN_PRICES, driverFreeLabel, driverFreeNow, formatSom } from "@/lib/data";
 import { placeLabel } from "@/lib/transfers";
 import { DriverApplyForm } from "@/components/DriverApplyForm";
+import { ApplyForNote, OpenRequestsPublic } from "@/components/OpenRequestsPublic";
 import { PricingPlans } from "@/components/PricingPlans";
 
 type P = { params: Promise<{ locale: Locale }> };
@@ -46,6 +47,14 @@ export default async function BecomeDriverPage({ params }: P) {
         </div>
       </section>
 
+      <section className="block" id="requests" style={{ scrollMarginTop: 80 }}>
+        <div className="wrap" style={{ maxWidth: 860 }}>
+          <h2>{t("reqTitle")}</h2>
+          <p className="muted">{t("reqLead")}</p>
+          <OpenRequestsPublic />
+        </div>
+      </section>
+
       <section className="block">
         <div className="wrap">
           <div className="dj-cards">
@@ -82,6 +91,7 @@ export default async function BecomeDriverPage({ params }: P) {
         <div className="wrap" style={{ maxWidth: 860 }}>
           <h2>{t("formTitle")}</h2>
           <p className="muted">{t("formLead")}</p>
+          <ApplyForNote />
           <DriverApplyForm />
         </div>
       </section>

@@ -1288,7 +1288,22 @@
       "rwd": "Rear-wheel",
       "awd": "All-wheel (4×4)"
     },
-    "errBlocked": "Applications with this number or e-mail are not accepted. If this is a mistake, message us on WhatsApp."
+    "errBlocked": "Applications with this number or e-mail are not accepted. If this is a mistake, message us on WhatsApp.",
+    "reqTitle": "Current requests from tourists",
+    "reqLead": "These are real requests from the site. The tourist's contacts open when they choose your price.",
+    "reqEmpty": "No open requests right now — new ones arrive every day.",
+    "reqPassengers": "{n} pax",
+    "reqOffers": "{n, plural, one {# price} other {# prices}} so far",
+    "reqNoOffers": "no prices yet",
+    "reqYour": "Your price: {price} som",
+    "reqOffer": "Offer a price",
+    "reqChange": "Change price",
+    "reqSend": "Send",
+    "reqNote": "To offer a price, fill in the driver application below — it is free.",
+    "reqNoteDriver": "All requests for your places are in your dashboard, «Transfer requests».",
+    "reqApply": "Fill in the application — once it is checked you can offer a price for {code} and every new request.",
+    "reqPending": "Your application is still being checked — you can send prices once it is approved.",
+    "reqLogin": "Already registered? Sign in and offer your price right here"
   },
   "weather": {
     "towns": {
