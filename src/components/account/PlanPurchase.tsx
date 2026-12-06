@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { supabase, type Listing } from "@/lib/supabase";
-import { PLAN_PRICES, formatSom, isPeakMonth, planPrice, yearSaving, type Plan } from "@/lib/data";
+import { PLAN_PRICES, formatSom, isKarakol, isPeakMonth, planPrice, yearSaving, type Plan } from "@/lib/data";
 import agency from "@/lib/agency.json";
 import { useAccount } from "./useAccount";
 
@@ -56,10 +56,21 @@ export function PlanPurchase() {
     if (until) until.setDate(until.getDate() + 1);
     return until && until > today ? until : today;
   }, [listing]);
-  const price = (per: "month" | "year") => planPrice(plan, per, start);
+  // the stay's village sets the peak months (Karakol differs); migrated stays keep it in the static search index
+  const [village, setVillage] = useState<string | null>(null);
+  useEffect(() => {
+    if (!listing || listing.kind === "driver") return;
+    const v = (listing.data as { village?: string } | null)?.village;
+    if (v) { setVillage(v); return; }
+    fetch("/search-index.json").then((r) => r.json()).then((xs: { u: string; s: string }[]) => {
+      const s = xs.find((x) => x.u === `/stays/${listing.slug}`)?.s;
+      setVillage(s === "Каракол" ? "karakol" : null);
+    }).catch(() => {});
+  }, [listing]);
+  const price = (per: "month" | "year") => planPrice(plan, per, start, village);
   const amount = discount ? Math.round(price(period) * 0.9) : price(period);
-  const save = yearSaving(plan);
-  const peak = plan !== "driver" && isPeakMonth(start);
+  const save = yearSaving(plan, village);
+  const peak = plan !== "driver" && isPeakMonth(start, village);
 
   async function paid(e: React.FormEvent) {
     e.preventDefault();
@@ -132,7 +143,7 @@ export function PlanPurchase() {
 
       {discount && <p className="notice" style={{ margin: 0 }}>🏅 {t("superDiscount")}</p>}
       {period === "month" && plan !== "driver" && (
-        <p className="muted small" style={{ margin: 0 }}>{peak ? t("peakNow", { base: formatSom(PLAN_PRICES[plan].month) }) : t("peakLater", { price: formatSom(PLAN_PRICES[plan].month * 2) })}</p>
+        <p className="muted small" style={{ margin: 0 }}>{peak ? t("peakNow", { base: formatSom(PLAN_PRICES[plan].month) }) : t("peakLater", { price: formatSom(PLAN_PRICES[plan].month * 2), months: t(isKarakol(village) ? "peakKarakol" : "peakLake") })}</p>
       )}
       <div className="acc-card pay-box">
         <h2 style={{ margin: 0, fontSize: 20 }}>{t("howToPay", { amount: formatSom(amount) })}</h2>

@@ -13,18 +13,26 @@ export const PLAN_PRICES: Record<Plan, { month: number; year: number }> = {
 };
 
 /**
- * Peak season (April–September, owner's decision Dec 2026): the monthly host plans cost twice as much.
+ * Peak season (owner's decision Dec 2026): the monthly host plans cost twice as much. Around the lake it is
+ * April–September; in Karakol (ski season + summer) every month except March and November.
  * The yearly price and the driver plan stay the same. The month is the one the paid period starts in.
  */
 export const PEAK_MONTHS = [4, 5, 6, 7, 8, 9];
-export const isPeakMonth = (d: Date = new Date()) => PEAK_MONTHS.includes(d.getMonth() + 1);
+export const KARAKOL_PEAK_MONTHS = [1, 2, 4, 5, 6, 7, 8, 9, 10, 12];
+export const KARAKOL_VILLAGES = ["karakol"];
+export const isKarakol = (village?: string | null) => !!village && KARAKOL_VILLAGES.includes(village);
+export const isPeakMonth = (d: Date = new Date(), village?: string | null) =>
+  (isKarakol(village) ? KARAKOL_PEAK_MONTHS : PEAK_MONTHS).includes(d.getMonth() + 1);
 export const peakMonthPrice = (plan: Plan) => (plan === "driver" ? PLAN_PRICES[plan].month : PLAN_PRICES[plan].month * 2);
-export function planPrice(plan: Plan, period: "month" | "year", start: Date = new Date()): number {
+export function planPrice(plan: Plan, period: "month" | "year", start: Date = new Date(), village?: string | null): number {
   if (period === "year") return PLAN_PRICES[plan].year;
-  return isPeakMonth(start) ? peakMonthPrice(plan) : PLAN_PRICES[plan].month;
+  return isPeakMonth(start, village) ? peakMonthPrice(plan) : PLAN_PRICES[plan].month;
 }
-/** What a year costs month by month minus the yearly price. */
-export const yearSaving = (plan: Plan) => PLAN_PRICES[plan].month * 6 + peakMonthPrice(plan) * 6 - PLAN_PRICES[plan].year;
+/** What a year costs month by month minus the yearly price (around the lake; Karakol saves more). */
+export const yearSaving = (plan: Plan, village?: string | null) => {
+  const peak = (isKarakol(village) ? KARAKOL_PEAK_MONTHS : PEAK_MONTHS).length;
+  return PLAN_PRICES[plan].month * (12 - peak) + peakMonthPrice(plan) * peak - PLAN_PRICES[plan].year;
+};
 
 export const formatSom = (n: number) => n.toLocaleString("ru-RU").replace(/ /g, " ");
 

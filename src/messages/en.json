@@ -255,7 +255,8 @@
     "driversCta": "Driver plan",
     "buy": "Get the plan",
     "driversFree": "🎁 Free for drivers until {date}.",
-    "peak": "April–September: {price} som/mo"
+    "peak": "Peak season (April–September): {price} som/mo",
+    "peakKarakol": "In Karakol the peak is every month except March and November"
   },
   "types": {
     "hotel": "Hotel",
@@ -1412,8 +1413,10 @@
       "rejected": "rejected"
     },
     "superDiscount": "You are a super driver: the 10% discount is already applied.",
-    "peakNow": "It is peak season now (April–September): a month costs twice as much, off-season {base} som. The yearly plan keeps the usual price.",
-    "peakLater": "In peak season (April–September) a month costs {price} som. The yearly plan keeps the usual price all year."
+    "peakNow": "It is peak season for your property now: a month costs twice as much, off-season {base} som. The yearly plan keeps the usual price.",
+    "peakLater": "In peak season ({months}) a month costs {price} som. The yearly plan keeps the usual price all year.",
+    "peakLake": "April–September",
+    "peakKarakol": "every month except March and November"
   },
   "rebuild": {
     "button": "Update the site",

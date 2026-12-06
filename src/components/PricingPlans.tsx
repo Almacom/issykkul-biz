@@ -38,7 +38,7 @@ export function PricingPlans({ plans = ["start", "standard", "premium"], title, 
               <div className="amt">
                 {price ? `${formatSom(price)} ${tc("som")}` : t("free")} {price ? <small>{bill === "year" ? t("perYear") : t("perMonth")}</small> : null}
               </div>
-              <div className="save">{bill === "year" && save > 0 ? t("save", { sum: formatSom(save) }) : peak ? t("peak", { price: formatSom(peak) }) : ""}</div>
+              <div className="save">{bill === "year" && save > 0 ? t("save", { sum: formatSom(save) }) : peak ? <>{t("peak", { price: formatSom(peak) })}<br /><span className="muted">{t("peakKarakol")}</span></> : ""}</div>
               <ul>
                 {(t.raw(`plans.${p}.f`) as string[]).map((f) => <li key={f}>{f}</li>)}
                 {(t.raw(`plans.${p}.no`) as string[]).map((f) => <li key={f} className="no">{f}</li>)}
