@@ -1,4 +1,4 @@
-import { SUPABASE_URL } from "./supabase-config";
+import { STORAGE_PUBLIC, proxiedStorage } from "./supabase-config";
 
 /** Vehicle types, seats and languages offered in the driver application and the driver's car editor. */
 export const VEHICLES = ["sedan", "suv", "minivan", "van", "bus"] as const;
@@ -8,4 +8,4 @@ export const SEATS = [2, 3, 4, 5, 6, 7, 8, 12, 16, 18, 20, 30, 50];
 export const LANGS = ["Русский", "Кыргызча", "Қазақша", "English", "Türkçe", "中文"];
 
 /** Car photos: application uploads are Storage keys ("apply/<uuid>.jpg"), later ones full URLs. */
-export const listingPhotoUrl = (k: string) => (k.startsWith("http") ? k : `${SUPABASE_URL}/storage/v1/object/public/listing-photos/${k}`);
+export const listingPhotoUrl = (k: string) => (k.startsWith("http") ? proxiedStorage(k) : `${STORAGE_PUBLIC}/listing-photos/${k}`);

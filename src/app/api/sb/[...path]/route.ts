@@ -12,6 +12,13 @@ async function proxy(req: Request, ctx: { params: Promise<{ path: string[] }> })
   const allowed = ["auth", "rest", "storage", "functions"];
   if (!path?.length || !allowed.includes(path[0])) return new Response("Not found", { status: 404 });
   const src = new URL(req.url);
+  // public photos (cars, rooms, reviews, articles): served from the Cloudflare edge cache after the first request
+  const isPhoto = req.method === "GET" && path[0] === "storage" && path.slice(1, 4).join("/") === "v1/object/public";
+  const edge = isPhoto ? (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default : undefined;
+  if (edge) {
+    const hit = await edge.match(req.url).catch(() => undefined);
+    if (hit) return hit;
+  }
   const target = `${SUPABASE_URL}/${path.map(encodeURIComponent).join("/")}${src.search}`;
   const headers = new Headers(req.headers);
   for (const h of HOP) headers.delete(h);
@@ -19,6 +26,13 @@ async function proxy(req: Request, ctx: { params: Promise<{ path: string[] }> })
   const res = await fetch(target, { method: req.method, headers, body: hasBody ? await req.arrayBuffer() : undefined, redirect: "manual" });
   const out = new Headers(res.headers);
   for (const h of ["content-encoding", "content-length", "transfer-encoding", "set-cookie"]) out.delete(h);
+  if (isPhoto && res.ok) {
+    out.set("Cache-Control", "public, max-age=604800");
+    out.delete("vary");
+    const resp = new Response(res.body, { status: res.status, statusText: res.statusText, headers: out });
+    if (edge) await edge.put(req.url, resp.clone()).catch(() => {});
+    return resp;
+  }
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers: out });
 }
 

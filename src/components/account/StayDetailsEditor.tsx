@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
-import { SUPABASE_URL } from "@/lib/supabase-config";
+import { STORAGE_PUBLIC } from "@/lib/supabase-config";
 import { shrinkImage } from "@/lib/image";
 
 const IMAGE_BASE = process.env.NEXT_PUBLIC_IMAGE_BASE ?? "https://img.issykkul.biz";
@@ -100,7 +100,7 @@ export function PhotosEditor({ slug, photos, onPhotos, max = 50, hint }: { slug:
         const key = `${slug}/${crypto.randomUUID()}.jpg`;
         const { error } = await supabase().storage.from("listing-photos").upload(key, blob, { contentType: "image/jpeg" });
         if (error) setErr(error.message);
-        else added.push(`${SUPABASE_URL}/storage/v1/object/public/listing-photos/${key}`);
+        else added.push(`${STORAGE_PUBLIC}/listing-photos/${key}`);
       }
       setBusy((n) => n - 1);
     }

@@ -1,9 +1,9 @@
 import type { DbReview } from "./listings";
 import type { Review } from "./content";
-import { SUPABASE_URL } from "./supabase-config";
+import { STORAGE_PUBLIC } from "./supabase-config";
 
 /** Public URL of a review photo in the Storage bucket "review-photos" (0011_review_photos.sql). */
-export const reviewPhotoUrl = (key: string) => `${SUPABASE_URL}/storage/v1/object/public/review-photos/${key}`;
+export const reviewPhotoUrl = (key: string) => `${STORAGE_PUBLIC}/review-photos/${key}`;
 
 /** Reviews written on the new site get ids above the migrated ones. */
 export const reviewFromDb = (r: DbReview): Review => ({

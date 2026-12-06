@@ -5,7 +5,7 @@
  * published listings only. If Supabase is unreachable the site falls back to the migrated JSON,
  * so a build never fails because of the database.
  */
-import { SUPABASE_KEY, SUPABASE_URL } from "./supabase-config";
+import { SUPABASE_KEY, SUPABASE_URL, proxiedStorage } from "./supabase-config";
 import agency from "./agency.json";
 
 export interface DbListing {
@@ -59,7 +59,7 @@ export function getDbListings(): Promise<Map<string, DbListing>> {
         signal: AbortSignal.timeout(8000),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const rows = (await res.json()) as DbListing[];
+      const rows = JSON.parse(proxiedStorage(await res.text())) as DbListing[]; // photo links via www.issykkul.biz
       return new Map(rows.map((r) => [r.slug, r]));
     } catch (e) {
       console.warn("[listings] Supabase unavailable, using migrated content only:", e);
@@ -163,7 +163,7 @@ export function getPageOverrides(): Promise<Map<string, PageOverride>> {
         signal: AbortSignal.timeout(8000),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return new Map(((await res.json()) as PageOverride[]).map((p) => [p.path, p]));
+      return new Map((JSON.parse(proxiedStorage(await res.text())) as PageOverride[]).map((p) => [p.path, p]));
     } catch (e) {
       console.warn("[pages] Supabase unavailable, using migrated pages only:", e);
       return new Map<string, PageOverride>();

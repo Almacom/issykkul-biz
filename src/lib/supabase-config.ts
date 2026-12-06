@@ -6,3 +6,8 @@ export const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_KEY ?? "sb_publisha
 export function supabaseApiUrl(): string {
   return typeof window !== "undefined" && /(^|\.)issykkul\.biz$/.test(window.location.hostname) ? `${window.location.origin}/api/sb` : SUPABASE_URL;
 }
+
+/** Public Storage files (car / room / review / article photos) are shown through our domain too, with edge caching. */
+export const STORAGE_PUBLIC = "https://www.issykkul.biz/api/sb/storage/v1/object/public";
+/** Rewrites direct Supabase Storage links (in saved URLs, HTML, JSON text) to the www.issykkul.biz proxy. */
+export const proxiedStorage = (s: string) => s.split(`${SUPABASE_URL}/storage/v1/object/public`).join(STORAGE_PUBLIC);
