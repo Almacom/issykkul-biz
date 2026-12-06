@@ -20,6 +20,16 @@ function permanent(req: NextRequest, to: string) {
   return NextResponse.redirect(url, 301);
 }
 
+const CATALOG_FILTERS: [RegExp, string][] = [
+  [/^chast/, "/chastnyy-sektor"],
+  [/^mini/, "/mini-pansionaty"],
+  [/^pansion/, "/pansionaty"],
+  [/^kottedj|^kottedzh/, "/kottedzhi"],
+  [/^sanator/, "/sanatorii"],
+  [/^otel|^gostinic|^hotel/, "/oteli"],
+  [/^baz|^tsentr|^centr|^co_|^pansionat_baz/, "/tsentry-otdykha"],
+];
+
 /** Old DotNetNuke URLs (.aspx, ?revpage=…) → new pages; removed pages → 410. */
 function legacy(req: NextRequest): NextResponse | null {
   const { pathname, search } = req.nextUrl;
@@ -38,6 +48,12 @@ function legacy(req: NextRequest): NextResponse | null {
   const withQuery = lower + q;
   const key = withQuery in MAP ? withQuery : lower in MAP ? lower : null;
   if (key === null) {
+    // old catalog filters (/polnyyy-katalog/filter/<type>[-options].aspx) → category landing by the type word
+    if (lower.startsWith("/polnyyy-katalog/filter/")) {
+      const f = lower.slice(24);
+      const to = CATALOG_FILTERS.find(([re]) => re.test(f))?.[1] ?? "/stays";
+      return permanent(req, to);
+    }
     // unknown old page: a real 404 (a redirect to the home page is a "soft 404" for Yandex and Google)
     return null;
   }
