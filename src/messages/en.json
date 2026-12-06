@@ -132,7 +132,6 @@
     "prev": "Previous photo",
     "next": "Next photo",
     "photosTitle": "Photos",
-    "viaAgency": "Message us — we'll pass your request to the host and help you get in touch.",
     "ratingBased": "{n, plural, one {Guest rating based on # review} other {Guest rating based on # reviews}}",
     "ratingWord": {
       "excellent": "Excellent!",
@@ -157,8 +156,10 @@
     },
     "extCount": "{n, plural, one {# review} other {# reviews}}",
     "unclaimedTitle": "Not yet confirmed by the host",
-    "unclaimedText": "This page was compiled by Issykkul.Biz. Ask about prices and free dates on WhatsApp — we will pass your question to the host.",
-    "unclaimedOwner": "Is this your place? Confirm it and manage the page"
+    "unclaimedText": "This page was compiled by Issykkul.Biz. Ask about prices and free dates with the form — we will pass your question to the host.",
+    "unclaimedOwner": "Is this your place? Confirm it and manage the page",
+    "formOnly": "Send a request — we pass it to the host at once and they reply on WhatsApp. No commission.",
+    "formOnlyHost": "Send a request — it goes straight to the host, who replies on WhatsApp. No commission."
   },
   "transfers": {
     "title": "Transfers around Issyk-Kul",
@@ -189,20 +190,19 @@
         "f": [
           "Property page",
           "Up to 5 photos",
-          "Requests via site form"
+          "Guest requests from the form — straight to your dashboard and e-mail"
         ],
         "no": [
-          "Direct WhatsApp and phone",
-          "Higher in search"
+          "WhatsApp, Telegram and call buttons for guests",
+          "Higher place in search"
         ]
       },
       "standard": {
         "name": "Standard",
         "who": "Guesthouses and small hotels",
         "f": [
-          "Everything in Start",
+          "Everything in Start + guests message you directly on WhatsApp, Telegram and call you",
           "Up to 25 photos, seasonal prices",
-          "Direct WhatsApp, Telegram, phone",
           "Description in 3 languages",
           "Views and clicks stats"
         ],
@@ -1346,7 +1346,7 @@
     "errWhatsapp": "Check the WhatsApp number — with the country code.",
     "errTooMany": "You have already sent several questions today — you will get an answer soon.",
     "errDates": "Check the dates.",
-    "errSend": "Could not send. Please message us on WhatsApp.",
+    "errSend": "Could not send. Please try again in a minute.",
     "listTitle": "Questions from travellers",
     "listEmpty": "No questions yet.",
     "reply": "Reply on WhatsApp",

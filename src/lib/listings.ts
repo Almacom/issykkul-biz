@@ -76,13 +76,16 @@ export function effectivePlan(r: Pick<DbListing, "plan" | "plan_until">): "start
   return r.plan === "premium" ? "premium" : "standard";
 }
 
-/** Contacts a tourist sees: the host's own on paid plans, the agency's on Start. */
+/**
+ * Contacts a tourist sees: the host's own on paid plans. Start shows no contact buttons at all, only the
+ * inquiry form, which goes straight to the host (0037_start_form.sql). A stay still carrying the agency
+ * number (migrated, host number unknown) is treated like Start.
+ */
 export function visibleContacts(
   plan: "start" | "standard" | "premium",
   r: Partial<Pick<DbListing, "whatsapp" | "telegram" | "phone">>,
 ): { whatsapp: string; telegram?: string; phone: string; direct: boolean } {
-  // the agency number takes WhatsApp messages only, no calls (owner's choice): no phone on Start
-  if (plan === "start" || !r.whatsapp) return { whatsapp: AGENCY_WHATSAPP, phone: "", direct: false };
+  if (plan === "start" || !r.whatsapp || isAgencyNumber(r.whatsapp)) return { whatsapp: "", phone: "", direct: false };
   return { whatsapp: r.whatsapp, telegram: r.telegram || undefined, phone: r.phone || r.whatsapp, direct: true };
 }
 

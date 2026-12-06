@@ -43,6 +43,7 @@ export function ContactButtons({ kind, id, labels, small, waText, live, ...initi
   const { phone, whatsapp, telegram } = c;
   const cls = small ? " sm" : "";
   const wa = whatsapp.replace(/[^\d]/g, "");
+  if (!wa) return null; // Start plan: the inquiry form only
   return (
     <>
       <a className={`btn wa${cls}`} href={`https://wa.me/${wa}${waText ? `?text=${encodeURIComponent(waText)}` : ""}`} target="_blank" rel="noopener" onClick={() => track(kind, id, "whatsapp")}>

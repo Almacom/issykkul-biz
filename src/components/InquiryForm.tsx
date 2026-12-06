@@ -5,12 +5,12 @@ import { supabase } from "@/lib/supabase";
 
 /**
  * "Ask about free rooms" on a stay page: dates, guests and a WhatsApp go to public.create_inquiry() (0021_inquiries.sql).
- * The host sees it in the dashboard, the agency gets an e-mail. Folded under a button so the contact card stays short.
+ * The host sees it in the dashboard and gets an e-mail (info@ gets it while the stay has no host account). Folded under a button so the contact card stays short.
  */
-export function InquiryForm({ slug }: { slug: string }) {
+export function InquiryForm({ slug, primary }: { slug: string; primary?: boolean }) {
   const t = useTranslations("inquiry");
   const today = new Date().toISOString().slice(0, 10);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(!!primary); // Start plan: the form is the only way to reach the host
   const [f, setF] = useState({ name: "", whatsapp: "", from: "", to: "", guests: "", message: "", website: "" });
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
   const [err, setErr] = useState("");

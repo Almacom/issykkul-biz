@@ -190,7 +190,7 @@ export default async function StayPage({ params }: P) {
             <ContactButtons kind="stay" id={slug} live={slug} phone={stay.phone ?? stay.whatsapp} whatsapp={stay.whatsapp} telegram={stay.telegram}
               waText={t("stay.waText", { name: stay.name })}
               labels={{ whatsapp: t("stay.askWa"), telegram: t("stay.telegram"), showPhone: t("stay.showPhone") }} />
-            <p className="note" style={{ margin: 0 }}>{stay.directContacts === false ? t("stay.viaAgency") : t("stay.direct")}</p>
+            <p className="note" style={{ margin: 0 }}>{stay.directContacts === false ? t(stay.claimed ? "stay.formOnlyHost" : "stay.formOnly") : t("stay.direct")}</p>
             {!stay.claimed && (
               <div className="unclaimed">
                 <b>{t("stay.unclaimedTitle")}</b>
@@ -198,7 +198,7 @@ export default async function StayPage({ params }: P) {
                 <Link href={`/login?role=owner&next=${encodeURIComponent(`/cabinet?claim=${slug}`)}`}>{t("stay.unclaimedOwner")} →</Link>
               </div>
             )}
-            <InquiryForm slug={slug} />
+            <InquiryForm slug={slug} primary={stay.directContacts === false} />
           </aside>
         </div>
       </div>
