@@ -45,9 +45,9 @@ export function AccountBadge() {
       </summary>
       <div className="acct-menu">
         <div className="acct-head"><b>{role}</b><span className="muted small">{email}</span></div>
-        <Link href="/cabinet">{t("cabinet")}</Link>
+        {/* admins: one entry — the admin dashboard; their own listings are a button there */}
+        <Link href={isAdmin ? "/admin" : "/cabinet"}>{t("cabinet")}</Link>
         {who === "tourist" && <Link href="/transfers">{t("newTransfer")}</Link>}
-        {isAdmin && <Link href="/admin">{t("admin")}</Link>}
         <button type="button" onClick={async () => { await supabase().auth.signOut(); location.href = "/"; }}>{t("signOut")}</button>
       </div>
     </details>

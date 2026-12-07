@@ -117,21 +117,33 @@ export function Admin() {
     <div className="acc">
       <div className="acc-head">
         <div><h1>{t("admin")}</h1><p className="muted">{session.user.email}</p></div>
-        <div className="acc-actions"><RebuildButton /><Link className="btn sm ghost" href="/cabinet">{t("cabinet")}</Link></div>
+        <div className="acc-actions"><RebuildButton /><Link className="btn sm ghost" href="/cabinet">{t("myCabinet")}</Link></div>
       </div>
-      <div className="acc-tabs">
-        <button className={tab === "claims" ? "on" : ""} onClick={() => setTab("claims")}>{t("tabClaims")} ({claims.length})</button>
-        <button className={tab === "pending" ? "on" : ""} onClick={() => setTab("pending")}>{t("tabPending")} ({pending.filter((l) => l.kind !== "driver").length})</button>
-        <button className={tab === "drivers" ? "on" : ""} onClick={() => setTab("drivers")}>{t("tabDrivers")} ({(() => { const n = pending.filter((l) => l.kind === "driver").length; return `${n ? `${n} / ` : ""}${counts.drivers + n}`; })()})</button>
-        <button className={tab === "payments" ? "on" : ""} onClick={() => setTab("payments")}>{t("tabPayments")} ({counts.pay})</button>
-        <button className={tab === "reviews" ? "on" : ""} onClick={() => setTab("reviews")}>{t("tabReviews")} ({revs.length ? `${revs.length} / ` : ""}{counts.reviews.toLocaleString("ru-RU")})</button>
-        <button className={tab === "inquiries" ? "on" : ""} onClick={() => setTab("inquiries")}>{t("tabInquiries")} ({counts.inqNew ? `${counts.inqNew} / ` : ""}{counts.inqAll})</button>
-        <button className={tab === "transfers" ? "on" : ""} onClick={() => setTab("transfers")}>{t("tabTransfers")} ({counts.trOpen ? `${counts.trOpen} / ` : ""}{counts.trAll})</button>
-        <button className={tab === "reports" ? "on" : ""} onClick={() => setTab("reports")}>{t("tabReports")}{counts.repNew ? ` (${counts.repNew})` : ""}</button>
-        <button className={tab === "all" ? "on" : ""} onClick={() => setTab("all")}>{t("tabAll")} ({counts.all})</button>
-        <button className={tab === "stats" ? "on" : ""} onClick={() => setTab("stats")}>{t("tabStats")}</button>
-        <button className={tab === "pages" ? "on" : ""} onClick={() => setTab("pages")}>{t("tabPages")} ({counts.pages})</button>
-        {isSuper && <button className={tab === "admins" ? "on" : ""} onClick={() => setTab("admins")}>{t("tabAdmins")} ({counts.admins})</button>}
+      <div className="adm-tiles">
+        {([
+          { id: "transfers", n: counts.trOpen, total: counts.trAll },
+          { id: "inquiries", n: counts.inqNew, total: counts.inqAll },
+          { id: "drivers", n: pending.filter((l) => l.kind === "driver").length, total: counts.drivers + pending.filter((l) => l.kind === "driver").length },
+          { id: "payments", n: counts.pay },
+          { id: "reviews", n: revs.length, total: counts.reviews },
+          { id: "claims", n: claims.length },
+          { id: "pending", n: pending.filter((l) => l.kind !== "driver").length },
+          { id: "reports", n: counts.repNew },
+          { id: "all", total: counts.all },
+          { id: "stats" },
+          { id: "pages", total: counts.pages },
+          ...(isSuper ? [{ id: "admins", total: counts.admins }] : []),
+        ] as { id: Tab; n?: number; total?: number }[]).map((x) => (
+          <button key={x.id} className={`adm-tile${tab === x.id ? " on" : ""}${x.n ? " hot" : ""}`} onClick={() => setTab(x.id)}>
+            <span className="adm-ico" aria-hidden="true"><TileIcon id={x.id} /></span>
+            <b>{t(`tab${x.id === "all" ? "All" : x.id[0].toUpperCase() + x.id.slice(1)}`)}</b>
+            <span className="adm-hint">{t(`tileHint.${x.id}`)}</span>
+            <span className="adm-num">
+              {x.n ? <em>{t("tileNew", { n: x.n })}</em> : x.n === 0 ? t("tileNone") : null}
+              {x.total !== undefined && <>{x.n !== undefined ? " · " : ""}{t("tileTotal", { n: x.total.toLocaleString("ru-RU") })}</>}
+            </span>
+          </button>
+        ))}
       </div>
 
       {tab === "reports" && <ReportsAdmin onChange={load} />}
@@ -575,5 +587,27 @@ function DriverDetails({ r }: { r: DriverRow }) {
         </table>
       ) : <p className="muted small">{t("drvNoTrips")}</p>}
     </div>
+  );
+}
+
+const ICONS: Record<Tab, string[]> = {
+  transfers: ["M4 7h14l-3-3", "M20 17H6l3 3"],
+  inquiries: ["M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z", "M8.5 12h.01M12 12h.01M15.5 12h.01"],
+  drivers: ["M5 16V12l2-5h10l2 5v4z", "M5 12h14", "M7.5 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM16.5 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"],
+  payments: ["M3 6h18v13H3z", "M3 10h18", "M7 15h4"],
+  reviews: ["m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"],
+  claims: ["M3 10.5 12 3l9 7.5V21H3z", "m9 15 2 2 4-4"],
+  pending: ["M9 3h6v3H9z", "M9 4.5H5V21h14V4.5h-4", "M8.5 12h7M8.5 16h5"],
+  reports: ["M12 3 2 20.5h20z", "M12 10v4.5", "M12 17.5h.01"],
+  all: ["M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"],
+  stats: ["M3 21h18", "M6 17v-5M11 17V6M16 17v-8M21 17v-3"],
+  pages: ["M14 3H5v18h14V8z", "M14 3v5h5", "M8 13h8M8 17h6"],
+  admins: ["M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z", "m9 12 2 2 4-4"],
+};
+function TileIcon({ id }: { id: Tab }) {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      {ICONS[id].map((d) => <path key={d} d={d} />)}
+    </svg>
   );
 }

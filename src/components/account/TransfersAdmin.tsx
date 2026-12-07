@@ -20,18 +20,22 @@ export function TransfersAdmin({ isSuper = false }: { isSuper?: boolean }) {
   const locale = useLocale();
   const [status, setStatus] = useState<"" | Request["status"]>("");
   const [page, setPage] = useState(0);
+  // default: waiting for prices → chosen → completed → cancelled, nearest trip first; or by trip date first
+  const [sort, setSort] = useState<"status" | "date">("status");
   const [rows, setRows] = useState<Request[] | null>(null);
   const [total, setTotal] = useState(0);
 
   const load = useCallback(async () => {
     let q = supabase().from("transfer_requests")
       .select("*, transfer_offers(id, price, note, created_at, listings(name, slug, whatsapp))", { count: "exact" })
+      .order(sort === "status" ? "status_rank" : "trip_date")
+      .order(sort === "status" ? "trip_date" : "status_rank")
       .order("created_at", { ascending: false }).range(page * PER_PAGE, page * PER_PAGE + PER_PAGE - 1);
     if (status) q = q.eq("status", status);
     const { data, count } = await q;
     setRows((data as Request[]) ?? []);
     setTotal(count ?? 0);
-  }, [page, status]);
+  }, [page, status, sort]);
   useEffect(() => { load(); }, [load]);
 
   async function cancel(r: Request) {
@@ -94,7 +98,13 @@ export function TransfersAdmin({ isSuper = false }: { isSuper?: boolean }) {
         ))}
       </div>
       <div className="acc-actions" style={{ justifyContent: "space-between", alignItems: "center" }}>
-        <span className="muted small">{rows ? t("foundN", { n: total }) : "…"}</span>
+        <span className="acc-actions" style={{ alignItems: "center" }}>
+          <span className="muted small">{rows ? t("foundN", { n: total }) : "…"}</span>
+          <select className="cur-switch" value={sort} onChange={(e) => { setSort(e.target.value as "status" | "date"); setPage(0); }} aria-label={t("trSort")}>
+            <option value="status">{t("trSortStatus")}</option>
+            <option value="date">{t("trSortDate")}</option>
+          </select>
+        </span>
         {pages > 1 && (
           <span className="acc-actions" style={{ alignItems: "center" }}>
             <button className="btn sm ghost" disabled={page === 0} onClick={() => setPage(page - 1)}>←</button>

@@ -723,7 +723,28 @@
     "waDriversHint": "Tap a driver — WhatsApp opens with the request text ready, just press Send. Sent ones get ✓.",
     "waNone": "No drivers with WhatsApp on this route.",
     "waOffered": "already offered",
-    "waNotSigned": "not signed in"
+    "waNotSigned": "not signed in",
+    "trSort": "Sort",
+    "trSortStatus": "By status, then by date",
+    "trSortDate": "By trip date, then by status",
+    "tileHint": {
+      "transfers": "Tourist requests and driver prices",
+      "inquiries": "Availability questions",
+      "drivers": "New applications and all drivers",
+      "payments": "«I have paid» — turn the plan on",
+      "reviews": "Check and reply",
+      "claims": "Hosts confirm their listings",
+      "pending": "New listings to check",
+      "reports": "Complaints from tourists and drivers",
+      "all": "Edit, hide, plan",
+      "stats": "Clicks, questions, host outreach",
+      "pages": "Articles and site texts",
+      "admins": "Who manages the site"
+    },
+    "tileNew": "new: {n}",
+    "tileNone": "nothing new",
+    "tileTotal": "total {n}",
+    "myCabinet": "My listings and profile"
   },
   "currency": {
     "label": "Currency",
