@@ -54,6 +54,8 @@ function legacy(req: NextRequest): NextResponse | null {
       const to = CATALOG_FILTERS.find(([re]) => re.test(f))?.[1] ?? "/stays";
       return permanent(req, to);
     }
+    // old yearly price pages (/tsenyy-2025.aspx?page=…, any year) → the prices landing
+    if (/^\/tseny+-\d{4}\.aspx$/.test(lower)) return permanent(req, "/tseny");
     // unknown old page: a real 404 (a redirect to the home page is a "soft 404" for Yandex and Google)
     return null;
   }
