@@ -11,6 +11,7 @@ import { StarPicker, Stars } from "./Stars";
 import { listingPhotoUrl } from "@/lib/drivers";
 import { useMoney } from "./Currency";
 import { ReportForm } from "./ReportForm";
+import { waNumber } from "@/lib/phone";
 
 interface Offer {
   id: number; price: number; note: string | null; created_at: string; driver: string;
@@ -92,7 +93,7 @@ export function TripView() {
 
   const chosen = trip.offers.find((o) => o.id === trip.chosen);
   const date = new Date(trip.date + "T00:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "long", weekday: "short" });
-  const wa = (n: string) => `https://wa.me/${n.replace(/\D/g, "")}?text=${encodeURIComponent(t("waText", { code: trip.code, from: trip.from, to: trip.to, date }))}`;
+  const wa = (n: string) => `https://wa.me/${waNumber(n)}?text=${encodeURIComponent(t("waText", { code: trip.code, from: trip.from, to: trip.to, date }))}`;
 
   return (
     <div className="trip">

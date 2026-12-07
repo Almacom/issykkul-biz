@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
+import { waNumber } from "@/lib/phone";
 
 interface Report {
   id: number; role: "tourist" | "driver"; reason: string; text: string | null; status: "new" | "resolved"; at: string;
@@ -12,7 +13,7 @@ interface Report {
 }
 interface Blocked { id: number; kind: "phone" | "email"; value: string; reason: string | null; at: string }
 
-const wa = (n: string) => `https://wa.me/${n.replace(/\D/g, "")}`;
+const wa = (n: string) => `https://wa.me/${waNumber(n)}`;
 
 /** Admin → «Жалобы»: complaints tourist ⇄ driver, block a phone / e-mail, the block list. */
 export function ReportsAdmin({ onChange }: { onChange: () => void }) {

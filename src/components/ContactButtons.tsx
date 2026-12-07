@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { SUPABASE_KEY, supabaseApiUrl } from "@/lib/supabase-config";
 import { effectivePlan, isAgencyNumber, visibleContacts, type DbListing } from "@/lib/listings";
+import { waNumber } from "@/lib/phone";
 
 type Props = {
   kind: "stay" | "driver";
@@ -42,7 +43,7 @@ export function ContactButtons({ kind, id, labels, small, waText, live, ...initi
   }, [live]);
   const { phone, whatsapp, telegram } = c;
   const cls = small ? " sm" : "";
-  const wa = whatsapp.replace(/[^\d]/g, "");
+  const wa = waNumber(whatsapp);
   if (!wa) return null; // Start plan: the inquiry form only
   return (
     <>

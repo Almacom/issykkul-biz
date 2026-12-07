@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { supabase } from "@/lib/supabase";
 import { isAgencyNumber } from "@/lib/listings";
+import { waNumber } from "@/lib/phone";
 
 type OStatus = "todo" | "sent" | "agreed" | "refused" | "remove";
 const OSTATUS: OStatus[] = ["todo", "sent", "agreed", "refused", "remove"];
@@ -120,7 +121,7 @@ export function ListingStats({ uid }: { uid: string }) {
                     {r.o_note && <div className="muted">{r.o_note}</div>}
                   </td>
                   <td className="st-act">
-                    {num && <a className="btn sm wa" href={`https://wa.me/${num.replace(/\D/g, "")}?text=${encodeURIComponent(message(r))}`} target="_blank" rel="noopener"
+                    {num && <a className="btn sm wa" href={`https://wa.me/${waNumber(num)}?text=${encodeURIComponent(message(r))}`} target="_blank" rel="noopener"
                       onClick={() => { if (r.o_status === "todo") save(r, { o_status: "sent" }); }}>{t("stWrite")}</a>}
                     <button className="btn sm ghost" onClick={() => setEdit(edit === r.id ? null : r.id)}>{edit === r.id ? t("close") : t("edit")}</button>
                   </td>

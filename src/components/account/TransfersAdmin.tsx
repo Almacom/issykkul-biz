@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
 import { TG_BOT, placeLabel } from "@/lib/transfers";
+import { waNumber } from "@/lib/phone";
 
 interface Offer { id: number; price: number; note: string | null; created_at: string; listings: { name: string; slug: string; whatsapp: string | null } | null }
 interface Request {
@@ -12,7 +13,7 @@ interface Request {
 }
 
 const PER_PAGE = 20;
-const wa = (n: string) => `https://wa.me/${n.replace(/\D/g, "")}`;
+const wa = (n: string) => `https://wa.me/${waNumber(n)}`;
 
 /** Admin: every transfer request (tourist, route, date) with the drivers' prices; open requests can be cancelled. */
 export function TransfersAdmin({ isSuper = false }: { isSuper?: boolean }) {

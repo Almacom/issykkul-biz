@@ -7,6 +7,7 @@ import { TG_BOT, placeLabel } from "@/lib/transfers";
 import { driverFreeLabel, driverFreeNow } from "@/lib/data";
 import { StarPicker, Stars } from "../Stars";
 import { ReportForm } from "../ReportForm";
+import { waNumber } from "@/lib/phone";
 
 type Rating = { avg: number | null; n: number };
 type Given = { rating: number; text: string | null } | null;
@@ -147,7 +148,7 @@ export function DriverRequests({ listing, tgOn }: { listing: Listing; tgOn: bool
             </div>
             {(o.status === "won" || o.status === "completed") && o.whatsapp && (
               <div className="notice" style={{ marginTop: 8 }}>
-                <b>{t("wonContact")}</b> {o.name} · <a href={`https://wa.me/${o.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener">WhatsApp {o.whatsapp}</a>
+                <b>{t("wonContact")}</b> {o.name} · <a href={`https://wa.me/${waNumber(o.whatsapp)}`} target="_blank" rel="noopener">WhatsApp {o.whatsapp}</a>
                 {o.tourist_rating?.n ? <> · <Stars value={o.tourist_rating.avg} n={o.tourist_rating.n} /></> : null}
                 {o.note && <div className="muted small">{o.note}</div>}
                 {o.no_shows ? <div className="acc-error small">⚠️ {ts("noShowsWarn", { n: o.no_shows })}</div> : null}

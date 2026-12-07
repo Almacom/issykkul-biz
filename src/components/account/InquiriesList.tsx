@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { supabase } from "@/lib/supabase";
+import { waNumber } from "@/lib/phone";
 
 interface Inquiry {
   id: number; listing_slug: string; name: string; whatsapp: string; date_from: string | null; date_to: string | null;
@@ -36,7 +37,7 @@ export function InquiriesList({ all = false, names = {} }: { all?: boolean; name
       <h2>{t("listTitle")} {fresh ? <span className="nav-count">{fresh}</span> : null}</h2>
       {rows.length === 0 && <p className="muted">{t("listEmpty")}</p>}
       {rows.map((r) => {
-        const wa = `https://wa.me/${r.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(t("waReply", { name: r.name }))}`;
+        const wa = `https://wa.me/${waNumber(r.whatsapp)}?text=${encodeURIComponent(t("waReply", { name: r.name }))}`;
         return (
           <div key={r.id} className={`acc-card${r.status === "new" ? " inq-new" : ""}`}>
             <div className="acc-card-head">

@@ -16,6 +16,7 @@ import { ListingStats } from "./ListingStats";
 import { InquiriesList } from "./InquiriesList";
 import { PaymentsAdmin } from "./PaymentsAdmin";
 import { RebuildButton } from "./RebuildButton";
+import { waNumber } from "@/lib/phone";
 
 type Tab = "stats" | "reports" | "claims" | "pending" | "drivers" | "payments" | "reviews" | "inquiries" | "transfers" | "all" | "admins" | "pages";
 const TABS: Tab[] = ["all", "stats", "pages", "claims", "pending", "drivers", "payments", "reviews", "inquiries", "transfers", "reports", "admins"];
@@ -470,7 +471,7 @@ function AllDrivers({ onChange }: { onChange: () => void }) {
     if (error || !data) { alert(error?.message ?? "error"); return; }
     const link = `https://t.me/${TG_BOT}?start=d${data}`;
     const msg = t("drvTgMsg", { link });
-    const wa = (r.whatsapp || r.owner_phone || "").replace(/\D/g, "");
+    const wa = waNumber(r.whatsapp || r.owner_phone);
     if (wa) window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, "_blank");
     else { try { await navigator.clipboard.writeText(msg); } catch {} alert(`${t("drvTgCopied")}\n\n${msg}`); }
   }
@@ -495,7 +496,7 @@ function AllDrivers({ onChange }: { onChange: () => void }) {
                 {[r.data?.vehicle && tj(`v.${r.data.vehicle}`), r.data?.car, r.data?.seats && `${r.data.seats} ${t("seatsShort")}`, r.data?.drive && tj(`d.${r.data.drive}`), r.data?.plate].filter(Boolean).join(" · ")}
               </p>
               <p className="muted small" style={{ margin: "4px 0" }}>
-                {[r.email, r.whatsapp && <a key="wa" href={`https://wa.me/${r.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener">WhatsApp {r.whatsapp}</a>, r.tg ? "Telegram ✓" : null]
+                {[r.email, r.whatsapp && <a key="wa" href={`https://wa.me/${waNumber(r.whatsapp)}`} target="_blank" rel="noopener">WhatsApp {r.whatsapp}</a>, r.tg ? "Telegram ✓" : null]
                   .filter(Boolean).map((x, i) => <span key={i}>{i ? " · " : ""}{x}</span>)}
               </p>
               <p className="small" style={{ margin: "4px 0" }}>
