@@ -35,6 +35,21 @@ async function rpc<T>(fn: string, body: object): Promise<T> {
 }
 
 
+const cheapest = (os: Offer[]) => os.reduce<Offer | null>((b, o) => (!b || o.price < b.price ? o : b), null)?.id;
+/** Offers by price (cheapest first), car year (newest first) or rating (best, then most reviews); missing values go last, ties by price. */
+function sortOffers(os: Offer[], by: "price" | "year" | "rating"): Offer[] {
+  const key = (o: Offer): number[] => {
+    if (by === "year") { const y = parseInt(o.year ?? "", 10); return [Number.isFinite(y) ? -y : 1, o.price]; }
+    if (by === "rating") return [o.rating?.avg != null ? -o.rating.avg : 1, -(o.rating?.n ?? 0), o.price];
+    return [o.price];
+  };
+  return [...os].sort((a, b) => {
+    const ka = key(a), kb = key(b);
+    for (let i = 0; i < ka.length; i++) if (ka[i] !== kb[i]) return ka[i] - kb[i];
+    return a.created_at.localeCompare(b.created_at);
+  });
+}
+
 /** The tourist's request page (/transfers/trip?t=TOKEN): offers cheapest first, choose a driver, see their contacts. */
 export function TripView() {
   const t = useTranslations("tr");
@@ -46,6 +61,7 @@ export function TripView() {
   const [trip, setTrip] = useState<Trip | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [car, setCar] = useState<Offer | null>(null);
+  const [sort, setSort] = useState<"price" | "year" | "rating">("price");
   const [tg, setTg] = useState<{ code: string; on: boolean; bot: string } | null>(null);
 
   const load = useCallback(async () => {
@@ -170,8 +186,17 @@ export function TripView() {
             return <div className="notice">{t("waitingFar", { from })}</div>;
           })()}
         {trip.offers.length > 0 && trip.status === "open" && <p className="muted small">🛡 {ts("safetyBefore")}</p>}
+        {trip.offers.length > 1 && (
+          <label className="offer-sort small">{t("sortBy")}{" "}
+            <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
+              <option value="price">{t("sortPrice")}</option>
+              <option value="year">{t("sortYear")}</option>
+              <option value="rating">{t("sortRating")}</option>
+            </select>
+          </label>
+        )}
         <div className="offers">
-          {trip.offers.map((o, i) => (
+          {sortOffers(trip.offers, sort).map((o) => (
             <div key={o.id} className={`offer${o.id === trip.chosen ? " on" : ""}`}>
               <button type="button" className="offer-info" onClick={() => setCar(o)} title={t("carDetails")}>
                 {o.photos?.[0] && (
@@ -179,7 +204,7 @@ export function TripView() {
                   <img src={listingPhotoUrl(o.photos[0])} alt="" className="offer-ph" />
                 )}
                 <span>
-                {i === 0 && trip.offers.length > 1 && <span className="tag st-published">{t("best")}</span>}
+                {o.id === cheapest(trip.offers) && trip.offers.length > 1 && <span className="tag st-published">{t("best")}</span>}
                 <b className="offer-price">{money(o.price)}</b> <span className="muted small">{t("perCar")}</span>
                 <span className="offer-line">{o.driver}{o.car ? ` · ${o.car}${o.year ? ` ${o.year}` : ""}` : ""}{o.seats ? ` · ${t("seatsN", { n: o.seats })}` : ""}</span>
                 {(o.super || o.rating?.n) ? (

@@ -947,3 +947,6 @@ main{overflow-x:clip}
 .adm-num{margin-top:auto;padding-top:6px;font-size:13px;color:var(--muted);font-weight:600}
 .adm-num em{font-style:normal;color:#fff;background:var(--lake);border-radius:999px;padding:1px 8px}
 @media (max-width:560px){.adm-tiles{grid-template-columns:1fr 1fr;gap:8px}.adm-tile{min-height:118px;padding:12px}.adm-hint{font-size:12px}}
+
+.offer-sort{display:flex;align-items:center;gap:8px;margin:4px 0 10px;color:var(--muted)}
+.offer-sort select{width:auto;padding:6px 10px;font-size:14px}
