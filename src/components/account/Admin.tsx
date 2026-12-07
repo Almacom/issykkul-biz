@@ -17,6 +17,7 @@ import { InquiriesList } from "./InquiriesList";
 import { PaymentsAdmin } from "./PaymentsAdmin";
 import { RebuildButton } from "./RebuildButton";
 import { waNumber } from "@/lib/phone";
+import { isAgencyNumber } from "@/lib/listings";
 
 type Tab = "stats" | "reports" | "claims" | "pending" | "drivers" | "payments" | "reviews" | "inquiries" | "transfers" | "all" | "admins" | "pages";
 const TABS: Tab[] = ["all", "stats", "pages", "claims", "pending", "drivers", "payments", "reviews", "inquiries", "transfers", "reports", "admins"];
@@ -202,6 +203,7 @@ export function Admin() {
               <div className="acc-actions">
                 <button className="btn sm" onClick={() => setStatus(l, "published")}>{t("publish")}</button>
                 <button className="btn sm ghost" onClick={() => setStatus(l, "hidden")}>{t("hide")}</button>
+                <InviteButton listing={l} uid={session.user.id} />
               </div>
             </div>
           ))}
@@ -357,6 +359,7 @@ function AllListings({ uid, isSuper }: { uid: string; isSuper: boolean }) {
             </div>
             <div className="acc-actions">
               <button className="btn sm ghost" onClick={() => setVisible(l, l.status !== "published")}>{l.status === "published" ? t("hide") : t("publish")}</button>
+              <InviteButton listing={l} uid={uid} />
               {isSuper && <button className="btn sm ghost" onClick={() => removeListing(l)}>{t("delete")}</button>}
               <button className="btn sm ghost" onClick={() => setOpen(open?.id === l.id && open.mode === "plan" ? null : { id: l.id, mode: "plan" })}>{t("addPlan")}</button>
               <button className="btn sm" onClick={() => setOpen(open?.id === l.id && open.mode === "edit" ? null : { id: l.id, mode: "edit" })}>{t("edit")}</button>
@@ -375,6 +378,24 @@ function AllListings({ uid, isSuper }: { uid: string; isSuper: boolean }) {
       {pager && <div style={{ justifySelf: "end" }}>{pager}</div>}
     </section>
   );
+}
+
+/** Stays without a host: «Отправить приглашение» opens the host's WhatsApp with the first outreach message
+ *  and marks the stay as written to in the outreach list (Статистика), unless it already has a status there. */
+function InviteButton({ listing: l, uid }: { listing: Listing; uid: string }) {
+  const t = useTranslations("account");
+  const [sent, setSent] = useState(false);
+  const num = [l.whatsapp, l.phone].find((n) => n && /\d{7,}/.test(n.replace(/\D/g, "")) && !isAgencyNumber(n));
+  if (l.kind !== "stay" || l.owner_id || !num) return null;
+  function send() {
+    window.open(`https://wa.me/${waNumber(num)}?text=${encodeURIComponent(t("inviteMsg", { name: l.name }))}`, "_blank", "noopener");
+    setSent(true);
+    supabase().from("host_outreach").upsert(
+      { listing_id: l.id, contact: num, status: "sent", updated_at: new Date().toISOString(), updated_by: uid },
+      { onConflict: "listing_id", ignoreDuplicates: true },
+    ).then(({ error }) => { if (error) console.warn(error.message); });
+  }
+  return <button type="button" className="btn sm wa" onClick={send}>{sent ? t("inviteSent") : t("invite")}</button>;
 }
 
 function addMonths(d: Date, n: number) {
