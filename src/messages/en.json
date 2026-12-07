@@ -456,6 +456,7 @@
     "fCar": "Car",
     "fSeats": "Seats",
     "fPlate": "Plate number",
+    "fYear": "Year",
     "tabAdmins": "Admins",
     "adminsLead": "These emails get rights when they sign in. A super admin can do everything, including naming admins and deleting listings.",
     "adminAdd": "Add",
@@ -1310,6 +1311,7 @@
     "freePromo": "🎁 Free until {date}: send prices for requests without paying for a plan.",
     "fDrive": "Drive",
     "fDrivePick": "Choose",
+    "fYear": "Year",
     "d": {
       "fwd": "Front-wheel",
       "rwd": "Rear-wheel",

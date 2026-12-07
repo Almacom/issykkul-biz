@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { SUPABASE_KEY, supabaseApiUrl } from "@/lib/supabase-config";
 import { PLACES } from "@/lib/transfers";
-import { LANGS, SEATS, DRIVES, VEHICLES } from "@/lib/drivers";
+import { LANGS, SEATS, DRIVES, VEHICLES, YEARS } from "@/lib/drivers";
 import { shrinkImage } from "@/lib/image";
 import { supabase } from "@/lib/supabase";
 import { useAccount } from "./account/useAccount";
@@ -17,7 +17,7 @@ export function DriverApplyForm() {
   const t = useTranslations("driverJoin");
   const locale = useLocale() as "ru" | "en" | "ky";
   const { session } = useAccount();
-  const [f, setF] = useState({ name: "", whatsapp: "", email: "", password: "", password2: "", company: false, vehicle: "minivan", seats: "6", drive: "", model: "", plate: "", agree: false });
+  const [f, setF] = useState({ name: "", whatsapp: "", email: "", password: "", password2: "", company: false, vehicle: "minivan", seats: "6", drive: "", year: "", model: "", plate: "", agree: false });
   const [langs, setLangs] = useState<string[]>(["Русский"]);
   const [cities, setCities] = useState<string[]>([]);
   const [photos, setPhotos] = useState<{ blob: Blob; url: string }[]>([]);
@@ -58,7 +58,7 @@ export function DriverApplyForm() {
     // otherwise claim_driver_applications() links it after the e-mail is confirmed
     const { error } = await supabase().rpc("apply_driver", {
       p_name: f.name, p_whatsapp: f.whatsapp, p_email: f.email, p_company: f.company, p_vehicle: f.vehicle, p_seats: Number(f.seats),
-      p_model: f.model, p_plate: f.plate, p_photos: keys, p_languages: langs, p_cities: cities, p_drive: f.drive || null,
+      p_model: f.model, p_plate: f.plate, p_photos: keys, p_languages: langs, p_cities: cities, p_drive: f.drive || null, p_year: f.year ? Number(f.year) : null,
     });
     if (error) {
       const m = error.message;
@@ -143,7 +143,13 @@ export function DriverApplyForm() {
           </label>
         </div>
         <div className="acc-row">
-          <label>{t("fModel")}<input required maxLength={80} value={f.model} onChange={(e) => setF({ ...f, model: e.target.value })} placeholder="Toyota Alphard 2015" /></label>
+          <label>{t("fModel")}<input required maxLength={80} value={f.model} onChange={(e) => setF({ ...f, model: e.target.value })} placeholder="Toyota Alphard" /></label>
+          <label>{t("fYear")}
+            <select required value={f.year} onChange={(e) => setF({ ...f, year: e.target.value })}>
+              <option value="" disabled>{t("fDrivePick")}</option>
+              {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
+            </select>
+          </label>
           <label>{t("fPlate")}<input required maxLength={20} value={f.plate} onChange={(e) => setF({ ...f, plate: e.target.value })} placeholder="01KG123ABC" /></label>
         </div>
         <span className="rf-label">{t("fPhotos", { n: MAX_PHOTOS })}</span>

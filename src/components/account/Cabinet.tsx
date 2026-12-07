@@ -141,7 +141,7 @@ export function Cabinet() {
                 <div className="car-info">
                   <h3 style={{ margin: 0 }}>{l.data?.car || l.name}</h3>
                   <p className="muted small" style={{ margin: "4px 0" }}>
-                    {[l.data?.vehicle && tj(`v.${l.data.vehicle}`), l.data?.seats && `${l.data.seats} ${t("seatsShort")}`, l.data?.drive && tj(`d.${l.data.drive}`), l.data?.plate].filter(Boolean).join(" · ")}
+                    {[l.data?.vehicle && tj(`v.${l.data.vehicle}`), l.data?.year, l.data?.seats && `${l.data.seats} ${t("seatsShort")}`, l.data?.drive && tj(`d.${l.data.drive}`), l.data?.plate].filter(Boolean).join(" · ")}
                   </p>
                   <p className="muted small" style={{ margin: 0 }}>
                     <span className={`tag st-${l.status}`}>{t(`status.${l.status}`)}</span>{" "}
@@ -306,7 +306,7 @@ function NewListing({ uid, onDone }: { uid: string; onDone: () => void }) {
   const [show, setShow] = useState(false);
   const tt = useTranslations("types");
   const locale = useLocale();
-  const [f, setF] = useState({ name: "", kind: "stay", type: "guest", village: "", whatsapp: "", phone: "", priceFrom: "", description: "", car: "", seats: "", plate: "" });
+  const [f, setF] = useState({ name: "", kind: "stay", type: "guest", village: "", whatsapp: "", phone: "", priceFrom: "", description: "", car: "", year: "", seats: "", plate: "" });
   const [villages, setVillages] = useState<{ slug: string; name: Record<string, string> }[]>([]);
   useEffect(() => {
     if (show && !villages.length) fetch("/content/villages.json").then((r) => r.json()).then(setVillages).catch(() => {});
@@ -332,6 +332,7 @@ function NewListing({ uid, onDone }: { uid: string; onDone: () => void }) {
       data: {
         type: f.kind === "stay" ? f.type : undefined,
         car: f.kind === "driver" ? f.car.trim() || undefined : undefined,
+        year: f.kind === "driver" ? f.year.replace(/\D/g, "").slice(0, 4) || undefined : undefined,
         seats: f.kind === "driver" ? f.seats.trim() || undefined : undefined,
         plate: f.kind === "driver" ? f.plate.trim() || undefined : undefined,
         village: f.village || undefined,
@@ -341,7 +342,7 @@ function NewListing({ uid, onDone }: { uid: string; onDone: () => void }) {
     });
     setBusy(false);
     if (error) setMsg(error.message);
-    else { setMsg(t("createdPending")); setShow(false); setF({ name: "", kind: "stay", type: "guest", village: "", whatsapp: "", phone: "", priceFrom: "", description: "", car: "", seats: "", plate: "" }); onDone(); }
+    else { setMsg(t("createdPending")); setShow(false); setF({ name: "", kind: "stay", type: "guest", village: "", whatsapp: "", phone: "", priceFrom: "", description: "", car: "", year: "", seats: "", plate: "" }); onDone(); }
   }
 
   return (
@@ -383,6 +384,7 @@ function NewListing({ uid, onDone }: { uid: string; onDone: () => void }) {
           {f.kind === "driver" && (
             <div className="acc-row">
               <label>{t("fCar")}<input required value={f.car} onChange={set("car")} placeholder="Toyota Alphard" /></label>
+              <label>{t("fYear")}<input inputMode="numeric" maxLength={4} value={f.year} onChange={set("year")} placeholder="2015" /></label>
               <label>{t("fSeats")}<input inputMode="numeric" value={f.seats} onChange={set("seats")} placeholder="6" /></label>
               <label>{t("fPlate")}<input value={f.plate} onChange={set("plate")} placeholder="01KG123ABC" /></label>
             </div>

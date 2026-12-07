@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { AMENITY_OPTIONS } from "@/lib/amenities";
 import { RichEditor } from "./RichEditor";
-import { LANGS, SEATS, DRIVES, VEHICLES, listingPhotoUrl } from "@/lib/drivers";
+import { LANGS, SEATS, DRIVES, YEARS, VEHICLES, listingPhotoUrl } from "@/lib/drivers";
 import { PLACES } from "@/lib/transfers";
 import { useLocale, useTranslations } from "next-intl";
 import { MainPhotosEditor, PhotosEditor, NameValueEditor, RoomsEditor, type AlbumDraft, type NameValue, type RoomDraft } from "./StayDetailsEditor";
@@ -31,6 +31,7 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
     plate: listing.data?.plate ?? "",
     vehicle: listing.data?.vehicle ?? "minivan",
     drive: listing.data?.drive ?? "",
+    year: listing.data?.year ?? "",
   });
   const locale = useLocale() as "ru" | "en" | "ky";
   const tj = useTranslations("driverJoin");
@@ -117,7 +118,7 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
         descriptionHtml: descHtml || undefined,
         ...(listing.kind === "driver" ? {
           car: f.car.trim() || undefined, seats: f.seats.trim() || undefined, plate: f.plate.trim().toUpperCase() || undefined,
-          vehicle: f.vehicle, drive: f.drive || undefined, photos: carPhotos, languages: langs, cities,
+          vehicle: f.vehicle, drive: f.drive || undefined, year: f.year || undefined, photos: carPhotos, languages: langs, cities,
         } : {}),
         priceFrom: Number.isFinite(price) ? price : undefined,
         free,
@@ -156,7 +157,13 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
       {listing.kind === "driver" ? (
         <>
           <div className="acc-row">
-            <label>{t("fCar")}<input value={f.car} onChange={set("car")} placeholder="Toyota Alphard 2015" /></label>
+            <label>{t("fCar")}<input value={f.car} onChange={set("car")} placeholder="Toyota Alphard" /></label>
+            <label>{tj("fYear")}
+              <select value={f.year} onChange={(e) => setF({ ...f, year: e.target.value })}>
+                <option value="">—</option>
+                {[...new Set([...YEARS, f.year].filter(Boolean))].map((y) => <option key={y} value={y}>{y}</option>)}
+              </select>
+            </label>
             <label>{tj("fVehicle")}
               <select value={f.vehicle} onChange={(e) => setF({ ...f, vehicle: e.target.value })}>
                 {VEHICLES.map((v) => <option key={v} value={v}>{tj(`v.${v}`)}</option>)}

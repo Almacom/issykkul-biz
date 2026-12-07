@@ -16,7 +16,7 @@ import { waNumber } from "@/lib/phone";
 interface Offer {
   id: number; price: number; note: string | null; created_at: string; driver: string;
   car: string | null; seats: string | null; whatsapp: string | null; phone: string | null; plate: string | null;
-  vehicle?: string | null; drive?: string | null; company?: boolean; photos?: string[]; languages?: string[]; cities?: string[];
+  vehicle?: string | null; drive?: string | null; year?: string | null; company?: boolean; photos?: string[]; languages?: string[]; cities?: string[];
   about?: string | null; since?: string; trips?: number; super?: boolean;
   rating?: { avg: number | null; n: number }; reviews?: { rating: number; text: string; date: string }[];
 }
@@ -181,7 +181,7 @@ export function TripView() {
                 <span>
                 {i === 0 && trip.offers.length > 1 && <span className="tag st-published">{t("best")}</span>}
                 <b className="offer-price">{money(o.price)}</b> <span className="muted small">{t("perCar")}</span>
-                <span className="offer-line">{o.driver}{o.car ? ` · ${o.car}` : ""}{o.seats ? ` · ${t("seatsN", { n: o.seats })}` : ""}</span>
+                <span className="offer-line">{o.driver}{o.car ? ` · ${o.car}${o.year ? ` ${o.year}` : ""}` : ""}{o.seats ? ` · ${t("seatsN", { n: o.seats })}` : ""}</span>
                 {(o.super || o.rating?.n) ? (
                   <span className="offer-line small">
                     {o.super && <span className="tag super">🏅 {t("superDriver")}</span>} <Stars value={o.rating?.avg} n={o.rating?.n} />
@@ -234,6 +234,7 @@ function CarDialog({ o, chosen, canChoose, busy, onChoose, onClose }: {
   }, [onClose, photos.length]);
   const rows: [string, string][] = [
     [t("carType"), [o.vehicle ? tj(`v.${o.vehicle}`) : "", o.car ?? ""].filter(Boolean).join(" · ")],
+    [tj("fYear"), o.year ?? ""],
     [t("carSeats"), o.seats ?? ""],
     [tj("fDrive"), o.drive ? tj(`d.${o.drive}`) : ""],
     [t("carPlate"), o.plate ?? (chosen ? "" : t("carPlateHidden"))],
