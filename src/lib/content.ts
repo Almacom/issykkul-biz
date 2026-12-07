@@ -361,9 +361,29 @@ export const img = (p: string | null | undefined) => (p ? (p.startsWith("http") 
 const AGENCY_TEL = /<a\b[^>]*href="tel:[^"]*709[^"]*009[^"]*004[^"]*"[^>]*>[\s\S]*?<\/a>/gi;
 const AGENCY_TEXT = /(WhatsApp:?\s*)?\+996[\s-]?\(?709\)?[\s-]?009[\s-]?004/g;
 
+/** The old map page embedded Google maps in iframes, lost in the move: a heading about the map + an empty paragraph → the map again. */
+const mapFrame = (zoom: number) =>
+  `<iframe class="prose-map" src="https://maps.google.com/maps?q=${encodeURIComponent("Issyk-Kul Lake")}&z=${zoom}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="Issyk-Kul"></iframe>`;
+const EMPTY_MAP = /(<p>\s*<strong>([^<]*(?:карт|map|карта)[^<]*)<\/strong>\s*<\/p>)\s*<p>\s*<\/p>/gi;
+
+/**
+ * The webcams page embedded Elcat players (webcam.elcat.kg:5443, no longer answers): each becomes a button to the camera on kg.camera
+ * (the same Elcat cameras). The stray «г. Ош» heading of the old page goes too.
+ */
+const KG_CAMERA: Record<string, string> = {
+  "589225622301509711776199": "https://kg.camera/ru/camera/Cholpon-Ata_Center_07_03_2022",
+  "p4fGSLpw1PpJ1670843020669": "https://kg.camera/ru/camera/KarVen_4_Seasons",
+};
+const ELCAT_FRAME = /<iframe\b[^>]*src="[^"]*webcam\.elcat\.kg[^"]*name=([^"&]+)[^"]*"[^>]*><\/iframe>/gi;
+const camButton = (_: string, name: string) =>
+  `<p class="cam-link"><a class="btn" href="${KG_CAMERA[name] ?? "https://kg.camera/ru"}" target="_blank" rel="noopener">▶ Смотреть камеру онлайн</a></p>`;
+
 /** Rewrites image paths inside migrated HTML to the current image host; hides the agency phone number. */
 export const withImageBase = (html: string) =>
   html
+    .replace(ELCAT_FRAME, camButton)
+    .replace(/<h2>\s*г\. Ош, гора Сулайман-Тоо\s*<\/h2>/g, "")
+    .replace(EMPTY_MAP, (_, head: string, text: string) => head + mapFrame(/мира|world|дүйнө/i.test(text) ? 3 : 9))
     .replace(AGENCY_TEL, "")
     .replace(AGENCY_TEXT, "Написать в WhatsApp")
     .replace(/<img\b[^>]*\bsrc="([^"]+)"[^>]*>/gi, (tag, src: string) => (isBrokenImage(src) ? "" : tag))
