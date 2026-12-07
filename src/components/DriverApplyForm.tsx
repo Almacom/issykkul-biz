@@ -56,10 +56,13 @@ export function DriverApplyForm() {
     }
     // the application (a pending driver listing); signed in → it belongs to this account at once,
     // otherwise claim_driver_applications() links it after the e-mail is confirmed
-    const { error } = await supabase().rpc("apply_driver", {
+    const args = {
       p_name: f.name, p_whatsapp: f.whatsapp, p_email: f.email, p_company: f.company, p_vehicle: f.vehicle, p_seats: Number(f.seats),
-      p_model: f.model, p_plate: f.plate, p_photos: keys, p_languages: langs, p_cities: cities, p_drive: f.drive || null, p_year: f.year ? Number(f.year) : null,
-    });
+      p_model: f.model, p_plate: f.plate, p_photos: keys, p_languages: langs, p_cities: cities, p_drive: f.drive || null,
+    };
+    let { error } = await supabase().rpc("apply_driver", { ...args, p_year: f.year ? Number(f.year) : null });
+    // DB without 0044_car_year.sql: no p_year argument yet → send the year inside the model name
+    if (error?.code === "PGRST202") ({ error } = await supabase().rpc("apply_driver", { ...args, p_model: [f.model.trim(), f.year].filter(Boolean).join(" ") }));
     if (error) {
       const m = error.message;
       setState("idle");
