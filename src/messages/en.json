@@ -483,6 +483,7 @@
     "foundN": "Found: {n}",
     "anyStatus": "Any status",
     "anyPlan": "Any plan",
+    "lsSort": {"name": "Name A→Z", "nameDesc": "Name Z→A", "new": "Newest first", "updated": "Recently changed", "planEnd": "Plan ends soonest", "noHost": "Without a host first"},
     "fRowAdd": "+ Add row",
     "fLocation": "Distances",
     "fPlace": "Place (beach, market, Bishkek…)",

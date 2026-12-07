@@ -281,6 +281,8 @@ function Admins() {
 
 const PER_PAGE = 30;
 
+const LIST_SORTS = ["name", "nameDesc", "new", "updated", "planEnd", "noHost"] as const;
+
 function AllListings({ uid, isSuper }: { uid: string; isSuper: boolean }) {
   const t = useTranslations("account");
   const tp = useTranslations("pricing.plans");
@@ -292,9 +294,18 @@ function AllListings({ uid, isSuper }: { uid: string; isSuper: boolean }) {
   const [status, setStatus] = useState("");
   const [plan, setPlan] = useState("");
   const [term, setTerm] = useState("");
+  const [sort, setSort] = useState<(typeof LIST_SORTS)[number]>("name");
 
   const load = useCallback(async () => {
-    let req = supabase().from("listings").select("*", { count: "exact" }).order("name").range(page * PER_PAGE, page * PER_PAGE + PER_PAGE - 1);
+    let req = supabase().from("listings").select("*", { count: "exact" });
+    if (sort === "nameDesc") req = req.order("name", { ascending: false });
+    else if (sort === "new") req = req.order("created_at", { ascending: false });
+    else if (sort === "updated") req = req.order("updated_at", { ascending: false });
+    else if (sort === "planEnd") req = req.order("plan_until", { ascending: true, nullsFirst: false });
+    else if (sort === "noHost") req = req.order("owner_id", { ascending: true, nullsFirst: true });
+    if (sort !== "name" && sort !== "nameDesc") req = req.order("name");
+    else if (sort === "name") req = req.order("name");
+    req = req.range(page * PER_PAGE, page * PER_PAGE + PER_PAGE - 1);
     const s = term.trim().replace(/[%,()]/g, " ");
     if (s) req = req.ilike("name", `%${s}%`);
     if (status) req = req.eq("status", status);
@@ -302,7 +313,7 @@ function AllListings({ uid, isSuper }: { uid: string; isSuper: boolean }) {
     const { data, count } = await req;
     setRows((data as Listing[]) ?? []);
     setTotal(count ?? 0);
-  }, [page, term, status, plan]);
+  }, [page, term, status, plan, sort]);
 
   useEffect(() => { load(); }, [load]);
   const pages = Math.max(1, Math.ceil((total ?? 0) / PER_PAGE));
@@ -340,6 +351,9 @@ function AllListings({ uid, isSuper }: { uid: string; isSuper: boolean }) {
         <select className="f-search" style={{ maxWidth: 180 }} value={plan} onChange={(e) => { setPage(0); setPlan(e.target.value); }}>
           <option value="">{t("anyPlan")}</option>
           {["start", "standard", "premium", "driver"].map((x) => <option key={x} value={x}>{tp(`${x}.name`)}</option>)}
+        </select>
+        <select className="f-search" style={{ maxWidth: 220 }} value={sort} aria-label={t("trSort")} onChange={(e) => { setPage(0); setSort(e.target.value as typeof sort); }}>
+          {LIST_SORTS.map((x) => <option key={x} value={x}>{t(`lsSort.${x}`)}</option>)}
         </select>
         <button className="btn sm">{t("find")}</button>
       </form>
