@@ -5,6 +5,8 @@
 -- * pg_cron, daily 03:05 UTC (09:05 Bishkek): open requests whose trip is in 14 days and that were created
 --   earlier than that go out again to drivers (Telegram) and to admins with the driver WhatsApp links.
 
+drop function if exists public.tg_broadcast_request(uuid, boolean);
+
 create or replace function public.phone_digits(p text) returns text
 language sql immutable set search_path to '' as $$
   select case
@@ -17,7 +19,7 @@ $$;
 create or replace function public.far_trip(p_date date) returns boolean
 language sql stable set search_path to '' as $$ select p_date > current_date + 21 $$;
 
-create or replace function public.tg_broadcast_request(p_id uuid, p_reminder boolean)
+create or replace function public.tg_broadcast_request(p_id bigint, p_reminder boolean)
 returns void language plpgsql security definer set search_path to '' as $function$
 declare r public.transfer_requests; d record; msg text; links text := ''; x jsonb; n int := 0;
   far boolean; days int; remind text; tourist_text text; tail text;
@@ -93,7 +95,7 @@ begin
   return n;
 end $function$;
 
-revoke all on function public.tg_broadcast_request(uuid, boolean) from public, anon, authenticated;
+revoke all on function public.tg_broadcast_request(bigint, boolean) from public, anon, authenticated;
 revoke all on function public.remind_far_requests() from public, anon, authenticated;
 
 create extension if not exists pg_cron;
