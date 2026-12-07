@@ -30,6 +30,45 @@ const CATALOG_FILTERS: [RegExp, string][] = [
   [/^baz|^tsentr|^centr|^co_|^pansionat_baz/, "/tsentry-otdykha"],
 ];
 
+// sections of the old site that have no page of their own in the map
+const OLD_SECTIONS: Record<string, string> = {
+  "/katalog": "/stays", "/polnyyy-katalog": "/stays",
+  "/katalog/chastnyyy-sektor": "/chastnyy-sektor", "/katalog/chastnyyy_sektor": "/chastnyy-sektor",
+  "/katalog/mini-pansionatyy": "/mini-pansionaty", "/katalog/pansionatyy": "/pansionaty", "/pansionatyy": "/pansionaty",
+  "/katalog/kottedjyy": "/kottedzhi", "/katalog/sanatorii": "/sanatorii", "/katalog/oteli": "/oteli",
+  "/katalog/tsentryy-otdyyha": "/tsentry-otdykha", "/katalog/tsentryy_otdyyha": "/tsentry-otdykha", "/katalog/doma_otdyyha": "/tsentry-otdykha",
+  "/otdyyh-na-issyyk-kule": "/guide/otdyh-na-issyk-kule", "/issyyk-kul6": "/guide/issyk-kul",
+  "/podrobnosti-stat6ja": "/guide", "/katalog_statey": "/guide", "/katalog-statey": "/guide", "/otzyyvyy": "/otzyvy",
+};
+// first path segments that exist only on the old site: junk under them (/self.close (), /www.issykkul.biz…) is resolved too
+const OLD_ROOTS = new Set(["katalog", "polnyyy-katalog", "issyyk-kul6", "otdyyh-na-issyyk-kule", "otzyyvyy", "podrobnosti-stat6ja",
+  "katalog_statey", "katalog-statey", "pansionatyy", "zakaz_taksi_na_issyyk-kul6", "zakaz-taks-na-issyyk-kul6"]);
+
+/** A broken or cut old URL (Google keeps them: /issyyk-kul6/e, /katalog/sanatorii/avrora/self.close (), /otdyyh-na-issyyk-kule/karta-is-,
+ * /aviabiletyy_v_bishkek.aspx): the nearest old page that we know — the same path with "_" as "-", a cut last segment completed,
+ * else its parent, and so on up. */
+function nearestOld(path: string): string | null {
+  let p = path.replace(/\.aspx.*$/, "").replace(/\/+$/, "");
+  let first = true;
+  while (p.length > 1) {
+    const alt = p.replace(/_+$/, "").replace(/_/g, "-");
+    for (const k of [p + ".aspx", p, alt + ".aspx", alt]) if (MAP[k]) return MAP[k] as string;
+    if (OLD_SECTIONS[p]) return OLD_SECTIONS[p];
+    // a cut last segment (…/karta-is-): the only old page that starts with it
+    const seg = p.slice(p.lastIndexOf("/") + 1).replace(/-+$/, "");
+    if (first && seg.length >= 5) {
+      const base = p.slice(0, p.lastIndexOf("/") + 1) + seg;
+      const hits = Object.keys(MAP).filter((k) => k.startsWith(base) && MAP[k] && !k.slice(base.length).includes("/"));
+      if (hits.length === 1) return MAP[hits[0]] as string;
+    }
+    first = false;
+    const cut = p.lastIndexOf("/");
+    if (cut <= 0) break;
+    p = p.slice(0, cut);
+  }
+  return null;
+}
+
 /** Old DotNetNuke URLs (.aspx, ?revpage=…) → new pages; removed pages → 410. */
 function legacy(req: NextRequest): NextResponse | null {
   const { pathname, search } = req.nextUrl;
@@ -41,7 +80,12 @@ function legacy(req: NextRequest): NextResponse | null {
     try { key = encodeURI(decodeURIComponent(pathname).toLowerCase()); } catch {}
     return NextResponse.redirect(IMAGE_BASE + key, 301);
   }
-  if (!lower.endsWith(".aspx") && !lower.includes(".aspx/") && !MAP[lower]) return null;
+  const oldRoot = OLD_ROOTS.has(lower.split("/")[1] ?? "");
+  if (!lower.endsWith(".aspx") && !lower.includes(".aspx/") && !MAP[lower]) {
+    if (!oldRoot) return null;
+    const to = nearestOld(lower);
+    return to ? permanent(req, to) : null;
+  }
 
   let q = search.toLowerCase();
   try { q = decodeURIComponent(q); } catch {}
@@ -56,6 +100,8 @@ function legacy(req: NextRequest): NextResponse | null {
     }
     // old yearly price pages (/tsenyy-2025.aspx?page=…, any year) → the prices landing
     if (/^\/tseny+-\d{4}\.aspx$/.test(lower)) return permanent(req, "/tseny");
+    const near = nearestOld(lower);
+    if (near) return permanent(req, near);
     // unknown old page: a real 404 (a redirect to the home page is a "soft 404" for Yandex and Google)
     return null;
   }
@@ -81,5 +127,6 @@ export default function middleware(req: NextRequest) {
 
 export const config = {
   // all pages, plus old .aspx and /Portals/ URLs (they contain a dot, so the first rule skips them)
-  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)", "/(.*\\.aspx.*)", "/(Portals|portals)/(.*)"],
+  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)", "/(.*\\.aspx.*)", "/(Portals|portals)/(.*)",
+    "/(katalog|polnyyy-katalog|issyyk-kul6|otdyyh-na-issyyk-kule|otzyyvyy|podrobnosti-stat6ja|katalog_statey|katalog-statey|pansionatyy|zakaz_taksi_na_issyyk-kul6)/(.*)"],
 };
