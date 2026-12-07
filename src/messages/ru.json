@@ -348,7 +348,9 @@
     "vInfoTitle": "Туристическая информация: {name}",
     "vNearKicker": "Рядом",
     "vNearTitle": "Жильё в соседних сёлах",
-    "page": "страница {n}"
+    "page": "страница {n}",
+    "published": "Опубликовано {date}",
+    "updated": "Обновлено {date}"
   },
   "pager": {
     "page": "Страница {n}",

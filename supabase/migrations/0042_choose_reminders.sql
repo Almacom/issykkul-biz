@@ -45,7 +45,7 @@ begin
     end if;
     wa := public.phone_digits(r.whatsapp);
     for d in select distinct p.tg_chat_id from public.profiles p where p.tg_chat_id is not null and p.role in ('admin', 'superadmin') loop
-      perform public.tg_send(d.tg_chat_id, '⏰ <b>Турист не выбрал водителя: ' || r.code || '</b> — поездка через ' || hours || ' ч.' || chr(10)
+      perform public.tg_send(d.tg_chat_id, '⏰ <b>Турист не выбрал водителя: ' || r.code || '</b> — поездка через ' || round(extract(epoch from r.at - now()) / 3600) || ' ч.' || chr(10)
         || public.tg_esc(r.from_place) || ' → ' || public.tg_esc(r.to_place) || ', ' || to_char(r.trip_date, 'DD.MM.YYYY') || coalesce(' ' || r.trip_time, '')
         || chr(10) || 'Цен: ' || cnt || ', от ' || best || ' сом · ' || public.tg_esc(r.name)
         || case when r.tg_chat_id is not null then ' · Telegram ✓' else '' end || case when mail is not null then ' · e-mail ✓' else '' end

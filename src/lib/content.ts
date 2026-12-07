@@ -130,6 +130,9 @@ export interface Article extends ArticleSummary {
   albums?: { title: string; photos: string[] }[];
   /** EN/KY: the text is translated (the page is indexed in that language). */
   translated?: boolean;
+  /** pages added in the admin: when (page_overrides.created_at, 0043); edited text: when it was last changed */
+  published?: string | null;
+  updated?: string | null;
 }
 
 /* ---------- accessors ---------- */
@@ -333,6 +336,8 @@ export const getArticle = async (path: string, locale: Locale = "ru"): Promise<A
     h1: t(o.h1) || a.h1, seoTitle: t(o.seo_title) || t(o.h1) || a.seoTitle, seoDescription: t(o.seo_description) || a.seoDescription,
     html: o.html != null ? sanitizeHtml(t(o.html)!) : a.html,
     stayVillage: o.stay_village ?? null,
+    published: o.is_new ? o.created_at ?? o.updated_at : null,
+    updated: o.html != null ? o.updated_at : null,
   };
 };
 

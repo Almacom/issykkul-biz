@@ -348,7 +348,9 @@
     "vInfoTitle": "Tourist info: {name}",
     "vNearKicker": "Nearby",
     "vNearTitle": "Accommodation in nearby villages",
-    "page": "page {n}"
+    "page": "page {n}",
+    "published": "Published {date}",
+    "updated": "Updated {date}"
   },
   "pager": {
     "page": "Page {n}",

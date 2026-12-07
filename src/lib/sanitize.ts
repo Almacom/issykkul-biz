@@ -6,11 +6,12 @@ const TAGS = new Set(["p", "br", "b", "strong", "i", "em", "u", "s", "h2", "h3",
   "table", "thead", "tbody", "tr", "th", "td", "hr", "div", "span", "iframe"]);
 const ATTRS: Record<string, string[]> = { a: ["href", "title"], img: ["src", "alt"], iframe: ["src", "width", "height", "allowfullscreen"], td: ["colspan", "rowspan"], th: ["colspan", "rowspan"] };
 
+const EMBED = /^https:\/\/((www\.)?youtube(-nocookie)?\.com\/embed\/|www\.google\.com\/maps\/embed\?|maps\.google\.com\/maps\?[^"]*output=embed)/;
 const safeUrl = (u: string, tag: string) => {
   const v = u.trim();
   if (/^(javascript|data|vbscript):/i.test(v)) return null;
-  // embedded video only from YouTube
-  if (tag === "iframe" && !/^https:\/\/(www\.)?youtube(-nocookie)?\.com\/embed\//.test(v)) return null;
+  // embeds only: YouTube video and Google maps
+  if (tag === "iframe" && !EMBED.test(v)) return null;
   return v;
 };
 
@@ -18,7 +19,7 @@ export function sanitizeHtml(html: string): string {
   return (html ?? "")
     .replace(/<!--[\s\S]*?-->/g, "")
     .replace(/<(script|style|object|embed|form|input|button|select|textarea)\b[\s\S]*?<\/\1>/gi, "")
-    .replace(/<iframe\b(?![^>]*youtube(-nocookie)?\.com\/embed\/)[^>]*>[\s\S]*?<\/iframe>/gi, "")
+    .replace(/<iframe\b(?![^>]*(youtube(-nocookie)?\.com\/embed\/|google\.com\/maps))[^>]*>[\s\S]*?<\/iframe>/gi, "")
     .replace(/<\/?([a-z0-9]+)\b([^>]*)>/gi, (m, tagRaw: string, attrs: string) => {
       const tag = tagRaw.toLowerCase();
       if (!TAGS.has(tag)) return "";

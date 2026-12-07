@@ -177,6 +177,17 @@ export default async function TextPage({ params }: P) {
           </div>
         )}
         <h1 style={{ fontSize: "clamp(24px,3.4vw,38px)", marginBottom: 18, maxWidth: "28ch" }}>{landing?.ownText ? t(`landing.${landingKey}.h1`, { year: SEASON }) : article ? article.h1 : t("guide.title")}</h1>
+        {article && !landing?.ownText && !isSectionIndex && (article.published || article.updated) && (() => {
+          const d = (x: string) => new Date(x).toLocaleDateString(locale === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "long", year: "numeric" });
+          const pub = article.published ? d(article.published) : null;
+          const upd = article.updated ? d(article.updated) : null;
+          return (
+            <p className="muted small art-date" style={{ margin: "-8px 0 18px" }}>
+              {pub && <time dateTime={article.published!.slice(0, 10)}>{t("guide.published", { date: pub })}</time>}
+              {upd && upd !== pub && <>{pub ? " · " : ""}<time dateTime={article.updated!.slice(0, 10)}>{t("guide.updated", { date: upd })}</time></>}
+            </p>
+          );
+        })()}
         {landing?.ownText && (
           <p className="note" style={{ fontSize: 17, margin: "0 0 18px", maxWidth: "70ch" }}>
             {t(`landing.${landingKey}.lead`)}{" "}

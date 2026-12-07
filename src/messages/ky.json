@@ -348,7 +348,9 @@
     "vInfoTitle": "Туристтик маалымат: {name}",
     "vNearKicker": "Жакын жерде",
     "vNearTitle": "Жакынкы айылдардагы турак жай",
-    "page": "{n}-бет"
+    "page": "{n}-бет",
+    "published": "Жарыяланды: {date}",
+    "updated": "Жаңыртылды: {date}"
   },
   "pager": {
     "page": "{n}-бет",
