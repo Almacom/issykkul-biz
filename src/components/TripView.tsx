@@ -161,7 +161,13 @@ export function TripView() {
 
       <div>
         <h2 className="vsec">{t("offersTitle")} {trip.offers.length > 0 && <span className="muted">({trip.offers.length})</span>}</h2>
-        {trip.offers.length === 0 && trip.status === "open" && <div className="notice">{t("waiting")}</div>}
+        {trip.offers.length === 0 && trip.status === "open" && (() => {
+            const trip0 = new Date(trip.date + "T00:00:00");
+            const days = Math.round((trip0.getTime() - Date.now()) / 864e5);
+            if (days <= 21) return <div className="notice">{t("waiting")}</div>;
+            const from = new Date(trip0.getTime() - 14 * 864e5).toLocaleDateString(locale === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "long" });
+            return <div className="notice">{t("waitingFar", { from })}</div>;
+          })()}
         {trip.offers.length > 0 && trip.status === "open" && <p className="muted small">🛡 {ts("safetyBefore")}</p>}
         <div className="offers">
           {trip.offers.map((o, i) => (

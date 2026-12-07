@@ -840,6 +840,7 @@
     "waText": "Hello! I chose you on Issykkul.Biz: request {code}, {from} → {to}, {date}.",
     "offersTitle": "Prices from drivers",
     "waiting": "Drivers have your request. Prices usually arrive within a few hours — this page refreshes by itself. Save the link to it.",
+    "waitingFar": "Your request is received. The trip is still far away — drivers usually send prices 1–2 weeks before the date, roughly from {from}. We will remind them about your request; prices will appear on this page. Save the link to it.",
     "best": "Best price",
     "perCar": "per car",
     "choose": "Choose",
