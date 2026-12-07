@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { supabase, type Claim, type Listing, type ListingPlan, type ListingStatus } from "@/lib/supabase";
+import { supabase, makeSlug, type Claim, type Listing, type ListingPlan, type ListingStatus } from "@/lib/supabase";
 import { PLAN_PRICES, formatSom, planPrice } from "@/lib/data";
 import { listingPhotoUrl } from "@/lib/drivers";
 import { TG_BOT } from "@/lib/transfers";
@@ -178,6 +178,7 @@ export function Admin() {
 
       {(tab === "pending" || (tab === "drivers" && drvMode === "new")) && (
         <section className="acc-sec">
+          {tab === "pending" && <QuickAdd onDone={load} />}
           {pending.filter((l) => (tab === "drivers") === (l.kind === "driver")).length === 0 && <p className="muted">{t("empty")}</p>}
           {pending.filter((l) => (tab === "drivers") === (l.kind === "driver")).map((l) => (
             <div key={l.id} className="acc-card">
@@ -377,6 +378,54 @@ function AllListings({ uid, isSuper }: { uid: string; isSuper: boolean }) {
       ))}
       {pager && <div style={{ justifySelf: "end" }}>{pager}</div>}
     </section>
+  );
+}
+
+/** «+ Добавить объект» in «Новые объекты»: name, village and the host's WhatsApp are enough. The stay is created
+ *  without a host (owner_id null) as pending, so «Отправить приглашение» appears at once; publish it when ready. */
+function QuickAdd({ onDone }: { onDone: () => void }) {
+  const t = useTranslations("account");
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState({ name: "", village: "", whatsapp: "" });
+  const [villages, setVillages] = useState<{ slug: string; name: Record<string, string> }[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  useEffect(() => {
+    if (open && !villages.length) fetch("/content/villages.json").then((r) => r.json()).then(setVillages).catch(() => {});
+  }, [open, villages.length]);
+  async function add(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true); setMsg("");
+    const { error } = await supabase().from("listings").insert({
+      slug: makeSlug(f.name), kind: "stay", owner_id: null, name: f.name.trim(), status: "pending", plan: "start",
+      whatsapp: f.whatsapp.trim() || null, data: { type: "guest", village: f.village || undefined },
+    });
+    setBusy(false);
+    if (error) { setMsg(error.message); return; }
+    setMsg(t("quickAdded", { name: f.name.trim() }));
+    setF({ name: "", village: f.village, whatsapp: "" });
+    onDone();
+  }
+  if (!open) return <div className="acc-actions"><button className="btn sm" onClick={() => setOpen(true)}>{t("quickAdd")}</button></div>;
+  return (
+    <form onSubmit={add} className="acc-form acc-card">
+      <div className="acc-row">
+        <label>{t("fName")}<input required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
+        <label>{t("fVillage")}
+          <select required value={f.village} onChange={(e) => setF({ ...f, village: e.target.value })}>
+            <option value="">—</option>
+            {[...villages].sort((a, b) => a.name.ru.localeCompare(b.name.ru)).map((v) => <option key={v.slug} value={v.slug}>{v.name.ru}</option>)}
+          </select>
+        </label>
+        <label>WhatsApp<input required value={f.whatsapp} onChange={(e) => setF({ ...f, whatsapp: e.target.value })} placeholder="+996 555 123 456" /></label>
+      </div>
+      <p className="muted small">{t("quickAddHint")}</p>
+      <div className="acc-actions">
+        <button className="btn sm" disabled={busy}>{t("create")}</button>
+        <button type="button" className="btn sm ghost" onClick={() => setOpen(false)}>{t("cancel")}</button>
+      </div>
+      {msg && <p className="muted">{msg}</p>}
+    </form>
   );
 }
 
