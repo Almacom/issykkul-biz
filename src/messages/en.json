@@ -1421,8 +1421,14 @@
     "status": {
       "new": "new",
       "answered": "answered",
-      "closed": "closed"
-    }
+      "closed": "closed",
+      "booked": "booked"
+    },
+    "errEmail": "Please check the e-mail.",
+    "sendChat": "Message the host",
+    "noteChat": "The answer comes to a chat on the site and to your e-mail. Contacts open once you confirm the booking. No commission.",
+    "openChat": "Open chat",
+    "chatTag": "chat"
   },
   "planBuy": {
     "title": "Get a plan",
@@ -1531,5 +1537,43 @@
     "unblock": "Unblock",
     "blockConfirm": "Block {value}? A driver with this contact is hidden, requests and applications from it are refused.",
     "unblockConfirm": "Remove from the block list?"
+  },
+  "chat": {
+    "title": "Chat with the host",
+    "host": "Host",
+    "notFound": "Chat not found. Open it from the link in the e-mail or sign in.",
+    "signIn": "Sign in",
+    "hostHidden": "The tourist’s contacts are hidden until they confirm the booking: reply here in the chat. On the Standard plan you see tourists’ WhatsApp at once and guests message you directly.",
+    "upsell": "Get Standard",
+    "touristHidden": "The host’s contacts open when you press “Book”. Until then numbers and links in messages are hidden.",
+    "serviceHasHost": "You reply as Issykkul.Biz. The stay has a host account — the host sees this chat too.",
+    "serviceNoHost": "The stay has no host account — reply to the tourist as Issykkul.Biz.",
+    "hostContacts": "Host’s contacts",
+    "touristContacts": "Tourist’s contacts",
+    "hostWillWrite": "The host or Issykkul.Biz will write to you on WhatsApp.",
+    "empty": "No messages yet.",
+    "placeholder": "Message…",
+    "send": "Send",
+    "book": "Book",
+    "bookConfirm": "Confirm the booking? The host gets your contacts and you get theirs.",
+    "bookHint": "Agreed on dates and price? Press “Book” to exchange contacts. Do not prepay strangers.",
+    "waitHint": "The host will reply here; we will e-mail you.",
+    "close": "Close (no rooms)",
+    "closeConfirm": "Close the chat? The tourist will not be able to write.",
+    "closed": "The chat is closed.",
+    "masked": "Numbers and links in the message are hidden until the booking.",
+    "saveLink": "Save the link to this page — it was also sent to your e-mail.",
+    "errClosed": "The chat is closed.",
+    "errTooMany": "Too many messages, try later.",
+    "errSend": "Could not send. Please try again.",
+    "errNoAnswer": "Wait for the host’s reply.",
+    "listTitle": "Stay messages",
+    "listHint": "Tourists write in the chat on the site; their contacts open after the booking. On the Standard plan tourists’ WhatsApp is shown at once.",
+    "status": {
+      "new": "awaiting reply",
+      "answered": "replied",
+      "booked": "booked",
+      "closed": "closed"
+    }
   }
 }

@@ -13,7 +13,7 @@ import { usePathname } from "next/navigation";
 export const YM_ID = 24279892;
 export const GA_ID = "G-66C0ZPGX4B";
 
-const PRIVATE = /^\/(?:(?:en|ky)\/)?(?:transfers\/trip|cabinet|admin|login|register)(?:\/|$)/;
+const PRIVATE = /^\/(?:(?:en|ky)\/)?(?:transfers\/trip|chat|cabinet|admin|login|register)(?:\/|$)/;
 const LOCAL = /^(localhost|127\.|0\.0\.0\.0)/;
 
 declare global {

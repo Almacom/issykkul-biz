@@ -1,5 +1,6 @@
 "use client";
 import { InquiriesList } from "./InquiriesList";
+import { StayChats } from "./StayChats";
 import { listingPhotoUrl } from "@/lib/drivers";
 import { placeLabel } from "@/lib/transfers";
 import agency from "@/lib/agency.json";
@@ -177,6 +178,8 @@ export function Cabinet() {
           <p className="muted small">{t("myTransfersHint")}</p>
         </section>
       )}
+
+      <StayChats />
 
       {stays.length > 0 && <InquiriesList names={Object.fromEntries(stays.map((l) => [l.slug, l.name]))} />}
 

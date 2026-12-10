@@ -198,7 +198,7 @@ export default async function StayPage({ params }: P) {
                 <Link href={`/login?role=owner&next=${encodeURIComponent(`/cabinet?claim=${slug}`)}`}>{t("stay.unclaimedOwner")} →</Link>
               </div>
             )}
-            <InquiryForm slug={slug} primary={stay.directContacts === false} />
+            <InquiryForm slug={slug} primary={stay.directContacts === false} chat={stay.directContacts === false} />
           </aside>
         </div>
       </div>

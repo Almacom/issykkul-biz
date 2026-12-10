@@ -7,7 +7,7 @@ import { waNumber } from "@/lib/phone";
 
 interface Inquiry {
   id: number; listing_slug: string; name: string; whatsapp: string; date_from: string | null; date_to: string | null;
-  guests: string | null; message: string | null; status: "new" | "answered" | "closed"; created_at: string;
+  guests: string | null; message: string | null; status: "new" | "answered" | "booked" | "closed"; created_at: string; chat: boolean;
 }
 const d = (x: string | null) => (x ? new Date(x + "T12:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "short" }) : "");
 
@@ -19,7 +19,10 @@ export function InquiriesList({ all = false, names = {} }: { all?: boolean; name
   const t = useTranslations("inquiry");
   const [rows, setRows] = useState<Inquiry[] | null>(null);
   const load = useCallback(async () => {
-    const { data } = await supabase().from("inquiries").select("*").order("created_at", { ascending: false }).limit(all ? 200 : 50);
+    // hosts: only paid-plan questions here; Start-plan chats are listed by StayChats (contacts hidden until booking)
+    let q = supabase().from("inquiries").select("*").order("created_at", { ascending: false }).limit(all ? 200 : 50);
+    if (!all) q = q.eq("chat", false);
+    const { data } = await q;
     setRows((data as Inquiry[]) ?? []);
   }, [all]);
   useEffect(() => { load(); }, [load]);
@@ -49,12 +52,13 @@ export function InquiriesList({ all = false, names = {} }: { all?: boolean; name
                   {new Date(r.created_at).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                 </p>
               </div>
-              <span className={`tag ${r.status === "new" ? "st-pending" : r.status === "answered" ? "st-published" : "st-hidden"}`}>{t(`status.${r.status}`)}</span>
+              <span className={`tag ${r.status === "new" ? "st-pending" : r.status === "answered" || r.status === "booked" ? "st-published" : "st-hidden"}`}>{r.chat ? `${t("chatTag")} · ` : ""}{t(`status.${r.status}`)}</span>
             </div>
             {r.message && <p className="acc-quote">{r.message}</p>}
             <div className="acc-actions">
-              <a className="btn sm" href={wa} target="_blank" rel="noopener" onClick={() => r.status === "new" && mark(r, "answered")}>{t("reply")} · {r.whatsapp}</a>
-              {r.status !== "closed" && <button className="btn sm ghost" onClick={() => mark(r, "closed")}>{t("close")}</button>}
+              {r.chat && <Link className="btn sm sand" href={`/chat?id=${r.id}`}>{t("openChat")}</Link>}
+              <a className={`btn sm${r.chat ? " ghost" : ""}`} href={wa} target="_blank" rel="noopener" onClick={() => r.status === "new" && mark(r, "answered")}>{t("reply")} · {r.whatsapp}</a>
+              {r.status !== "closed" && !r.chat && <button className="btn sm ghost" onClick={() => mark(r, "closed")}>{t("close")}</button>}
             </div>
           </div>
         );
