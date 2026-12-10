@@ -9,6 +9,7 @@ import { TRANSFER_ROUTES, placeLabel } from "@/lib/transfers";
 import { TransferRequestForm } from "@/components/TransferRequestForm";
 import { TransferFormFromUrl } from "@/components/TransferFormFromUrl";
 import { MyTrips } from "@/components/MyTrips";
+import { TransferTestimonials } from "@/components/TransferTestimonials";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -67,6 +68,8 @@ export default async function TransfersPage({ params }: { params: Promise<{ loca
           </div>
         </div>
       </section>
+
+      <TransferTestimonials />
 
       <section className="block sec-tight">
         <div className="wrap">

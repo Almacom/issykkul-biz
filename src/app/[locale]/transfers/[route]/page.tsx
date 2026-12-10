@@ -8,6 +8,7 @@ import { TRANSFER_ROUTES, placeLabel, routeBySlug } from "@/lib/transfers";
 import { TransferRequestForm } from "@/components/TransferRequestForm";
 import { driverFreeLabel, driverFreeNow } from "@/lib/data";
 import { StayCard } from "@/components/StayCard";
+import { TransferTestimonials } from "@/components/TransferTestimonials";
 
 type P = { params: Promise<{ locale: Locale; route: string }> };
 
@@ -111,6 +112,8 @@ export default async function RoutePage({ params }: P) {
           </div>
         </section>
       )}
+
+      <TransferTestimonials shown={3} />
 
       {others.length > 0 && (
         <section className="block sec-tight">

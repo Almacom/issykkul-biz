@@ -4,10 +4,8 @@ import { img, type Testimonial } from "@/lib/content";
 const SHOWN = 24;
 
 /** Thanks from the agency's clients (old site's "Отзывы наших клиентов"), on the «О нас» page. All in the HTML; the rest open with <details>. */
-export async function Testimonials({ items, stats }: { items: Testimonial[]; stats: { years: number; reviews: number } }) {
-  const t = await getTranslations("about");
-  const card = (x: Testimonial) => (
-    <article key={x.id} className="tm">
+export const TestimonialCard = ({ x }: { x: Testimonial }) => (
+    <article className="tm">
       <header>
         {x.photo
           ? // eslint-disable-next-line @next/next/no-img-element
@@ -20,7 +18,11 @@ export async function Testimonials({ items, stats }: { items: Testimonial[]; sta
       </header>
       <p>{x.text}</p>
     </article>
-  );
+);
+
+export async function Testimonials({ items, stats }: { items: Testimonial[]; stats: { years: number; reviews: number } }) {
+  const t = await getTranslations("about");
+  const card = (x: Testimonial) => <TestimonialCard key={x.id} x={x} />;
   return (
     <div className="about">
       <div className="about-stats">

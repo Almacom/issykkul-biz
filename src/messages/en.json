@@ -483,7 +483,14 @@
     "foundN": "Found: {n}",
     "anyStatus": "Any status",
     "anyPlan": "Any plan",
-    "lsSort": {"name": "Name A→Z", "nameDesc": "Name Z→A", "new": "Newest first", "updated": "Recently changed", "planEnd": "Plan ends soonest", "noHost": "Without a host first"},
+    "lsSort": {
+      "name": "Name A→Z",
+      "nameDesc": "Name Z→A",
+      "new": "Newest first",
+      "updated": "Recently changed",
+      "planEnd": "Plan ends soonest",
+      "noHost": "Without a host first"
+    },
     "fRowAdd": "+ Add row",
     "fLocation": "Distances",
     "fPlace": "Place (beach, market, Bishkek…)",
@@ -1144,7 +1151,11 @@
       }
     },
     "rtFlight": "in the air",
-    "errBlocked": "Requests from this number are not accepted. If this is a mistake, message us on WhatsApp."
+    "errBlocked": "Requests from this number are not accepted. If this is a mistake, message us on WhatsApp.",
+    "tmKicker": "Reviews",
+    "tmTitle": "What travellers say about our transfers",
+    "tmLead": "{n} reviews from Issykkul.Biz clients about transfers since 2011, moved from our old site (in Russian).",
+    "tmMore": "{n} more reviews"
   },
   "search": {
     "title": "Search",

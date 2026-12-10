@@ -100,3 +100,6 @@ export function articleTransferFrom(path: string): string | null {
 
 /** Telegram bot for notifications (supabase/migrations/0008_telegram.sql). */
 export const TG_BOT = "IssykkulBizBot";
+
+/** Ids in public/content/testimonials.json of the old site's client thanks that are about transfers (shown on /transfers and route pages). */
+export const TRANSFER_TESTIMONIALS = [300, 258, 250, 227, 226, 224, 217, 210, 178, 165, 142, 128, 127, 120, 94, 93, 67, 57, 51, 46, 33, 19, 12, 11, 9];
