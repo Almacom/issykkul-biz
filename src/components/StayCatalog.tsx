@@ -29,13 +29,15 @@ const SORTS: Record<SortKey, (a: CatalogItem, b: CatalogItem) => number> = {
  * rendered once at build time, see src/app/[locale]/stays/page.tsx), so filters cost the server nothing.
  * The filters live in the URL (?village=&type=&max=&q=&sort=&page=&view=), as before.
  */
-export function StayCatalog({ items, villages, types, villageNames, map, children }: {
+export function StayCatalog({ items, villages, types, villageNames, map, compact, children }: {
   items: CatalogItem[];
   villages: { slug: string; name: string }[];
   types: { key: string; label: string }[];
   /** village slug → its names in all languages (for the name search) */
   villageNames: Record<string, string[]>;
-  map: React.ReactNode;
+  map?: React.ReactNode;
+  /** category landings (/oteli, /tseny…): the page has its own H1 and no map, show only the count */
+  compact?: boolean;
   children: React.ReactNode;
 }) {
   const t = useTranslations();
@@ -85,13 +87,13 @@ export function StayCatalog({ items, villages, types, villageNames, map, childre
 
   return (
     <>
-      <div className="sec-head">
+      {compact ? <p className="note">{t("stays.found", { count: shown.length })}</p> : <div className="sec-head">
         <div><h1 style={{ fontSize: "clamp(22px,3vw,34px)" }}>{t("stays.title")}</h1><p>{t("stays.found", { count: shown.length })}</p></div>
         <div className="tabs">
           <a href="#" className={view === "list" ? "on" : undefined} onClick={(e) => { e.preventDefault(); set({ view: null, page: sp.get("page") }); }}>{t("stays.list")}</a>
           <a href="#" className={view === "map" ? "on" : undefined} onClick={(e) => { e.preventDefault(); set({ view: "map", page: sp.get("page") }); }}>{t("stays.map")}</a>
         </div>
-      </div>
+      </div>}
       <div className="cat">
         <form className="filters" onSubmit={(e) => { e.preventDefault(); set({ q: q.trim() || null }); }}>
           <div>
@@ -106,14 +108,14 @@ export function StayCatalog({ items, villages, types, villageNames, map, childre
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} onBlur={() => q.trim() !== urlQ && set({ q: q.trim() || null })}
               placeholder={t("stays.searchPh")} className="f-search" />
           </div>
-          <div>
+          {villages.length > 1 && <div>
             <h4>{t("stays.village")}</h4>
             <select value={village} onChange={(e) => set({ village: e.target.value || null })}>
               <option value="">{t("home.anywhere")}</option>
               {villages.map((v) => <option key={v.slug} value={v.slug}>{v.name}</option>)}
             </select>
-          </div>
-          <div>
+          </div>}
+          {types.length > 1 && <div>
             <h4>{t("stays.type")}</h4>
             <div className="chips">
               <label className="chip"><input type="radio" name="type" checked={!type} onChange={() => set({ type: null })} />{t("home.anyType")}</label>
@@ -121,7 +123,7 @@ export function StayCatalog({ items, villages, types, villageNames, map, childre
                 <label key={x.key} className="chip"><input type="radio" name="type" checked={type === x.key} onChange={() => set({ type: x.key })} />{x.label}</label>
               ))}
             </div>
-          </div>
+          </div>}
           <div>
             <h4>{t("stays.priceUpTo")}: {max >= MAX_PRICE ? "∞" : <Money som={max} />}</h4>
             <input type="range" min={500} max={MAX_PRICE} step={500} value={max} aria-label={t("stays.priceUpTo")}

@@ -49,8 +49,8 @@ export function readContent<T>(path: string): Promise<T | null> {
 
 /* ---------- types ---------- */
 
-export type StayType = "guest" | "cottage" | "pansionat" | "minipansionat" | "hotel" | "sanatorium" | "resort" | "yurt";
-export const STAY_TYPES: StayType[] = ["guest", "pansionat", "minipansionat", "hotel", "cottage", "sanatorium", "resort"];
+export type StayType = "guest" | "cottage" | "pansionat" | "minipansionat" | "hotel" | "sanatorium" | "resort" | "yurt" | "apartment";
+export const STAY_TYPES: StayType[] = ["guest", "pansionat", "minipansionat", "hotel", "cottage", "apartment", "sanatorium", "resort"];
 
 export interface Village { slug: string; name: Record<Locale, string>; shore: "n" | "s" | "e" | "w" }
 
@@ -158,6 +158,7 @@ function applyDb<T extends StaySummary>(s: T, r: DbListing | undefined): T {
     ...s,
     name: r.name || s.name,
     village: r.data?.village ?? s.village,
+    type: (r.data?.type as StayType) ?? s.type,
     plan: effectivePlan(r),
     priceFrom: r.data?.priceFrom ?? s.priceFrom,
     photo: r.data?.cover ?? r.data?.gallery?.[0] ?? s.photo,

@@ -13,7 +13,7 @@ import { ListingEditor } from "./ListingEditor";
 import { DriverRequests } from "./DriverRequests";
 import { MyTripsList } from "../MyTrips";
 
-const STAY_TYPE_KEYS = ["guest", "cottage", "pansionat", "minipansionat", "hotel", "resort", "sanatorium", "yurt"] as const;
+const STAY_TYPE_KEYS = ["guest", "cottage", "pansionat", "minipansionat", "hotel", "apartment", "resort", "sanatorium", "yurt"] as const;
 
 const AGENCY_WA = agency.whatsapp.replace(/\D/g, "");
 

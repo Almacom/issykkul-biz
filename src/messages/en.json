@@ -67,7 +67,8 @@
       "minipansionat": "Mini-pansionats",
       "resort": "Holiday centres",
       "sanatorium": "Sanatoriums",
-      "yurt": "Yurt camps"
+      "yurt": "Yurt camps",
+      "apartment": "Apartments"
     },
     "newEyebrow": "New listings",
     "newTitle": "Recently added accommodation"
@@ -268,7 +269,8 @@
     "resort": "Holiday centre",
     "pansionat": "Pansionat",
     "minipansionat": "Mini-pansionat",
-    "sanatorium": "Sanatorium"
+    "sanatorium": "Sanatorium",
+    "apartment": "Apartment"
   },
   "amenities": {
     "beach": "Private beach",

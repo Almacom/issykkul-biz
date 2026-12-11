@@ -8,6 +8,7 @@ export const LANDINGS: Record<string, { types?: StayType[]; village?: string; us
   "mini-pansionaty": { types: ["minipansionat"] },
   oteli: { types: ["hotel"] },
   kottedzhi: { types: ["cottage"] },
+  kvartiry: { types: ["apartment"] },
   sanatorii: { types: ["sanatorium"] },
   "tsentry-otdykha": { types: ["resort"] },
   "oteli-v-bosteri": { types: ["hotel", "pansionat", "minipansionat"], village: "bosteri" },

@@ -10,7 +10,7 @@ import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { contentMeta } from "@/lib/i18n-content";
 import {
-  byPromotion, getArticle, getArticleIndex, getReviews, getStayIndex, getTestimonials, getVillages, withImageBase, villageName, type Article, type ArticleSummary, type Review, type StaySummary,
+  byPromotion, getArticle, getArticleIndex, getReviews, getStayIndex, getTestimonials, getVillages, STAY_TYPES, withImageBase, villageName, type Article, type ArticleSummary, type Review, type StaySummary,
 } from "@/lib/content";
 import { LANDINGS, landingStays } from "@/lib/landings";
 import { ArticleBody } from "@/components/ArticleBody";
@@ -23,6 +23,8 @@ import { Photo } from "@/components/Photo";
 import { Scene } from "@/components/Scene";
 import { VILLAGE_XY } from "@/lib/geo";
 import { StayCard } from "@/components/StayCard";
+import { Suspense } from "react";
+import { PAGE_SIZE, StayCatalog, type CatalogItem } from "@/components/StayCatalog";
 import { Reviews } from "@/components/Reviews";
 import { TransferRequestForm } from "@/components/TransferRequestForm";
 import { articleTransferFrom } from "@/lib/transfers";
@@ -197,7 +199,7 @@ export default async function TextPage({ params }: P) {
           </div>
         )}
         <h1 style={{ fontSize: "clamp(24px,3.4vw,38px)", marginBottom: 18, maxWidth: "28ch" }}>{landing?.ownText ? t(`landing.${landingKey}.h1`, { year: SEASON }) : article ? article.h1 : t("guide.title")}</h1>
-        {article && !landing?.ownText && !isSectionIndex && (article.published || article.updated) && (() => {
+        {article && !isLanding && !isSectionIndex && (article.published || article.updated) && (() => {
           const d = (x: string) => new Date(x).toLocaleDateString(locale === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "long", year: "numeric" });
           const pub = article.published ? d(article.published) : null;
           const upd = article.updated ? d(article.updated) : null;
@@ -221,12 +223,24 @@ export default async function TextPage({ params }: P) {
           <div style={{ display: "grid", gap: 34 }}>
             <p className="note" style={{ fontSize: 17, margin: 0 }}>{t("guide.lead")}</p>
             {SECTIONS.filter((s) => s !== "guide").map((s) => {
-              const list = idx.filter((a) => a.section === s);
+              // photo cards: articles with a photo first, 4 per section, then a link to the whole section
+              const list = idx.filter((a) => a.section === s && a.path !== `/${s}`);
               if (!list.length) return null;
+              const top = [...list.filter((a) => a.photo), ...list.filter((a) => !a.photo)].slice(0, 4);
               return (
                 <div key={s}>
-                  <h2 style={{ fontSize: 22, marginBottom: 12 }}><Link href={`/${s}`}>{t(`guide.sections.${s}`)}</Link></h2>
-                  <ul className="alist">{list.slice(0, 6).map((a) => <li key={a.path}><Link href={a.path}>{a.h1}</Link></li>)}</ul>
+                  <div className="sec-head" style={{ marginBottom: 12 }}>
+                    <div><h2 style={{ fontSize: 22, margin: 0 }}><Link href={`/${s}`}>{t(`guide.sections.${s}`)}</Link></h2></div>
+                    {list.length > top.length && <Link className="btn ghost sm" href={`/${s}`}>{t("home.seeAll")} ({list.length}) →</Link>}
+                  </div>
+                  <div className="acards">
+                    {top.map((a, i) => (
+                      <Link key={a.path} href={a.path} className="acard">
+                        <div className="ph"><Photo src={a.photo} alt={a.h1} seed={i + 11} /></div>
+                        <div className="body"><h3>{a.h1}</h3></div>
+                      </Link>
+                    ))}
+                  </div>
                 </div>
               );
             })}
@@ -275,12 +289,26 @@ export default async function TextPage({ params }: P) {
         {article && !villageSlug && (
           <div style={{ display: "grid", gap: 30 }}>
             {/* category landings: listings first, the SEO text at the end */}
-            {isLanding && (
-              <div>
-                <p className="note">{t("stays.found", { count: landingList.length })}</p>
-                <div className="grid">{landingList.map((s) => <StayCard key={s.slug} stay={s} villages={villages} />)}</div>
-              </div>
-            )}
+            {isLanding && (() => {
+              // filters, sorting and pages in the browser (the same StayCatalog as /stays), the page stays static
+              const items: CatalogItem[] = landingList.map((s, i) => ({
+                slug: s.slug, village: s.village, type: s.type, price: s.priceFrom, rating: s.rating, reviews: s.reviewCount,
+                addedAt: s.addedAt ?? "", oldId: s.oldId ?? 0, name: s.name, rank: i,
+              }));
+              const lv = villages.filter((v) => landingList.some((s) => s.village === v.slug))
+                .map((v) => ({ slug: v.slug, name: v.name[locale] })).sort((a, b) => a.name.localeCompare(b.name, locale));
+              const lt = STAY_TYPES.filter((k) => landingList.some((s) => s.type === k)).map((k) => ({ key: k, label: t(`types.${k}`) }));
+              const vn = Object.fromEntries(villages.map((v) => [v.slug, Object.values(v.name)]));
+              const cards = landingList.map((s, i) => <div key={s.slug} data-slug={s.slug} hidden={i >= PAGE_SIZE}><StayCard stay={s} villages={villages} /></div>);
+              const plain = <div><p className="note">{t("stays.found", { count: landingList.length })}</p><div className="grid cat-grid">{cards}</div></div>;
+              return (
+                <div>
+                  <Suspense fallback={plain}>
+                    <StayCatalog compact items={items} villages={lv} types={lt} villageNames={vn}>{cards}</StayCatalog>
+                  </Suspense>
+                </div>
+              );
+            })()}
             {p === "/guide/pogoda-na-issyk-kule" && <WeatherWidget />}
             {p === "/faq" && article.html ? <FaqView {...parseFaq(withImageBase(article.html))} />
               : article.html && !landing?.ownText && <ArticleBody html={cardsSection ? sectionIntro(article.html) : article.html} />}
