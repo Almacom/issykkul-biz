@@ -100,7 +100,8 @@ export default async function StayPage({ params }: P) {
           <div className="gallery">
             {(gallery.length ? gallery : [null, null, null, null, null]).map((p, i) => (
               <div key={i} data-i={p ? groups.flatMap((g) => g.urls).indexOf(img(p)!) : undefined}>
-                <Photo src={p} alt={`${stay.name} — ${i + 1}`} seed={i + stay.name.length} eager={i === 0} />
+                <Photo src={p} alt={`${stay.name} — ${i + 1}`} seed={i + stay.name.length} eager={i === 0}
+                  sizes={i === 0 ? "(max-width: 700px) 100vw, 60vw" : "(max-width: 700px) 50vw, 25vw"} />
               </div>
             ))}
           </div>
