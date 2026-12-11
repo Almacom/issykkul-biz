@@ -3,7 +3,7 @@ import { thumbSrcSet } from "@/lib/thumbs";
 import { Scene } from "./Scene";
 
 /** Real photo when available, otherwise the drawn placeholder. Small WebP copies via srcset where they exist. */
-export function Photo({ src, alt, seed = 1, eager, sizes = "(max-width: 700px) 100vw, 380px" }: {
+export function Photo({ src, alt, seed = 1, eager, sizes = "(max-width: 700px) calc(100vw - 32px), 380px" }: {
   src: string | null | undefined; alt: string; seed?: number; eager?: boolean; sizes?: string;
 }) {
   const url = img(src);

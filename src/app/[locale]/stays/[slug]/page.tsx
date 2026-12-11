@@ -101,7 +101,7 @@ export default async function StayPage({ params }: P) {
             {(gallery.length ? gallery : [null, null, null, null, null]).map((p, i) => (
               <div key={i} data-i={p ? groups.flatMap((g) => g.urls).indexOf(img(p)!) : undefined}>
                 <Photo src={p} alt={`${stay.name} — ${i + 1}`} seed={i + stay.name.length} eager={i === 0}
-                  sizes={i === 0 ? "(max-width: 700px) 100vw, 60vw" : "(max-width: 700px) 50vw, 25vw"} />
+                  sizes={i === 0 ? "(max-width: 700px) calc(100vw - 32px), 60vw" : "(max-width: 700px) calc(50vw - 20px), 25vw"} />
               </div>
             ))}
           </div>
@@ -151,7 +151,7 @@ export default async function StayPage({ params }: P) {
                     <div key={i} className={`room${r.photos.length ? "" : " noph"}`}>
                       {r.photos.length > 0 && (
                         <GalleryViewer groups={[{ title: r.name, urls: r.photos.map((p) => img(p)!) }]} name={stay.name} compact>
-                          <div className="rph" data-i={0}><Photo src={r.photos[0]} alt={r.name} /></div>
+                          <div className="rph" data-i={0}><Photo src={r.photos[0]} alt={r.name} sizes="(max-width: 700px) calc(100vw - 70px), 200px" /></div>
                         </GalleryViewer>
                       )}
                       <div>
