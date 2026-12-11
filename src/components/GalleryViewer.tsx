@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { goal } from "@/lib/goal";
 import { useTranslations } from "next-intl";
 
 export type PhotoGroup = { title: string; urls: string[] };
@@ -36,6 +37,7 @@ export function GalleryViewer({ groups, name, children, compact }: { groups: Pho
     };
   }, [open, close, step]);
 
+  useEffect(() => { if (open) goal("gallery_open"); }, [open]);
   if (all.length === 0) return <>{children}</>;
 
   const onGridClick = (e: React.MouseEvent) => {

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { goal } from "@/lib/goal";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { supabase } from "@/lib/supabase";
@@ -45,6 +46,7 @@ export function TransferRequestForm({ initialFrom = "", initialTo = "" }: { init
       setErr(m.includes("blocked") ? t("errBlocked") : m.includes("too_many") ? t("errTooMany") : m.includes("date_in_past") ? t("errDate") : t("errSend"));
       return;
     }
+    goal("transfer_request");
     router.push(`/transfers/trip?t=${row.token}`);
   }
 

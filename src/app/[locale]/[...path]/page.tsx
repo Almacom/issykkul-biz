@@ -10,10 +10,12 @@ import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { contentMeta } from "@/lib/i18n-content";
 import {
-  byPromotion, getArticle, getArticleIndex, getReviews, getStayIndex, getTestimonials, getVillages, villageName, type Article, type ArticleSummary, type Review, type StaySummary,
+  byPromotion, getArticle, getArticleIndex, getReviews, getStayIndex, getTestimonials, getVillages, withImageBase, villageName, type Article, type ArticleSummary, type Review, type StaySummary,
 } from "@/lib/content";
 import { LANDINGS, landingStays } from "@/lib/landings";
 import { ArticleBody } from "@/components/ArticleBody";
+import { FaqView } from "@/components/FaqView";
+import { parseFaq } from "@/lib/faq";
 import { Testimonials } from "@/components/Testimonials";
 import { WeatherWidget } from "@/components/WeatherWidget";
 import { ArticleAlbums } from "@/components/ArticleAlbums";
@@ -67,6 +69,22 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
     description: a.seoDescription || undefined,
     ...(await contentMeta(p, locale, async (l) => !!(await getArticle(p, l))?.translated)),
   };
+}
+
+/**
+ * «Читайте также» under an article: articles about the same village first, then the next ones of the same section
+ * (wrapping round, so each page links to different neighbours), then other guide articles — only those with a photo.
+ */
+function alsoRead(a: Article, idx: ArticleSummary[], n = 4): ArticleSummary[] {
+  const pos = idx.findIndex((x) => x.path === a.path);
+  const pool = idx.filter((x) => x.path !== a.path && x.photo && SECTIONS.includes(x.section) && !SECTIONS.includes(x.path.slice(1)));
+  const turn = (list: ArticleSummary[]) => [...list.filter((x) => idx.indexOf(x) > pos), ...list.filter((x) => idx.indexOf(x) < pos)];
+  const out: ArticleSummary[] = [];
+  for (const x of [...(a.village ? pool.filter((y) => y.village === a.village) : []), ...turn(pool.filter((y) => y.section === a.section)), ...turn(pool)]) {
+    if (out.length >= n) break;
+    if (!out.includes(x)) out.push(x);
+  }
+  return out;
 }
 
 function childrenOf(section: string, idx: ArticleSummary[], self: string) {
@@ -158,6 +176,8 @@ export default async function TextPage({ params }: P) {
   const curReviewsPage = Math.min(Math.max(reviewsPageNo, 1), reviewsPages);
   const reviews = allReviews.slice((curReviewsPage - 1) * REVIEWS_PER_PAGE, curReviewsPage * REVIEWS_PER_PAGE);
   const reviewsTotal = isReviewsPage ? (await getStayIndex()).reduce((n, s) => n + (s.reviewCount || 0), 0) : 0;
+
+  const readMore = article && !isLanding && !cardsSection && !isReviewsPage && SECTIONS.includes(article.section) ? alsoRead(article, idx) : [];
 
   const crumbSection = article && SECTIONS.find((s) => s !== "guide" && article.section === s);
 
@@ -262,7 +282,8 @@ export default async function TextPage({ params }: P) {
               </div>
             )}
             {p === "/guide/pogoda-na-issyk-kule" && <WeatherWidget />}
-            {article.html && !landing?.ownText && <ArticleBody html={cardsSection ? sectionIntro(article.html) : article.html} />}
+            {p === "/faq" && article.html ? <FaqView {...parseFaq(withImageBase(article.html))} />
+              : article.html && !landing?.ownText && <ArticleBody html={cardsSection ? sectionIntro(article.html) : article.html} />}
             {trFrom !== null && (
               <div id="transfer" className="tr-box" style={{ scrollMarginTop: 90 }}>
                 <h2 style={{ fontSize: 24, margin: "0 0 6px" }}>{t("tr.artTitle")}</h2>
@@ -294,6 +315,22 @@ export default async function TextPage({ params }: P) {
               <div>
                 <h2 style={{ fontSize: 22, marginBottom: 12 }}>{t("guide.where")}</h2>
                 <div className="grid">{related.map((s) => <StayCard key={s.slug} stay={s} villages={villages} />)}</div>
+              </div>
+            )}
+            {readMore.length > 0 && (
+              <div>
+                <h2 style={{ fontSize: 22, marginBottom: 12 }}>{t("guide.alsoRead")}</h2>
+                <div className="acards">
+                  {readMore.map((a, i) => (
+                    <Link key={a.path} href={a.path} className="acard">
+                      <div className="ph"><Photo src={a.photo} alt={a.h1} seed={i + 3} /></div>
+                      <div className="body">
+                        <h3>{a.h1}</h3>
+                        {a.excerpt && <p>{a.excerpt}</p>}
+                      </div>
+                    </Link>
+                  ))}
+                </div>
               </div>
             )}
             {reviews.length > 0 && (

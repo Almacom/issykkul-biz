@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { goal } from "@/lib/goal";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { supabase } from "@/lib/supabase";
@@ -35,12 +36,12 @@ export function InquiryForm({ slug, primary, chat }: { slug: string; primary?: b
     const common = { p_slug: slug, p_name: f.name, p_whatsapp: f.whatsapp, p_from: f.from || null, p_to: f.to || null, p_guests: f.guests, p_message: f.message };
     if (chat) {
       const { data, error } = await supabase().rpc("create_stay_chat", { ...common, p_email: f.email });
-      if (!error && data) { router.push(`/chat?t=${data}`); return; }
+      if (!error && data) { goal("inquiry_sent"); router.push(`/chat?t=${data}`); return; }
       fail(error?.message ?? "");
       return;
     }
     const { error } = await supabase().rpc("create_inquiry", common);
-    if (!error) { setState("done"); return; }
+    if (!error) { goal("inquiry_sent"); setState("done"); return; }
     fail(error.message);
   }
   function fail(m: string) {
@@ -49,7 +50,7 @@ export function InquiryForm({ slug, primary, chat }: { slug: string; primary?: b
   }
 
   if (state === "done") return <p className="notice" style={{ margin: 0 }}>{t("done")}</p>;
-  if (!open) return <button type="button" className="btn ghost" style={{ width: "100%" }} onClick={() => setOpen(true)}>{t("open")}</button>;
+  if (!open) return <button type="button" className="btn ghost" style={{ width: "100%" }} onClick={() => { setOpen(true); goal("inquiry_open"); }}>{t("open")}</button>;
   return (
     <form onSubmit={send} className="acc-form inq-form">
       <b>{t("title")}</b>

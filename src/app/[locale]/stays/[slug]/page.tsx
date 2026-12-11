@@ -18,6 +18,8 @@ import { EditStayButton } from "@/components/EditStayButton";
 import { InquiryForm } from "@/components/InquiryForm";
 import { ContactButtons } from "@/components/ContactButtons";
 import { Reviews } from "@/components/Reviews";
+import { StayCard } from "@/components/StayCard";
+import { similarStays } from "@/lib/similar";
 
 type P = { params: Promise<{ locale: Locale; slug: string }> };
 export const dynamicParams = false;
@@ -50,10 +52,11 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function StayPage({ params }: P) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-  const [stay, villages, reviews] = await Promise.all([getStayBySlug(slug, locale), getVillages(), getReviews(slug)]);
+  const [stay, villages, reviews, index] = await Promise.all([getStayBySlug(slug, locale), getVillages(), getReviews(slug), getStayIndex()]);
   if (!stay) notFound();
   const t = await getTranslations();
   const vName = villageName(villages, stay.village, locale);
+  const similar = similarStays(stay, index);
   const v = villages.find((x) => x.slug === stay.village);
   const landing = TYPE_LANDING[stay.type];
   const gallery = stay.photos.slice(0, 5);
@@ -180,6 +183,13 @@ export default async function StayPage({ params }: P) {
               {reviews.length > 0 ? <Reviews reviews={reviews} /> : <p className="note">{t("reviewForm.first")}</p>}
               <div style={{ marginTop: 16 }}><ReviewForm slug={slug} /></div>
             </div>
+            {similar.length > 0 && (
+              <div>
+                <h2 style={{ fontSize: 22, marginBottom: 12 }}>{t("stay.similar", { village: vName })}</h2>
+                <div className="grid">{similar.map((s) => <StayCard key={s.slug} stay={s} villages={villages} />)}</div>
+                {stay.village && <p style={{ margin: "12px 0 0" }}><Link href={`/stays?village=${stay.village}`}>{t("stay.allIn", { village: vName })} →</Link></p>}
+              </div>
+            )}
           </div>
           <aside className="contact">
             <div>

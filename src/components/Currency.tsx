@@ -1,5 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useState } from "react";
+import { goal } from "@/lib/goal";
 import { useTranslations } from "next-intl";
 import { CURRENCIES, FALLBACK_RATES, formatMoney, type Currency } from "@/lib/currency";
 
@@ -44,6 +45,7 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
 
   const setCur = (c: Currency) => {
     setCurState(c);
+    goal("currency_switch");
     try {
       localStorage.setItem(KEY, c);
     } catch {}

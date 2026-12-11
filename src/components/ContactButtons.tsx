@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { goal } from "@/lib/goal";
 import { SUPABASE_KEY, supabaseApiUrl } from "@/lib/supabase-config";
 import { effectivePlan, isAgencyNumber, visibleContacts, type DbListing } from "@/lib/listings";
 import { waNumber } from "@/lib/phone";
@@ -19,6 +20,7 @@ type Props = {
 
 /** Sends a click event so hosts can see how many contacts the site brought them. */
 function track(kind: string, id: number | string, channel: string) {
+  goal(`contact_${channel}`);
   try {
     navigator.sendBeacon?.("/api/track", JSON.stringify({ kind, id, channel }));
   } catch {}

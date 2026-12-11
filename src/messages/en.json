@@ -159,7 +159,9 @@
     "unclaimedText": "This page was compiled by Issykkul.Biz. Ask about prices and free dates with the form — we will pass your question to the host.",
     "unclaimedOwner": "Is this your place? Confirm it and manage the page",
     "formOnly": "Send a request — we pass it to the host at once and they reply on WhatsApp. No commission.",
-    "formOnlyHost": "Send a request — it goes straight to the host, who replies on WhatsApp. No commission."
+    "formOnlyHost": "Send a request — it goes straight to the host, who replies on WhatsApp. No commission.",
+    "similar": "Similar stays in {village}",
+    "allIn": "All stays in {village}"
   },
   "transfers": {
     "title": "Transfers around Issyk-Kul",
@@ -350,7 +352,8 @@
     "vNearTitle": "Accommodation in nearby villages",
     "page": "page {n}",
     "published": "Published {date}",
-    "updated": "Updated {date}"
+    "updated": "Updated {date}",
+    "alsoRead": "Read also"
   },
   "pager": {
     "page": "Page {n}",
@@ -1575,5 +1578,16 @@
       "booked": "booked",
       "closed": "closed"
     }
+  },
+  "faq": {
+    "search": "Search questions: visa, taxi, currency…",
+    "found": "Found: {n}",
+    "questions": "{n, plural, one {# question} other {# questions}}",
+    "none": "Nothing found. Try another word or message us.",
+    "helpTitle": "Didn’t find the answer?",
+    "helpText": "Message us on WhatsApp — we will help with stays, transfers and the trip.",
+    "helpWa": "Message on WhatsApp",
+    "helpStays": "Find a stay",
+    "waText": "Hello! I have a question about a trip to Issyk-Kul."
   }
 }
