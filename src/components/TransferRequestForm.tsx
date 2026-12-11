@@ -70,7 +70,7 @@ export function TransferRequestForm({ initialFrom = "", initialTo = "" }: { init
         </label>
         <label>{t("name")}<input required minLength={2} maxLength={60} value={f.name} onChange={set("name")} /></label>
         <label>WhatsApp<input required type="tel" value={f.whatsapp} onChange={set("whatsapp")} placeholder="+7 900 000 00 00" /></label>
-        <label>{t("email")}<input type="email" value={f.email} onChange={set("email")} placeholder={t("optional")} /></label>
+        <label>{t("email")}<input type="email" value={f.email} onChange={set("email")} placeholder={t("emailPh")} /></label>
         <label className="tr-full">{t("note")}<input maxLength={500} value={f.note} onChange={set("note")} placeholder={t("notePh")} /></label>
       </div>
       {err && <p className="acc-error" style={{ margin: 0 }}>{err}</p>}

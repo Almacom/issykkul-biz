@@ -1160,7 +1160,8 @@
     "tmKicker": "Reviews",
     "tmTitle": "What travellers say about our transfers",
     "tmLead": "{n} reviews from Issykkul.Biz clients about transfers since 2011, moved from our old site (in Russian).",
-    "tmMore": "{n} more reviews"
+    "tmMore": "{n} more reviews",
+    "emailPh": "Drivers' prices will be sent here"
   },
   "search": {
     "title": "Search",
