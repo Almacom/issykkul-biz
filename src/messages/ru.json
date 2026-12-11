@@ -766,7 +766,8 @@
     "tileNew": "новых: {n}",
     "tileNone": "новых нет",
     "tileTotal": "всего {n}",
-    "myCabinet": "Мои объекты и профиль"
+    "myCabinet": "Мои объекты и профиль",
+    "trStatusPriced": "Есть цены ({n}) — турист не выбрал"
   },
   "currency": {
     "label": "Валюта",

@@ -766,7 +766,8 @@
     "tileNew": "new: {n}",
     "tileNone": "nothing new",
     "tileTotal": "total {n}",
-    "myCabinet": "My listings and profile"
+    "myCabinet": "My listings and profile",
+    "trStatusPriced": "Prices received ({n}) — tourist has not chosen"
   },
   "currency": {
     "label": "Currency",

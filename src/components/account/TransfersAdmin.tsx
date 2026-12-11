@@ -126,7 +126,7 @@ export function TransfersAdmin({ isSuper = false }: { isSuper?: boolean }) {
                 {" · "}{t("trCreated")} {new Date(r.created_at).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
               </p>
             </div>
-            <span className={`tag st-${r.status === "open" ? "pending" : r.status === "chosen" || r.status === "completed" ? "published" : "hidden"}`}>{t(`trStatus.${r.status}`)}</span>
+            <span className={`tag st-${r.status === "open" ? "pending" : r.status === "chosen" || r.status === "completed" ? "published" : "hidden"}`}>{r.status === "open" && r.transfer_offers.length ? t("trStatusPriced", { n: r.transfer_offers.length }) : t(`trStatus.${r.status}`)}</span>
           </div>
           <p style={{ margin: "8px 0" }}>
             <b>{r.name}</b> · <a href={wa(r.whatsapp)} target="_blank" rel="noopener">WhatsApp {r.whatsapp}</a>
