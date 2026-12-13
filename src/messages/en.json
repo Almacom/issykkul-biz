@@ -546,7 +546,8 @@
       "open": "Waiting for prices",
       "chosen": "Driver chosen",
       "cancelled": "Cancelled",
-      "completed": "Completed"
+      "completed": "Completed",
+      "expired": "Expired"
     },
     "trCreated": "created",
     "trChosen": "chosen",
@@ -874,7 +875,8 @@
       "open": "Waiting for prices",
       "chosen": "Driver chosen",
       "cancelled": "Cancelled",
-      "completed": "Completed"
+      "completed": "Completed",
+      "expired": "Expired"
     },
     "paxN": "{n, plural, one {# passenger} other {# passengers}}",
     "seatsN": "{n} seats",
@@ -1162,7 +1164,9 @@
     "tmTitle": "What travellers say about our transfers",
     "tmLead": "{n} reviews from Issykkul.Biz clients about transfers since 2011, moved from our old site (in Russian).",
     "tmMore": "{n} more reviews",
-    "emailPh": "Drivers' prices will be sent here"
+    "emailPh": "Drivers' prices will be sent here",
+    "expiredNote": "The trip date has passed and no driver was chosen.",
+    "expiredNew": "Need a new trip? Send a request →"
   },
   "search": {
     "title": "Search",

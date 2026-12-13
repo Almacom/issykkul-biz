@@ -22,7 +22,7 @@ interface Offer {
 }
 interface Trip {
   code: string; from: string; to: string; date: string; time: string | null; passengers: number; note: string | null;
-  name: string; status: "open" | "chosen" | "completed" | "cancelled"; chosen: number | null; offers: Offer[];
+  name: string; status: "open" | "chosen" | "completed" | "cancelled" | "expired"; chosen: number | null; offers: Offer[];
   can_rate?: boolean; mine?: boolean; guest?: boolean; my_rating?: { rating: number; text: string | null } | null;
   can_rechoose?: boolean; my_report?: string | null;
 }
@@ -185,6 +185,7 @@ export function TripView() {
             const from = new Date(trip0.getTime() - 14 * 864e5).toLocaleDateString(locale === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "long" });
             return <div className="notice">{t("waitingFar", { from })}</div>;
           })()}
+        {trip.status === "expired" && <div className="notice">{t("expiredNote")} <Link href="/transfers">{t("expiredNew")}</Link></div>}
         {trip.offers.length > 0 && trip.status === "open" && <p className="muted small">🛡 {ts("safetyBefore")}</p>}
         {trip.offers.length > 1 && (
           <label className="offer-sort small">{t("sortBy")}{" "}

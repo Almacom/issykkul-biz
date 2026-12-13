@@ -487,6 +487,7 @@ input[type=range]{width:100%;accent-color:var(--lake)}
 .tag.tr-open{background:#E0A10022;color:#9A6B00}
 .tag.tr-chosen{background:#1FA85522;color:#16803F}
 .tag.tr-cancelled{background:#C0392B22;color:#C0392B}
+.tag.tr-expired{background:#8A8F9822;color:#5F6670}
 .tag.tr-completed{background:#1E88C722;color:#156A9C}
 
 /* site search page */

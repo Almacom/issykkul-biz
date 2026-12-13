@@ -8,7 +8,7 @@ import { waNumber } from "@/lib/phone";
 interface Offer { id: number; price: number; note: string | null; created_at: string; listings: { name: string; slug: string; whatsapp: string | null } | null }
 interface Request {
   id: number; code: string; token: string; from_place: string; to_place: string; trip_date: string; trip_time: string | null;
-  passengers: number; note: string | null; name: string; whatsapp: string; email: string | null; status: "open" | "chosen" | "completed" | "cancelled";
+  passengers: number; note: string | null; name: string; whatsapp: string; email: string | null; status: "open" | "chosen" | "completed" | "cancelled" | "expired";
   chosen_offer: number | null; created_at: string; transfer_offers: Offer[];
 }
 
@@ -92,7 +92,7 @@ export function TransfersAdmin({ isSuper = false }: { isSuper?: boolean }) {
         </div>
       )}
       <div className="sub-nav">
-        {(["", "open", "chosen", "completed", "cancelled"] as const).map((s) => (
+        {(["", "open", "chosen", "completed", "cancelled", "expired"] as const).map((s) => (
           <a key={s || "all"} href="#transfers" className={status === s ? "on" : ""} onClick={(e) => { e.preventDefault(); setStatus(s); setPage(0); }}>
             {s ? t(`trStatus.${s}`) : t("trAll")}
           </a>
@@ -185,7 +185,7 @@ function StatusEditor({ r, onSave }: { r: Request; onSave: (st: Request["status"
     <div className="tr-status-edit">
       <label className="small muted">{t("trSetStatus")}{" "}
         <select value={st} onChange={(e) => setSt(e.target.value as Request["status"])}>
-          {(["open", "chosen", "completed", "cancelled"] as const).map((x) => <option key={x} value={x}>{t(`trStatus.${x}`)}</option>)}
+          {(["open", "chosen", "completed", "cancelled", "expired"] as const).map((x) => <option key={x} value={x}>{t(`trStatus.${x}`)}</option>)}
         </select>
       </label>
       {needsOffer && (

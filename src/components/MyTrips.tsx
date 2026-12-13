@@ -8,9 +8,9 @@ import { useAccount } from "./account/useAccount";
 
 export interface MyTrip {
   code: string; token: string; from: string; to: string; date: string; time: string | null;
-  status: "open" | "chosen" | "completed" | "cancelled"; offers: number; best: number | null; to_rate: boolean;
+  status: "open" | "chosen" | "completed" | "cancelled" | "expired"; offers: number; best: number | null; to_rate: boolean;
 }
-const TAG = { open: "st-pending", chosen: "st-published", completed: "st-published", cancelled: "st-hidden" } as const;
+const TAG = { open: "st-pending", chosen: "st-published", completed: "st-published", cancelled: "st-hidden", expired: "st-hidden" } as const;
 
 /** The signed-in tourist's transfer requests (my_transfer_requests()); nothing for guests. */
 export function MyTripsList({ title = true }: { title?: boolean }) {
