@@ -462,6 +462,10 @@ input[type=range]{width:100%;accent-color:var(--lake)}
 .tr-routes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .tr-route{display:grid;gap:4px;padding:16px 18px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);text-decoration:none;color:var(--ink);transition:border-color .2s,transform .2s}
 .tr-route b{font-size:18px}
+.rt-drivers{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.rt-drv{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.rt-drv img,.rt-drv-ph{width:96px;height:96px;object-fit:cover;border-radius:calc(var(--r) - 4px);background:var(--line);display:grid;place-items:center;font-size:32px}
+.rt-drv-body{display:grid;gap:2px;align-content:start;min-width:0}
 .tr-route:hover{border-color:var(--lake);transform:translateY(-2px)}
 .tr-route-cta{color:var(--lake);font-weight:700;font-size:14px;margin-top:4px}
 .mytrips{margin-top:18px}

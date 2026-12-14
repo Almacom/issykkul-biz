@@ -98,8 +98,10 @@ function legacy(req: NextRequest): NextResponse | null {
       const to = CATALOG_FILTERS.find(([re]) => re.test(f))?.[1] ?? "/stays";
       return permanent(req, to);
     }
-    // DotNetNuke home page, sitemap and login addresses (/Default.aspx, /tabid/36/Default.aspx?…, /Home.aspx)
-    if (/^(\/tabid\/\d+)?\/(default|home)\.aspx$/.test(lower)) return permanent(req, "/");
+    // DotNetNuke home page (/Default.aspx, /Home.aspx, /tabid/36/Default.aspx). Only the home tab: an unknown
+    // /tabid/N/ or ?tabid=N must stay a 404 — sending it home is a "soft 404" (Yandex.Webmaster flags it).
+    const tab = /^\/tabid\/(\d+)\/(default|home)\.aspx$/.exec(lower)?.[1] ?? (/^\/(default|home)\.aspx$/.test(lower) ? (/[?&]tabid=(\d+)/.exec(q)?.[1] ?? "36") : null);
+    if (tab === "36") return permanent(req, "/");
     if (lower === "/sitemap.aspx") return permanent(req, "/sitemap.xml");
     if (lower === "/login.aspx") return permanent(req, "/login");
     // old yearly price pages (/tsenyy-2025.aspx?page=…, any year) → the prices landing

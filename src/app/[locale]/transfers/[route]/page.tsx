@@ -8,6 +8,8 @@ import { TRANSFER_ROUTES, placeLabel, routeBySlug } from "@/lib/transfers";
 import { TransferRequestForm } from "@/components/TransferRequestForm";
 import { driverFreeLabel, driverFreeNow } from "@/lib/data";
 import { StayCard } from "@/components/StayCard";
+import { getRouteDrivers } from "@/lib/listings";
+import { listingPhotoUrl } from "@/lib/drivers";
 import { TransferTestimonials } from "@/components/TransferTestimonials";
 
 type P = { params: Promise<{ locale: Locale; route: string }> };
@@ -42,7 +44,8 @@ export default async function RoutePage({ params }: P) {
   const t = await getTranslations("tr");
   const from = placeLabel(r.from, locale), to = placeLabel(r.to, locale);
   const v = { from, to, km: r.km, h: r.hours };
-  const [stays, villages] = await Promise.all([getStayIndex(), getVillages()]);
+  const [stays, villages, drivers] = await Promise.all([getStayIndex(), getVillages(), getRouteDrivers(r.formFrom ?? r.from, r.formTo ?? r.to)]);
+  const tj = await getTranslations("driverJoin");
   const near = r.village ? stays.filter((s) => s.village === r.village).sort((a, b) => Number(!!b.photo) - Number(!!a.photo)).slice(0, 6) : [];
   const others = TRANSFER_ROUTES.filter((x) => !x.custom && x.slug !== r.slug && (x.from === r.from || x.to === r.to || x.from === r.to)).slice(0, 8);
   // keyword pages (custom) have their own H1, lead and FAQ
@@ -109,6 +112,40 @@ export default async function RoutePage({ params }: P) {
               <Link href={{ pathname: "/stays", query: { village: r.village } }}>{t("rtStaysAll", { to })} →</Link>
             </div>
             <div className="grid">{near.map((s) => <StayCard key={s.slug} stay={s} villages={villages} />)}</div>
+          </div>
+        </section>
+      )}
+
+      {drivers.length > 0 && (
+        <section className="block sec-tight">
+          <div className="wrap">
+            <div className="sec-head">
+              <div><h2>{t("rtDriversTitle")}</h2><p className="muted" style={{ margin: "4px 0 0" }}>{t("rtDriversLead", { n: drivers.length })}</p></div>
+              <a href="#request">{t("getPrices")} →</a>
+            </div>
+            <div className="rt-drivers">
+              {drivers.slice(0, 12).map((d) => (
+                <div key={d.slug} className="rt-drv">
+                  {d.photo
+                    ? <img src={listingPhotoUrl(d.photo)} alt={d.car ?? d.name} loading="lazy" decoding="async" />
+                    : <div className="rt-drv-ph">🚗</div>}
+                  <div className="rt-drv-body">
+                    <b>{d.name}</b>
+                    {d.car && <span>{d.car}{d.year && !d.car.includes(d.year) ? ` ${d.year}` : ""}</span>}
+                    <span className="muted small">
+                      {[d.vehicle && tj.has(`v.${d.vehicle}`) ? tj(`v.${d.vehicle}`) : null, d.seats ? t("seatsN", { n: d.seats }) : null, d.drive === "awd" ? "4×4" : null].filter(Boolean).join(" · ")}
+                    </span>
+                    {d.languages.length > 0 && <span className="muted small">🗣 {d.languages.join(", ")}</span>}
+                    <span className="small">
+                      {d.super && <span className="tag super">🏅 {t("superDriver")}</span>}{" "}
+                      {d.rating != null && d.n > 0 ? <>★ {String(d.rating).replace(".", ",")} ({d.n})</> : <span className="muted">{t("rtDriverNew")}</span>}
+                      {d.trips > 0 && <span className="muted"> · {t("rtDriverTrips", { n: d.trips })}</span>}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="muted small" style={{ marginTop: 10 }}>{t("rtDriversNote")}</p>
           </div>
         </section>
       )}

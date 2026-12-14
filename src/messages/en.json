@@ -1166,7 +1166,12 @@
     "tmMore": "{n} more reviews",
     "emailPh": "Drivers' prices will be sent here",
     "expiredNote": "The trip date has passed and no driver was chosen.",
-    "expiredNew": "Need a new trip? Send a request →"
+    "expiredNew": "Need a new trip? Send a request →",
+    "rtDriversTitle": "Our drivers on this route",
+    "rtDriversLead": "{n, plural, one {# driver} other {# drivers}} will get your request and send their prices.",
+    "rtDriversNote": "You see the driver’s contacts once you choose their price. Sending a request is free.",
+    "rtDriverNew": "New driver",
+    "rtDriverTrips": "{n, plural, one {# trip} other {# trips}}"
   },
   "search": {
     "title": "Search",
