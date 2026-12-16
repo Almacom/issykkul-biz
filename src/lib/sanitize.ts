@@ -4,7 +4,7 @@
  */
 const TAGS = new Set(["p", "br", "b", "strong", "i", "em", "u", "s", "h2", "h3", "h4", "ul", "ol", "li", "a", "img", "blockquote",
   "table", "thead", "tbody", "tr", "th", "td", "hr", "div", "span", "iframe"]);
-const ATTRS: Record<string, string[]> = { a: ["href", "title"], img: ["src", "alt"], iframe: ["src", "width", "height", "allowfullscreen"], td: ["colspan", "rowspan"], th: ["colspan", "rowspan"] };
+const ATTRS: Record<string, string[]> = { a: ["href", "title"], img: ["src", "alt", "class"], iframe: ["src", "width", "height", "allowfullscreen"], td: ["colspan", "rowspan"], th: ["colspan", "rowspan"] };
 
 const EMBED = /^https:\/\/((www\.)?youtube(-nocookie)?\.com\/embed\/|www\.google\.com\/maps\/embed\?|maps\.google\.com\/maps\?[^"]*output=embed)/;
 const safeUrl = (u: string, tag: string) => {
@@ -29,6 +29,8 @@ export function sanitizeHtml(html: string): string {
         const name = a[1].toLowerCase();
         const val = a[3] ?? a[4] ?? a[5] ?? "";
         if (!(ATTRS[tag] ?? []).includes(name)) continue;
+        // class only for the photo float markers (text wraps around the photo)
+        if (name === "class" && !/^img-(left|right)$/.test(val)) continue;
         const v = name === "href" || name === "src" ? safeUrl(val, tag) : val;
         if (v !== null) keep.push(`${name}="${v.replace(/"/g, "&quot;")}"`);
       }

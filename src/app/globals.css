@@ -222,7 +222,7 @@ input[type=range]{width:100%;accent-color:var(--lake)}
 .prose p{margin:0 0 14px}
 .prose img{max-width:100%;height:auto;border-radius:12px;margin:8px 0}
 /* single article photos uploaded for new guide pages: always the full column width */
-.prose p > a:only-child > img[src*="/guide/"]{display:block;width:100%;height:auto}
+.prose p > a:only-child > img[src*="/guide/"]:not(.img-left):not(.img-right){display:block;width:100%;height:auto}
 .prose img.img-side{float:left;max-width:min(40%,280px);margin:4px 20px 8px 0}
 .prose h2,.prose h3{clear:both}
 .prose::after{content:"";display:table;clear:both}
@@ -1001,3 +1001,9 @@ main{overflow-x:clip}
 .agroup + .agroup{margin-top:8px}
 .chip > span{color:var(--muted,#888);font-weight:500;margin-left:4px}
 a.chip{text-decoration:none;color:inherit}
+/* photo with text wrapping around it: <img class="img-left|img-right"> right before a text paragraph */
+.prose img.img-left,.prose img.img-right{width:min(42%,340px);height:auto;border-radius:12px}
+.prose img.img-left{float:left;margin:4px 22px 10px 0}
+.prose img.img-right{float:right;margin:4px 0 10px 22px}
+.prose ul,.prose ol{display:flow-root}
+@media (max-width:560px){.prose img.img-left,.prose img.img-right{float:none;display:block;width:100%;margin:8px 0}}
