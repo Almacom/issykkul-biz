@@ -328,6 +328,13 @@
     "allOf": "{n, plural, one {# review} other {# reviews}}"
   },
   "guide": {
+    "groups": {
+      "springs": "Hot springs",
+      "gorges": "Gorges",
+      "museums": "Museums and parks",
+      "water": "Fishing and boat trips",
+      "other": "Other excursions"
+    },
     "title": "Issyk-Kul travel guide",
     "lead": "Shore villages, day trips, beaches, getting there and when to go.",
     "where": "Where to stay",

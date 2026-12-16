@@ -997,3 +997,7 @@ main{overflow-x:clip}
 .faq-q summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--lake)}
 .faq-q[open] summary::after{content:"−"}
 .faq-q > .prose{padding:0 16px 14px;overflow-x:auto}
+.agroup{scroll-margin-top:80px}
+.agroup + .agroup{margin-top:8px}
+.chip > span{color:var(--muted,#888);font-weight:500;margin-left:4px}
+a.chip{text-decoration:none;color:inherit}

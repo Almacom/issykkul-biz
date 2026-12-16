@@ -3,6 +3,7 @@
  * category landings (/chastnyy-sektor, /oteli-v-bosteri ...), FAQ, terms, reviews.
  * All languages are pre-rendered; EN/KY pages not translated yet (scripts/translate) show the Russian text with a notice and noindex.
  */
+import { groupArticles } from "@/lib/guide-groups";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -326,19 +327,35 @@ export default async function TextPage({ params }: P) {
               />
             )}
             {article.albums?.length ? <ArticleAlbums albums={article.albums} name={article.h1} /> : null}
-            {cardsSection && (
-              <div className="acards">
-                {childrenOf(cardsSection, idx, p).map((a, i) => (
-                  <Link key={a.path} href={a.path} className="acard">
-                    <div className="ph"><Photo src={a.photo} alt={a.h1} seed={i + 7} /></div>
-                    <div className="body">
-                      <h3>{a.h1}</h3>
-                      {a.excerpt && <p>{a.excerpt}</p>}
+            {cardsSection && (() => {
+              const kids = childrenOf(cardsSection, idx, p);
+              const cards = (list: typeof kids) => (
+                <div className="acards">
+                  {list.map((a, i) => (
+                    <Link key={a.path} href={a.path} className="acard">
+                      <div className="ph"><Photo src={a.photo} alt={a.h1} seed={i + 7} /></div>
+                      <div className="body">
+                        <h3>{a.h1}</h3>
+                        {a.excerpt && <p>{a.excerpt}</p>}
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              );
+              const groups = groupArticles(cardsSection, kids);
+              if (!groups) return cards(kids);
+              return (
+                <>
+                  <nav className="chips">{groups.map((g) => <a key={g.key} href={`#${g.key}`} className="chip">{t(`guide.groups.${g.key}`)} <span>{g.items.length}</span></a>)}</nav>
+                  {groups.map((g) => (
+                    <div key={g.key} id={g.key} className="agroup">
+                      <h2 style={{ fontSize: 22, marginBottom: 12 }}>{t(`guide.groups.${g.key}`)}</h2>
+                      {cards(g.items)}
                     </div>
-                  </Link>
-                ))}
-              </div>
-            )}
+                  ))}
+                </>
+              );
+            })()}
             {related.length > 0 && !isReviewsPage && (
               <div>
                 <h2 style={{ fontSize: 22, marginBottom: 12 }}>{t("guide.where")}</h2>
