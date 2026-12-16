@@ -393,6 +393,8 @@ export const withImageBase = (html: string) =>
     .replace(AGENCY_TEL, "")
     .replace(AGENCY_TEXT, "Написать в WhatsApp")
     .replace(/<img\b[^>]*\bsrc="([^"]+)"[^>]*>/gi, (tag, src: string) => (isBrokenImage(src) ? "" : tag))
+    // a photo at the start of a text paragraph (<p><img>Text…): the old site floated it beside the text
+    .replace(/(<p\b[^>]*>\s*)<img\b(?![^>]*\bclass=)([^>]*>)(?=\s*[^\s<])/gi, '$1<img class="img-side"$2')
     .replace(/src="\/portals\//gi, `src="${IMAGE_BASE}/portals/`);
 
 export function villageName(villages: Village[], slug: string | null, locale: Locale): string {
