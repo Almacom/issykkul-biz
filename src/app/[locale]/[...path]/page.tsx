@@ -349,7 +349,7 @@ export default async function TextPage({ params }: P) {
                   <nav className="chips">{groups.map((g) => <a key={g.key} href={`#${g.key}`} className="chip">{t(`guide.groups.${g.key}`)} <span>{g.items.length}</span></a>)}</nav>
                   {groups.map((g) => (
                     <div key={g.key} id={g.key} className="agroup">
-                      <h2 style={{ fontSize: 22, marginBottom: 12 }}>{t(`guide.groups.${g.key}`)}</h2>
+                      <h2 style={{ fontSize: 22, marginBottom: 12 }}>{g.hub ? <Link href={g.hub}>{t(`guide.groups.${g.key}`)} →</Link> : t(`guide.groups.${g.key}`)}</h2>
                       {cards(g.items)}
                     </div>
                   ))}
