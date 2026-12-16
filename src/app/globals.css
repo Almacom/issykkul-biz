@@ -221,6 +221,8 @@ input[type=range]{width:100%;accent-color:var(--lake)}
 .prose h3{font-size:18px;margin:24px 0 8px}
 .prose p{margin:0 0 14px}
 .prose img{max-width:100%;height:auto;border-radius:12px;margin:8px 0}
+/* single article photos uploaded for new guide pages: always the full column width */
+.prose p > a:only-child > img[src*="/guide/"]{display:block;width:100%;height:auto}
 .prose img.img-side{float:left;max-width:min(40%,280px);margin:4px 20px 8px 0}
 .prose h2,.prose h3{clear:both}
 .prose::after{content:"";display:table;clear:both}
