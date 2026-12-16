@@ -44,6 +44,15 @@ const OLD_SECTIONS: Record<string, string> = {
 const OLD_ROOTS = new Set(["katalog", "polnyyy-katalog", "issyyk-kul6", "otdyyh-na-issyyk-kule", "otzyyvyy", "podrobnosti-stat6ja",
   "katalog_statey", "katalog-statey", "pansionatyy", "zakaz_taksi_na_issyyk-kul6", "zakaz-taks-na-issyyk-kul6"]);
 
+/** DotNetNuke served one page under several parent paths (/issyyk-kul6/ekskursii/x.aspx and /ekskursii/x.aspx):
+ * old page name → its new page, only when every old URL with that name leads to the same page. */
+const BY_NAME: Record<string, string | null> = {};
+for (const [k, v] of Object.entries(MAP)) {
+  const m = /\/([^/?]+\.aspx)$/.exec(k);
+  if (!m || !v) continue;
+  BY_NAME[m[1]] = m[1] in BY_NAME && BY_NAME[m[1]] !== v ? null : v;
+}
+
 /** A broken or cut old URL (Google keeps them: /issyyk-kul6/e, /katalog/sanatorii/avrora/self.close (), /otdyyh-na-issyyk-kule/karta-is-,
  * /aviabiletyy_v_bishkek.aspx): the nearest old page that we know — the same path with "_" as "-", a cut last segment completed,
  * else its parent, and so on up. */
@@ -106,6 +115,8 @@ function legacy(req: NextRequest): NextResponse | null {
     if (lower === "/login.aspx") return permanent(req, "/login");
     // old yearly price pages (/tsenyy-2025.aspx?page=…, any year) → the prices landing
     if (/^\/tseny+-\d{4}\.aspx$/.test(lower)) return permanent(req, "/tseny");
+    const byName = BY_NAME[lower.slice(lower.lastIndexOf("/") + 1)];
+    if (byName) return permanent(req, byName);
     const near = nearestOld(lower);
     if (near) return permanent(req, near);
     // unknown old page: a real 404 (a redirect to the home page is a "soft 404" for Yandex and Google)
