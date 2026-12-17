@@ -187,6 +187,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--only", default="", help="comma-separated file names (adilet, guide__sela__bosteri, o-nas)")
     ap.add_argument("--locales", default="en,ky")
+    ap.add_argument("--model", default="", help="model for this run (default: %s; a stronger one for texts it keeps getting wrong)" % MODEL)
     ap.add_argument("--max-requests", type=int, default=0, help="stop after this many requests (a safety cap)")
     args = ap.parse_args()
     only = {x.strip() for x in args.only.split(",") if x.strip()}
@@ -241,7 +242,7 @@ def main():
     systems = {loc: system_prompt(LOCALES[loc]) for loc in locales}
     batch = client.messages.batches.create(requests=[
         {"custom_id": cid, "params": {
-            "model": MODEL, "max_tokens": min(max_tokens, 32000), "output_config": {"effort": "low"},
+            "model": args.model or MODEL, "max_tokens": min(max_tokens, 32000), "output_config": {"effort": "low"},
             "system": systems[loc], "messages": [{"role": "user", "content": text}]}}
         for cid, loc, text, max_tokens in requests
     ])

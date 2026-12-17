@@ -14,6 +14,10 @@ on:
         description: "Languages"
         required: false
         default: "en,ky"
+      model:
+        description: "Model (empty = claude-haiku-5-5; claude-sonnet-5-5 for texts Haiku keeps getting wrong)"
+        required: false
+        default: ""
       max_requests:
         description: "Safety cap on API requests (0 = no cap)"
         required: false
@@ -42,7 +46,8 @@ jobs:
           ONLY: ${{ inputs.only }}
           LOCALES: ${{ inputs.locales }}
           MAX_REQUESTS: ${{ inputs.max_requests }}
-        run: python scripts/translate/translate.py --only "$ONLY" --locales "$LOCALES" --max-requests "$MAX_REQUESTS"
+          MODEL: ${{ inputs.model }}
+        run: python scripts/translate/translate.py --only "$ONLY" --locales "$LOCALES" --max-requests "$MAX_REQUESTS" --model "$MODEL"
       - name: Commit translations
         run: |
           git config user.name "translate-bot"
