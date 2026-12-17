@@ -17,6 +17,8 @@ until the next run translates the new text. Reruns only send what is missing.
 Owner edits from the dashboard (Supabase listings and page_overrides) are translated too.
 """
 import argparse, json, os, re, sys, time, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kycheck  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CONTENT = os.path.join(REPO, "public", "content")
@@ -168,7 +170,11 @@ Write natural, friendly text for travellers, the way a local travel agency would
 - Keep numbers, prices, phone numbers, e-mails and URLs unchanged. "сом" is the Kyrgyz currency: "som" in English, "сом" in Kyrgyz.
 - Place names: {"Issyk-Kul, Cholpon-Ata, Bosteri, Karakol, Balykchy, Tamchy, Kara-Oi, Sary-Oi, Chok-Tal, Tamga, Kaji-Say, Bokonbaevo, Ananyevo, Tyup, Jety-Oguz, Bishkek, Almaty" if lang == "English" else "Ысык-Көл, Чолпон-Ата, Бостери, Каракол, Балыкчы, Тамчы, Кара-Ой, Сары-Ой, Чок-Тал, Тамга, Кажы-Сай, Боконбаев, Ананьево, Түп, Жети-Өгүз, Бишкек, Алматы"} and so on.
 - Names of hotels and guest houses: {"transliterate them (Адилет → Adilet), keep the quotes" if lang == "English" else "keep them as they are"}.
-- Answer with the translation only: no comments, no notes, no code fences."""
+- Answer with the translation only: no comments, no notes, no code fences.{KY_RULE if lang.startswith("Kyrgyz") else ""}"""
+
+
+KY_RULE = """
+- Write every Kyrgyz word only in Kyrgyz Cyrillic letters (а–я, ө, ү, ң). Never put Latin letters, Kazakh letters (қ, ғ, ә, һ, ұ, і) or other scripts inside a word. Latin is allowed only for brand names (WhatsApp, Telegram)."""
 
 
 def tags(s):
@@ -271,7 +277,13 @@ def main():
                 data = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", text))
                 for n, s in enumerate(key):
                     if isinstance(data.get(str(n)), str) and data[str(n)].strip():
-                        strings_new[loc][s] = data[str(n)].strip()
+                        v = data[str(n)].strip()
+                        if loc == "ky":
+                            v = kycheck.fix(v)
+                            if kycheck.problems(v):
+                                print(f"  ! {cid}: {kycheck.problems(v)[:3]}, redo next run")
+                                continue
+                        strings_new[loc][s] = v
             except json.JSONDecodeError:
                 bad += 1
                 print(f"  ! {cid}: not JSON")
@@ -281,6 +293,12 @@ def main():
                 bad += 1
                 print(f"  ! {cid}: tags {tags(src_text)} → {tags(text)}, skipped")
                 continue
+            if loc == "ky":
+                text = kycheck.fix(text)
+                if kycheck.problems(text):
+                    bad += 1
+                    print(f"  ! {cid}: {kycheck.problems(text)[:3]}, skipped")
+                    continue
             got_long[(loc, key[0], key[1], i)] = text
 
     for loc in locales:
