@@ -95,14 +95,19 @@ def _fix_word(w):
 def fix(text):
     """Repairs mixed-script words outside HTML tags; returns the new text."""
     pieces = re.split(r"(<[^>]*>|&[a-zA-Z]+;|https?://\S+)", text)
-    for i in range(0, len(pieces), 2):
-        pieces[i] = WORD.sub(lambda m: _fix_word(m.group(0)), pieces[i])
+    words = lambda t: WORD.sub(lambda m: _fix_word(m.group(0)), t)
+    for i in range(len(pieces)):
+        if i % 2 == 0:
+            pieces[i] = words(pieces[i])
+        elif pieces[i].startswith("<"):  # visible attributes of a tag
+            pieces[i] = re.sub(r'((?:alt|title)=\\?["\'])(.*?)(\\?["\'])', lambda m: m.group(1) + words(m.group(2)) + m.group(3), pieces[i])
     return "".join(pieces)
 
 
 def problems(text):
     """Words or notes that show the translation is broken (empty list = fine)."""
-    visible = re.sub(r"<[^>]*>|&[a-zA-Z]+;|https?://\S+|[\w.-]+@[\w.-]+", " ", text)
+    attrs = " ".join(re.findall(r'(?:alt|title)=\\?["\'](.*?)\\?["\']', text))
+    visible = attrs + " " + re.sub(r"<[^>]*>|&[a-zA-Z]+;|https?://\S+|[\w.-]+@[\w.-]+", " ", text)
     bad = []
     if NOTES.search(visible):
         bad.append(NOTES.search(visible).group(0))
