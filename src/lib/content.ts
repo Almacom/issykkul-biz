@@ -379,6 +379,8 @@ const EMPTY_MAP = /(<p>\s*<strong>([^<]*(?:карт|map|карта)[^<]*)<\/stro
 const KG_CAMERA: Record<string, string> = {
   "589225622301509711776199": "https://kg.camera/ru/camera/Cholpon-Ata_Center_07_03_2022",
   "p4fGSLpw1PpJ1670843020669": "https://kg.camera/ru/camera/KarVen_4_Seasons",
+  "052275274688088298715032": "https://kg.camera/ru/camera/Karakol_Vezd_25_11_2019",
+  "995816260846723504129014": "https://kg.camera/ru/camera/Karakol_LyzhBaza_cam1",
 };
 const ELCAT_FRAME = /<iframe\b[^>]*src="[^"]*webcam\.elcat\.kg[^"]*name=([^"&]+)[^"]*"[^>]*><\/iframe>/gi;
 const camButton = (_: string, name: string) =>
