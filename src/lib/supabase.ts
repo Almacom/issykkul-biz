@@ -58,6 +58,8 @@ export interface Listing {
     /** Owner-chosen catalogue cover, top-of-page photos and albums. */
     cover?: string; gallery?: string[]; albums?: { title: string; photos: string[] }[];
     rooms?: { name: string; description: string; photos: string[]; prices: { period: string; price: number; per: string }[] }[];
+    /** Premium: busy nights "YYYY-MM-DD" (BusyCalendar) and when the host last changed them. */
+    busy?: string[]; busyUpdated?: string;
   };
   legacy_id: number | null;
   updated_at: string;

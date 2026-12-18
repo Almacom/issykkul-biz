@@ -7,6 +7,9 @@ import { PLACES } from "@/lib/transfers";
 import { useLocale, useTranslations } from "next-intl";
 import { MainPhotosEditor, PhotosEditor, NameValueEditor, RoomsEditor, type AlbumDraft, type NameValue, type RoomDraft } from "./StayDetailsEditor";
 import { supabase, type Listing } from "@/lib/supabase";
+import { BusyEditor } from "@/components/BusyCalendar";
+import { Link } from "@/i18n/navigation";
+import { effectivePlan } from "@/lib/listings";
 
 /** "42.65, 77.08", or a Google Maps link (…/@42.65,77.08,17z or …!3d42.65!4d77.08) → "42.65,77.08". */
 function parseGeo(s: string): string | null {
@@ -64,6 +67,8 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
   const [stockNote, setStockNote] = useState(d.roomsNote ?? "");
   const [rooms, setRooms] = useState<RoomDraft[]>(toDraft(d.rooms ?? []));
   const [geo, setGeo] = useState(d.geo ?? "");
+  const [busyDays, setBusyDays] = useState<string[]>(d.busy ?? []);
+  const premium = effectivePlan(listing) === "premium";
   const [ext, setExt] = useState<{ site: string; rating: string; count: string; url: string }[]>(
     (d.externalRatings ?? []).map((x) => ({ site: x.site, rating: String(x.rating), count: x.count ? String(x.count) : "", url: x.url })));
   const [cover, setCover] = useState<string[]>(d.cover ? [d.cover] : []);
@@ -126,6 +131,12 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
         ...(listing.kind !== "driver" ? {
           location: clean(location), locationNote: locationNote.trim() || undefined,
           geo: parseGeo(geo) ?? undefined,
+          ...(premium ? (() => {
+            const today = new Date().toISOString().slice(0, 10);
+            const next = busyDays.filter((x) => x >= today);
+            const changed = next.join() !== (d.busy ?? []).filter((x) => x >= today).join();
+            return { busy: next, busyUpdated: changed || !d.busyUpdated ? new Date().toISOString() : d.busyUpdated };
+          })() : {}),
           externalRatings: ext
             .map((x) => ({ site: x.site as "booking", rating: parseFloat(x.rating.replace(",", ".")), count: parseInt(x.count.replace(/\D/g, ""), 10) || undefined, url: x.url.trim() }))
             .filter((x) => x.rating > 0 && /^https:\/\//.test(x.url)),
@@ -230,6 +241,13 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
         <button type="button" className="btn sm ghost" onClick={() => setPaid([...paid, { name: "", price: "" }])}>{t("fPaidAdd")}</button>
       </fieldset>
       <MainPhotosEditor slug={listing.slug} cover={cover} onCover={setCover} gallery={gallery} onGallery={setGallery} albums={albums} onAlbums={setAlbums} />
+      <fieldset className="acc-fs">
+        <legend>{t("fCal")}</legend>
+        {premium ? <>
+          <p className="muted small" style={{ margin: 0 }}>{t("fCalHint")}</p>
+          <BusyEditor value={busyDays} onChange={setBusyDays} />
+        </> : <p className="muted small" style={{ margin: 0 }}>{t("fCalPremium")} <Link href={`/cabinet/plan?listing=${listing.slug}&plan=premium`}>{t("fCalUpgrade")} →</Link></p>}
+      </fieldset>
       <label>{t("fGeo")}
         <input value={geo} onChange={(e) => setGeo(e.target.value)} placeholder="42.6492, 77.0817" />
         <span className="muted small">{geo && !parseGeo(geo) ? t("fGeoBad") : t("fGeoHint")}</span>

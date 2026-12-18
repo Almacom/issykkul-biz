@@ -162,7 +162,14 @@
     "formOnly": "Send a request — we pass it to the host at once and they reply on WhatsApp. No commission.",
     "formOnlyHost": "Send a request — it goes straight to the host, who replies on WhatsApp. No commission.",
     "similar": "Similar stays in {village}",
-    "allIn": "All stays in {village}"
+    "allIn": "All stays in {village}",
+    "cal": {
+      "title": "Availability calendar",
+      "updated": "Updated by the host on {date}. Booked nights are crossed out — confirm free dates with the host.",
+      "free": "free",
+      "busy": "booked",
+      "editHint": "Tap a night to mark it booked (tap again to free it)"
+    }
   },
   "transfers": {
     "title": "Transfers around Issyk-Kul",
@@ -778,7 +785,11 @@
     "trStatusPriced": "Prices received ({n}) — tourist has not chosen",
     "trRemindBtn": "✉️ Remind the tourist to choose a driver",
     "trRemindMsg": "Здравствуйте, {name}! Это Issykkul.Biz.\n\nПо вашей заявке на трансфер {code} ({route}, {date}) водители прислали цены: {n}. Пожалуйста, выберите водителя заранее — так он точно оставит время для вашей поездки, а вы увидите его WhatsApp и сможете договориться о встрече:\n{link}\n\nHello, {name}! This is Issykkul.Biz.\n\nDrivers have sent prices for your transfer request {code} ({route}, {date}): {n}. Please choose a driver in advance so they keep the time for your trip; after that you will see the driver's WhatsApp:\n{link}",
-    "trRemindMsgNoPrices": "Здравствуйте, {name}! Это Issykkul.Biz.\n\nМы получили вашу заявку на трансфер {code} ({route}, {date}). Цены от водителей придут на страницу заявки. Пожалуйста, откройте её и выберите водителя заранее, не в последний момент — так он точно оставит время для вашей поездки:\n{link}\n\nHello, {name}! This is Issykkul.Biz.\n\nWe have received your transfer request {code} ({route}, {date}). Drivers' prices will appear on the request page. Please open it and choose a driver in advance, not at the last moment, so they keep the time for your trip:\n{link}"
+    "trRemindMsgNoPrices": "Здравствуйте, {name}! Это Issykkul.Biz.\n\nМы получили вашу заявку на трансфер {code} ({route}, {date}). Цены от водителей придут на страницу заявки. Пожалуйста, откройте её и выберите водителя заранее, не в последний момент — так он точно оставит время для вашей поездки:\n{link}\n\nHello, {name}! This is Issykkul.Biz.\n\nWe have received your transfer request {code} ({route}, {date}). Drivers' prices will appear on the request page. Please open it and choose a driver in advance, not at the last moment, so they keep the time for your trip:\n{link}",
+    "fCal": "Availability calendar",
+    "fCalHint": "Mark booked nights — tourists see the calendar on your listing page right after you save.",
+    "fCalPremium": "The availability calendar comes with the Premium plan.",
+    "fCalUpgrade": "Get Premium"
   },
   "currency": {
     "label": "Currency",

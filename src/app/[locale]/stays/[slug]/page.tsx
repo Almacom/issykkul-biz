@@ -17,6 +17,7 @@ import { StayMap } from "@/components/StayMap";
 import { EditStayButton } from "@/components/EditStayButton";
 import { InquiryForm } from "@/components/InquiryForm";
 import { ContactButtons } from "@/components/ContactButtons";
+import { BusyCalendar } from "@/components/BusyCalendar";
 import { Reviews } from "@/components/Reviews";
 import { StayCard } from "@/components/StayCard";
 import { similarStays } from "@/lib/similar";
@@ -168,6 +169,7 @@ export default async function StayPage({ params }: P) {
                 </div>
               </div>
             )}
+            {stay.plan === "premium" && <div><BusyCalendar slug={slug} /></div>}
             {stay.foodHtml && (
               <div>
                 <h2 style={{ fontSize: 22, marginBottom: 10 }}>{t("stay.food")}</h2>

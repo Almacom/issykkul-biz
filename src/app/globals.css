@@ -1012,3 +1012,20 @@ a.chip{text-decoration:none;color:inherit}
 .prose .cam-video { margin: 12px 0 24px; }
 .prose .cam-video video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; }
 .prose .cam-video figcaption { margin-top: 6px; font-size: 14px; color: var(--muted, #666); }
+
+/* Premium busy calendar (BusyCalendar.tsx) */
+.cal-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.cal-months { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px 24px; }
+.cal-title { font-weight: 600; margin-bottom: 6px; }
+.cal-title::first-letter { text-transform: uppercase; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.cal-wd { font-size: 12px; color: var(--muted); text-align: center; }
+.cal-day { display: flex; align-items: center; justify-content: center; height: 34px; border-radius: 8px; font-size: 14px; border: 0; padding: 0; font: inherit; }
+button.cal-day { cursor: pointer; }
+.cal-day.free { background: #E6F6EC; color: #1B6B3A; }
+.cal-day.busy { background: #FDE5E3; color: #A3261B; text-decoration: line-through; }
+.cal-day.past { color: #B5BBC2; }
+.cal-day.today { outline: 2px solid var(--ink); outline-offset: -2px; }
+.cal-legend { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; }
+.cal-legend .cal-day { display: inline-flex; width: 26px; height: 22px; font-size: 12px; }
+.cal-legend .cal-day.busy { margin-left: 10px; }
