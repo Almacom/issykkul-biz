@@ -80,6 +80,17 @@ export function TransfersAdmin({ isSuper = false }: { isSuper?: boolean }) {
     setWaLinks((data as WaLink[]) ?? []);
   }
 
+  /** WhatsApp to the tourist (RU + EN): choose a driver in advance on the request page. */
+  const remindLink = (r: Request) => {
+    const vals = {
+      name: r.name, code: r.code, n: r.transfer_offers.length,
+      route: `${placeLabel(r.from_place, "ru")} → ${placeLabel(r.to_place, "ru")}`,
+      date: new Date(r.trip_date + "T12:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "long" }) + (r.trip_time ? `, ${r.trip_time}` : ""),
+      link: `https://www.issykkul.biz/transfers/trip?t=${r.token}`,
+    };
+    return `${wa(r.whatsapp)}?text=${encodeURIComponent(t(r.transfer_offers.length ? "trRemindMsg" : "trRemindMsgNoPrices", vals))}`;
+  };
+
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
   return (
     <section className="acc-sec">
@@ -149,6 +160,7 @@ export function TransfersAdmin({ isSuper = false }: { isSuper?: boolean }) {
             <a className="btn sm ghost" href={`/transfers/trip?t=${r.token}`} target="_blank" rel="noopener">{t("trOpen")}</a>
             {r.status === "open" && <button className="btn sm ghost" onClick={() => cancel(r)}>{t("trCancel")}</button>}
             {r.status === "open" && <button className="btn sm wa" onClick={() => toggleWa(r.id)}>📲 {t("waDrivers")}</button>}
+            {r.status === "open" && <a className="btn sm wa" href={remindLink(r)} target="_blank" rel="noopener">{t("trRemindBtn")}</a>}
           </div>
           {waFor === r.id && (
             <div className="wa-list">

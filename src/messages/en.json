@@ -775,7 +775,10 @@
     "tileNone": "nothing new",
     "tileTotal": "total {n}",
     "myCabinet": "My listings and profile",
-    "trStatusPriced": "Prices received ({n}) — tourist has not chosen"
+    "trStatusPriced": "Prices received ({n}) — tourist has not chosen",
+    "trRemindBtn": "✉️ Remind the tourist to choose a driver",
+    "trRemindMsg": "Здравствуйте, {name}! Это Issykkul.Biz.\n\nПо вашей заявке на трансфер {code} ({route}, {date}) водители прислали цены: {n}. Пожалуйста, выберите водителя заранее — так он точно оставит время для вашей поездки, а вы увидите его WhatsApp и сможете договориться о встрече:\n{link}\n\nHello, {name}! This is Issykkul.Biz.\n\nDrivers have sent prices for your transfer request {code} ({route}, {date}): {n}. Please choose a driver in advance so they keep the time for your trip; after that you will see the driver's WhatsApp:\n{link}",
+    "trRemindMsgNoPrices": "Здравствуйте, {name}! Это Issykkul.Biz.\n\nМы получили вашу заявку на трансфер {code} ({route}, {date}). Цены от водителей придут на страницу заявки. Пожалуйста, откройте её и выберите водителя заранее, не в последний момент — так он точно оставит время для вашей поездки:\n{link}\n\nHello, {name}! This is Issykkul.Biz.\n\nWe have received your transfer request {code} ({route}, {date}). Drivers' prices will appear on the request page. Please open it and choose a driver in advance, not at the last moment, so they keep the time for your trip:\n{link}"
   },
   "currency": {
     "label": "Currency",
