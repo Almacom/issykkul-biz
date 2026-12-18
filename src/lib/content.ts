@@ -384,16 +384,32 @@ const KG_CAMERA: Record<string, string> = {
   "995816260846723504129014": "Karakol_LyzhBaza_cam1",
 };
 const ELCAT_FRAME = /<iframe\b[^>]*src="[^"]*webcam\.elcat\.kg[^"]*name=([^"&]+)[^"]*"[^>]*><\/iframe>/gi;
-const camFigure = (cam: string) =>
-  `<figure class="cam-video"><video data-hls="https://webcam.elcat.kg/${cam}/index.m3u8" muted playsinline controls preload="none"></video>` +
-    `<figcaption>Прямая трансляция · <a href="https://kg.camera/ru/camera/${cam}" target="_blank" rel="noopener">kg.camera (ЭлКат)</a></figcaption></figure>`;
+const video = (src: string, link: string, label: string) =>
+  `<figure class="cam-video"><video data-hls="${src}" muted playsinline controls preload="none"></video>` +
+    `<figcaption>Прямая трансляция · <a href="${link}" target="_blank" rel="noopener">${label}</a></figcaption></figure>`;
+const camFigure = (cam: string) => video(`https://webcam.elcat.kg/${cam}/index.m3u8`, `https://kg.camera/ru/camera/${cam}`, "kg.camera (ЭлКат)");
 const camButton = (_: string, name: string) => (KG_CAMERA[name] ? camFigure(KG_CAMERA[name]) : "");
 /** Cameras added after the old page: inserted before the Cholpon-Ata one, west to east. */
 const EXTRA_CAMS = `<h2>Балыкчы — западный берег Иссык-Куля</h2>${camFigure("Balykchi")}`;
+/** Kyrgyztelecom's Issyk-Kul cameras (list: online.kt.kg/gen/cameras), appended at the end of the page, west to east. */
+const KT_CAMS: [number, string][] = [
+  [37, "Боомское ущелье — дорога из Бишкека на Иссык-Куль"],
+  [16, "Балыкчы, пляж Green City"],
+  [42, "Бостери"],
+  [21, "Тюп"],
+  [12, "Каракол"],
+  [39, "Каркыра — урочище у границы с Казахстаном"],
+  [19, "Боконбаево — южный берег"],
+];
+const ktFigure = (n: number) => video(`https://stream.kt.kg:5443/live/camera${n}.m3u8`, "https://online.kt.kg/", "online.kt.kg (Кыргызтелеком)");
+// .cam-optional: ProseVideo removes a camera whose stream fails (and the section when none is left)
+const KT_SECTION = `<div class="cam-optional"><h2>Камеры Кыргызтелекома на Иссык-Куле</h2>` +
+  KT_CAMS.map(([n, title]) => `<div class="cam-item"><h3>${title}</h3>${ktFigure(n)}</div>`).join("") + `</div>`;
+const isWebcamsPage = (html: string) => html.includes("webcam.elcat.kg");
 
 /** Rewrites image paths inside migrated HTML to the current image host; hides the agency phone number. */
 export const withImageBase = (html: string) =>
-  html
+  (isWebcamsPage(html) ? html + KT_SECTION : html)
     .replace(ELCAT_FRAME, camButton)
     .replace(/<h2>\s*г\. Ош, гора Сулайман-Тоо\s*<\/h2>/g, "")
     .replace(/<h2>Это вид на город\s*<a /, (m) => EXTRA_CAMS + m)

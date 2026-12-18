@@ -1029,3 +1029,4 @@ button.cal-day { cursor: pointer; }
 .cal-legend { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; }
 .cal-legend .cal-day { display: inline-flex; width: 26px; height: 22px; font-size: 12px; }
 .cal-legend .cal-day.busy { margin-left: 10px; }
+.prose .cam-off-note { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; max-height: 200px; width: 100%; background: #F1F3F5; border-radius: 12px; color: var(--muted); padding: 16px; text-align: center; }
