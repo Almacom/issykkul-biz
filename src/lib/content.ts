@@ -384,18 +384,19 @@ const KG_CAMERA: Record<string, string> = {
   "995816260846723504129014": "Karakol_LyzhBaza_cam1",
 };
 const ELCAT_FRAME = /<iframe\b[^>]*src="[^"]*webcam\.elcat\.kg[^"]*name=([^"&]+)[^"]*"[^>]*><\/iframe>/gi;
-const camButton = (_: string, name: string) => {
-  const cam = KG_CAMERA[name];
-  if (!cam) return "";
-  return `<figure class="cam-video"><video data-hls="https://webcam.elcat.kg/${cam}/index.m3u8" muted playsinline controls preload="none"></video>` +
+const camFigure = (cam: string) =>
+  `<figure class="cam-video"><video data-hls="https://webcam.elcat.kg/${cam}/index.m3u8" muted playsinline controls preload="none"></video>` +
     `<figcaption>Прямая трансляция · <a href="https://kg.camera/ru/camera/${cam}" target="_blank" rel="noopener">kg.camera (ЭлКат)</a></figcaption></figure>`;
-};
+const camButton = (_: string, name: string) => (KG_CAMERA[name] ? camFigure(KG_CAMERA[name]) : "");
+/** Cameras added after the old page: inserted before the Cholpon-Ata one, west to east. */
+const EXTRA_CAMS = `<h2>Балыкчы — западный берег Иссык-Куля</h2>${camFigure("Balykchi")}`;
 
 /** Rewrites image paths inside migrated HTML to the current image host; hides the agency phone number. */
 export const withImageBase = (html: string) =>
   html
     .replace(ELCAT_FRAME, camButton)
     .replace(/<h2>\s*г\. Ош, гора Сулайман-Тоо\s*<\/h2>/g, "")
+    .replace(/<h2>Это вид на город\s*<a /, (m) => EXTRA_CAMS + m)
     .replace(/город<a /g, "город <a ")
     .replace(EMPTY_MAP, (_, head: string, text: string) => head + mapFrame(/мира|world|дүйнө/i.test(text) ? 3 : 9))
     .replace(AGENCY_TEL, "")
