@@ -1007,3 +1007,8 @@ a.chip{text-decoration:none;color:inherit}
 .prose img.img-right{float:right;margin:4px 0 10px 22px}
 .prose ul,.prose ol{display:flow-root}
 @media (max-width:560px){.prose img.img-left,.prose img.img-right{float:none;display:block;width:100%;margin:8px 0}}
+
+/* live webcam streams on the webcams page (ProseVideo) */
+.prose .cam-video { margin: 12px 0 24px; }
+.prose .cam-video video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; }
+.prose .cam-video figcaption { margin-top: 6px; font-size: 14px; color: var(--muted, #666); }

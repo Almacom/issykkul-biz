@@ -373,24 +373,30 @@ const mapFrame = (zoom: number) =>
 const EMPTY_MAP = /(<p>\s*<strong>([^<]*(?:карт|map|карта)[^<]*)<\/strong>\s*<\/p>)\s*<p>\s*<\/p>/gi;
 
 /**
- * The webcams page embedded Elcat players (webcam.elcat.kg:5443, no longer answers): each becomes a button to the camera on kg.camera
- * (the same Elcat cameras). The stray «г. Ош» heading of the old page goes too.
+ * The webcams page embedded Elcat players (webcam.elcat.kg:5443, no longer answers). The same Elcat cameras now stream HLS
+ * from webcam.elcat.kg/<camera>/index.m3u8 (CORS open): each old player becomes a <video> started by ProseVideo, with a link
+ * to the camera's page on kg.camera (the rights holder). The stray «г. Ош» heading of the old page goes too.
  */
 const KG_CAMERA: Record<string, string> = {
-  "589225622301509711776199": "https://kg.camera/ru/camera/Cholpon-Ata_Center_07_03_2022",
-  "p4fGSLpw1PpJ1670843020669": "https://kg.camera/ru/camera/KarVen_4_Seasons",
-  "052275274688088298715032": "https://kg.camera/ru/camera/Karakol_Vezd_25_11_2019",
-  "995816260846723504129014": "https://kg.camera/ru/camera/Karakol_LyzhBaza_cam1",
+  "589225622301509711776199": "Cholpon-Ata_Center_07_03_2022",
+  "p4fGSLpw1PpJ1670843020669": "KarVen_4_Seasons",
+  "052275274688088298715032": "Karakol_Vezd_25_11_2019",
+  "995816260846723504129014": "Karakol_LyzhBaza_cam1",
 };
 const ELCAT_FRAME = /<iframe\b[^>]*src="[^"]*webcam\.elcat\.kg[^"]*name=([^"&]+)[^"]*"[^>]*><\/iframe>/gi;
-const camButton = (_: string, name: string) =>
-  `<p class="cam-link"><a class="btn" href="${KG_CAMERA[name] ?? "https://kg.camera/ru"}" target="_blank" rel="noopener">▶ Смотреть камеру онлайн</a></p>`;
+const camButton = (_: string, name: string) => {
+  const cam = KG_CAMERA[name];
+  if (!cam) return "";
+  return `<figure class="cam-video"><video data-hls="https://webcam.elcat.kg/${cam}/index.m3u8" muted playsinline controls preload="none"></video>` +
+    `<figcaption>Прямая трансляция · <a href="https://kg.camera/ru/camera/${cam}" target="_blank" rel="noopener">kg.camera (ЭлКат)</a></figcaption></figure>`;
+};
 
 /** Rewrites image paths inside migrated HTML to the current image host; hides the agency phone number. */
 export const withImageBase = (html: string) =>
   html
     .replace(ELCAT_FRAME, camButton)
     .replace(/<h2>\s*г\. Ош, гора Сулайман-Тоо\s*<\/h2>/g, "")
+    .replace(/город<a /g, "город <a ")
     .replace(EMPTY_MAP, (_, head: string, text: string) => head + mapFrame(/мира|world|дүйнө/i.test(text) ? 3 : 9))
     .replace(AGENCY_TEL, "")
     .replace(AGENCY_TEXT, "Написать в WhatsApp")
