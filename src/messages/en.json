@@ -789,7 +789,9 @@
     "fCal": "Availability calendar",
     "fCalHint": "Mark booked nights — tourists see the calendar on your listing page right after you save.",
     "fCalPremium": "The availability calendar comes with the Premium plan.",
-    "fCalUpgrade": "Get Premium"
+    "fCalUpgrade": "Get Premium",
+    "payTextDriver": "Hello! I'm a driver and I'd like to activate the Driver plan on Issykkul.Biz. Car: {names}. Account: {email}",
+    "payTextHost": "Hello! I'm a host and I'd like to activate a plan on Issykkul.Biz for: {names}. Account: {email}"
   },
   "currency": {
     "label": "Currency",

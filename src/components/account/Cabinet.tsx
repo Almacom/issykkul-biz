@@ -162,7 +162,7 @@ export function Cabinet() {
           ))}
           <p className="muted small">
             {t("payHint")}{" "}
-            <a href={`https://wa.me/${AGENCY_WA}?text=${encodeURIComponent(t("payText"))}`} target="_blank" rel="noopener">WhatsApp</a>
+            <a href={`https://wa.me/${AGENCY_WA}?text=${encodeURIComponent(t("payTextDriver", { names: cars.map((l) => [l.data?.car || l.name, l.data?.plate].filter(Boolean).join(" ")).join(", ") || "—", email: session.user.email ?? "" }))}`} target="_blank" rel="noopener">WhatsApp</a>
             {" · "}<Link href="/become-driver#plan">{t("plansLink")}</Link>
           </p>
         </section>
@@ -209,7 +209,7 @@ export function Cabinet() {
         ))}
         <p className="muted small">
           {t("payHint")}{" "}
-          <a href={`https://wa.me/${AGENCY_WA}?text=${encodeURIComponent(t("payText"))}`} target="_blank" rel="noopener">WhatsApp</a>
+          <a href={`https://wa.me/${AGENCY_WA}?text=${encodeURIComponent(t("payTextHost", { names: stays.map((l) => `«${l.name}»`).join(", ") || "—", email: session.user.email ?? "" }))}`} target="_blank" rel="noopener">WhatsApp</a>
           {" · "}<Link href="/pricing">{t("plansLink")}</Link>
         </p>
       </section>}
