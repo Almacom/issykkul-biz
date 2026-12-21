@@ -57,7 +57,8 @@ export default async function StayPage({ params }: P) {
   if (!stay) notFound();
   const t = await getTranslations();
   const vName = villageName(villages, stay.village, locale);
-  const similar = similarStays(stay, index);
+  const closedDate = stay.closedUntil ? new Date(`${stay.closedUntil}T12:00:00Z`).toLocaleDateString(locale === "ky" ? "ky-KG" : locale, { day: "numeric", month: "long", year: "numeric" }) : "";
+  const similar = similarStays(stay, index.filter((s) => !s.closedUntil));
   const v = villages.find((x) => x.slug === stay.village);
   const landing = TYPE_LANDING[stay.type];
   const gallery = stay.photos.slice(0, 5);
@@ -115,6 +116,7 @@ export default async function StayPage({ params }: P) {
                   {t(`types.${stay.type}`)} · {vName}{v ? ` · ${t(`shore.${v.shore}`)}` : ""}
                 </div>
                 <h1 style={{ marginTop: 6 }}>{locale === "ru" || stay.translated ? stay.h1 : stay.name}</h1>
+                {stay.closedUntil && <p className="closed-note">{t("stay.closedTitle", { date: closedDate })}</p>}
                 <EditStayButton slug={slug} />
               </div>
               <div className="head-side">
@@ -200,18 +202,26 @@ export default async function StayPage({ params }: P) {
                 ? <><span className="big">{<FromPrice text={t("stay.from", { price: "@@P@@" })} som={stay.priceFrom!} />}</span> <span className="note">{t("stay.perNight")}</span></>
                 : <span className="big" style={{ fontSize: 20 }}>{t("stay.priceOnRequest")}</span>}
             </div>
-            <ContactButtons kind="stay" id={slug} live={slug} phone={stay.phone ?? stay.whatsapp} whatsapp={stay.whatsapp} telegram={stay.telegram}
-              waText={t("stay.waText", { name: stay.name })}
-              labels={{ whatsapp: t("stay.askWa"), telegram: t("stay.telegram"), showPhone: t("stay.showPhone") }} />
-            <p className="note" style={{ margin: 0 }}>{stay.directContacts === false ? t(stay.claimed ? "stay.formOnlyHost" : "stay.formOnly") : t("stay.direct")}</p>
-            {!stay.claimed && (
-              <div className="unclaimed">
-                <b>{t("stay.unclaimedTitle")}</b>
-                <span>{t("stay.unclaimedText")}</span>
-                <Link href={`/login?role=owner&next=${encodeURIComponent(`/cabinet?claim=${slug}`)}`}>{t("stay.unclaimedOwner")} →</Link>
+            {stay.closedUntil ? (
+              <div className="closed-box">
+                <b>{t("stay.closedTitle", { date: closedDate })}</b>
+                <span>{t("stay.closedText")}</span>
+                {stay.village && <Link className="btn sm" href={`/stays?village=${stay.village}`}>{t("stay.allIn", { village: vName })}</Link>}
               </div>
-            )}
-            <InquiryForm slug={slug} primary={stay.directContacts === false} chat={stay.directContacts === false} />
+            ) : (<>
+              <ContactButtons kind="stay" id={slug} live={slug} phone={stay.phone ?? stay.whatsapp} whatsapp={stay.whatsapp} telegram={stay.telegram}
+                waText={t("stay.waText", { name: stay.name })}
+                labels={{ whatsapp: t("stay.askWa"), telegram: t("stay.telegram"), showPhone: t("stay.showPhone") }} />
+              <p className="note" style={{ margin: 0 }}>{stay.directContacts === false ? t(stay.claimed ? "stay.formOnlyHost" : "stay.formOnly") : t("stay.direct")}</p>
+              {!stay.claimed && (
+                <div className="unclaimed">
+                  <b>{t("stay.unclaimedTitle")}</b>
+                  <span>{t("stay.unclaimedText")}</span>
+                  <Link href={`/login?role=owner&next=${encodeURIComponent(`/cabinet?claim=${slug}`)}`}>{t("stay.unclaimedOwner")} →</Link>
+                </div>
+              )}
+              <InquiryForm slug={slug} primary={stay.directContacts === false} chat={stay.directContacts === false} />
+            </>)}
           </aside>
         </div>
       </div>

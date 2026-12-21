@@ -69,6 +69,8 @@ export interface StaySummary {
   oldId?: number;
   /** When the listing was added in the dashboard (listings created on the new site). */
   addedAt?: string;
+  /** Temporarily closed until this date ("YYYY-MM-DD", from data.closedUntil, only while in the future at build time). */
+  closedUntil?: string;
 }
 
 export interface Room {
@@ -152,6 +154,12 @@ function withNewReviews<T extends StaySummary>(s: T, revs: DbReview[] | undefine
   return { ...s, reviewCount: count, rating: Math.round(((oldSum + revs.reduce((n, r) => n + r.rating, 0)) / count) * 100) / 100 };
 }
 
+/** data.closedUntil while it is still ahead (checked at build time). */
+const closedUntil = (r: DbListing) => {
+  const d = r.data?.closedUntil;
+  return d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= new Date().toISOString().slice(0, 10) ? d : undefined;
+};
+
 function applyDb<T extends StaySummary>(s: T, r: DbListing | undefined): T {
   if (!r) return s;
   return {
@@ -162,6 +170,7 @@ function applyDb<T extends StaySummary>(s: T, r: DbListing | undefined): T {
     plan: effectivePlan(r),
     priceFrom: r.data?.priceFrom ?? s.priceFrom,
     photo: r.data?.cover ?? r.data?.gallery?.[0] ?? s.photo,
+    closedUntil: closedUntil(r),
   };
 }
 
@@ -178,6 +187,7 @@ function summaryFromDb(r: DbListing): StaySummary {
     photo: r.data?.cover ?? r.data?.gallery?.[0] ?? null,
     photoCount: r.data?.gallery?.length ?? 0,
     addedAt: r.created_at,
+    closedUntil: closedUntil(r),
   };
 }
 
@@ -344,7 +354,7 @@ export const getArticle = async (path: string, locale: Locale = "ru"): Promise<A
 
 const planRank = { premium: 2, standard: 1, start: 0 } as const;
 export const byPromotion = (a: StaySummary, b: StaySummary) =>
-  planRank[b.plan] - planRank[a.plan] || (b.reviewCount ?? 0) - (a.reviewCount ?? 0) || (b.rating ?? 0) - (a.rating ?? 0);
+  Number(!!a.closedUntil) - Number(!!b.closedUntil) || planRank[b.plan] - planRank[a.plan] || (b.reviewCount ?? 0) - (a.reviewCount ?? 0) || (b.rating ?? 0) - (a.rating ?? 0);
 
 /** Photos are served from Cloudflare R2 (bucket issykkul-photos) via img.issykkul.biz. */
 export const IMAGE_BASE = process.env.NEXT_PUBLIC_IMAGE_BASE ?? "https://img.issykkul.biz";

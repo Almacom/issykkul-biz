@@ -12,7 +12,9 @@ export async function StayCard({ stay, villages }: { stay: StaySummary; villages
     <Link className="card" href={`/stays/${stay.slug}`}>
       <div className="ph">
         <Photo src={stay.photo} alt={stay.name} seed={stay.name.length} />
-        {stay.plan === "premium" && <span className="badge">{t("stay.premium")}</span>}
+        {stay.closedUntil
+          ? <span className="badge closed">{t("stay.closedBadge")}</span>
+          : stay.plan === "premium" && <span className="badge">{t("stay.premium")}</span>}
       </div>
       <div className="body">
         <div className="meta">{t(`types.${stay.type}`)} · {villageName(villages, stay.village, locale)}</div>

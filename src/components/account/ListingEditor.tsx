@@ -67,6 +67,7 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
   const [stockNote, setStockNote] = useState(d.roomsNote ?? "");
   const [rooms, setRooms] = useState<RoomDraft[]>(toDraft(d.rooms ?? []));
   const [geo, setGeo] = useState(d.geo ?? "");
+  const [closedUntil, setClosedUntil] = useState(d.closedUntil ?? "");
   const [busyDays, setBusyDays] = useState<string[]>(d.busy ?? []);
   const premium = effectivePlan(listing) === "premium";
   const [ext, setExt] = useState<{ site: string; rating: string; count: string; url: string }[]>(
@@ -131,6 +132,7 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
         ...(listing.kind !== "driver" ? {
           location: clean(location), locationNote: locationNote.trim() || undefined,
           geo: parseGeo(geo) ?? undefined,
+          closedUntil: closedUntil || undefined,
           ...(premium ? (() => {
             const today = new Date().toISOString().slice(0, 10);
             const next = busyDays.filter((x) => x >= today);
@@ -248,6 +250,10 @@ export function ListingEditor({ listing, onSaved }: { listing: Listing; onSaved:
           <BusyEditor value={busyDays} onChange={setBusyDays} />
         </> : <p className="muted small" style={{ margin: 0 }}>{t("fCalPremium")} <Link href={`/cabinet/plan?listing=${listing.slug}&plan=premium`}>{t("fCalUpgrade")} →</Link></p>}
       </fieldset>
+      <label>{t("fClosed")}
+        <input type="date" value={closedUntil} onChange={(e) => setClosedUntil(e.target.value)} style={{ maxWidth: 220 }} />
+        <span className="muted small">{t("fClosedHint")}</span>
+      </label>
       <label>{t("fGeo")}
         <input value={geo} onChange={(e) => setGeo(e.target.value)} placeholder="42.6492, 77.0817" />
         <span className="muted small">{geo && !parseGeo(geo) ? t("fGeoBad") : t("fGeoHint")}</span>

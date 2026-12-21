@@ -28,6 +28,7 @@ export interface DbListing {
     roomStock?: { name: string; value: string }[]; roomsNote?: string;
     /** Exact map point "lat,lng". */
     geo?: string;
+    closedUntil?: string;
     /** Rating on other sites with a link (shown as a badge, the reviews themselves stay there). */
     externalRatings?: { site: "booking" | "airbnb" | "google" | "tripadvisor"; rating: number; count?: number; url: string }[];
     /** Owner-chosen catalogue cover, top-of-page photos and albums. */

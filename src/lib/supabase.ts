@@ -60,6 +60,8 @@ export interface Listing {
     rooms?: { name: string; description: string; photos: string[]; prices: { period: string; price: number; per: string }[] }[];
     /** Premium: busy nights "YYYY-MM-DD" (BusyCalendar) and when the host last changed them. */
     busy?: string[]; busyUpdated?: string;
+    /** "YYYY-MM-DD": the stay takes no guests until this date (page shows a notice, no form or contacts). */
+    closedUntil?: string;
   };
   legacy_id: number | null;
   updated_at: string;

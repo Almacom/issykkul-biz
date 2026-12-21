@@ -169,7 +169,10 @@
       "free": "free",
       "busy": "booked",
       "editHint": "Tap a night to mark it booked (tap again to free it)"
-    }
+    },
+    "closedBadge": "Temporarily closed",
+    "closedTitle": "Not taking guests until {date}",
+    "closedText": "The hosts are taking a break. See other places nearby and message their hosts directly."
   },
   "transfers": {
     "title": "Transfers around Issyk-Kul",
@@ -791,7 +794,9 @@
     "fCalPremium": "The availability calendar comes with the Premium plan.",
     "fCalUpgrade": "Get Premium",
     "payTextDriver": "Hello! I'm a driver and I'd like to activate the Driver plan on Issykkul.Biz. Car: {names}. Account: {email}",
-    "payTextHost": "Hello! I'm a host and I'd like to activate a plan on Issykkul.Biz for: {names}. Account: {email}"
+    "payTextHost": "Hello! I'm a host and I'd like to activate a plan on Issykkul.Biz for: {names}. Account: {email}",
+    "fClosed": "Temporarily closed until",
+    "fClosedHint": "Until this date the page says «Not taking guests», the form and contacts are hidden and the stay goes to the end of the catalogue. Empty — open."
   },
   "currency": {
     "label": "Currency",
