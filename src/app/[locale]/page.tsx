@@ -4,7 +4,9 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { pageAlternates } from "@/lib/i18n-content";
 import { IMAGE_BASE, STAY_TYPES, byPromotion, getArticleIndex, getStayIndex, getVillages } from "@/lib/content";
-import { Scene } from "@/components/Scene";
+import { LakeMap, villageCounts } from "@/components/LakeMap";
+import { HeroSearch } from "@/components/HeroSearch";
+import { TRANSFER_ROUTES, placeLabel } from "@/lib/transfers";
 import { StayCard } from "@/components/StayCard";
 import { LANDINGS } from "@/lib/landings";
 import { Photo } from "@/components/Photo";
@@ -28,15 +30,10 @@ const CATEGORY_PHOTOS: Record<string, string> = {
   sanatorium: "/portals/0/gha_imgs/goluboi-issykkul/stolovaya-goluboi-issykkul-14_242.jpg",
 };
 
-const FEATURED_VILLAGES = ["cholpon-ata", "bosteri", "karakol", "kadzhi-say"];
 
-/** Real photos for the village cards (own photos from the old site or free-licensed ones); others keep the drawn scene. */
-const VILLAGE_PHOTOS: Record<string, string> = {
-  bosteri: "/portals/0/bosteri-koleso-obozrenie.jpg",
-  "cholpon-ata": "/site/cholpon-ata-800.jpg",
-  karakol: "/site/karakol-800.jpg",
-  "kadzhi-say": "/site/kadzhi-say-800.jpg",
-};
+
+/** Popular transfer routes shown on the home page. */
+const HOME_ROUTES = ["aeroport-manas-issyk-kul", "bishkek-cholpon-ata", "bishkek-karakol", "aeroport-manas-karakol", "almaty-karakol", "bishkek-bosteri"];
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -66,6 +63,12 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
   const withStays = villages.filter((v) => stays.some((s) => s.village === v.slug));
   const guides = articles.filter((a) => a.section === "guide/sela" || a.section === "guide/ekskursii").slice(0, 6);
 
+  const villageList = withStays.map((v) => ({ slug: v.slug, name: v.name[locale] }));
+  const counts = villageCounts(stays);
+  const byCount = [...withStays].sort((a, b) => (counts.get(b.slug) ?? 0) - (counts.get(a.slug) ?? 0));
+  const routes = HOME_ROUTES.map((slug) => TRANSFER_ROUTES.find((r) => r.slug === slug)).filter((r) => r !== undefined);
+  const guideCards = guides.filter((a) => a.photo).slice(0, 3);
+
   return (
     <>
       <section className="hero">
@@ -76,57 +79,60 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
         </picture>
         <div className="shade" />
         <div className="wrap">
-          <div className="eyebrow">{t("home.eyebrow")}</div>
           <h1>{t("home.title")}</h1>
           <p className="lead">{t("home.lead")}</p>
-          <form className="search" action={locale === "ru" ? "/stays" : `/${locale}/stays`} method="get">
-            <label>
-              {t("home.where")}
-              <select name="village" defaultValue="">
-                <option value="">{t("home.anywhere")}</option>
-                {withStays.map((v) => <option key={v.slug} value={v.slug}>{v.name[locale]}</option>)}
-              </select>
-            </label>
-            <label>
-              {t("home.type")}
-              <select name="type" defaultValue="">
-                <option value="">{t("home.anyType")}</option>
-                {STAY_TYPES.map((k) => <option key={k} value={k}>{t(`types.${k}`)}</option>)}
-              </select>
-            </label>
-            <button className="btn" type="submit">{t("home.search")}</button>
-          </form>
-          <div className="facts">
-            <div><b>{t("home.factYearsN", { n: SITE_YEARS })}</b>{t("home.factYears")}</div>
-            <div><b>{stays.length}</b>{t("home.factCount")}</div>
-            <div><b>{reviewsTotal.toLocaleString("ru-RU")}</b>{t("nav.reviews").toLowerCase()}</div>
-          </div>
+          <HeroSearch villages={villageList} types={categories.map((c) => ({ key: c.type, label: t(`types.${c.type}`) }))} />
+          <p className="hero-since">{t("home.since", { years: SITE_YEARS, stays: stays.length, reviews: reviewsTotal })}</p>
         </div>
       </section>
 
-      <section className="block">
+      <section className="block shore">
         <div className="wrap">
-          <div className="sec-head"><div><h2>{t("home.popular")}</h2></div><Link className="btn ghost sm" href="/stays">{t("home.seeAll")} →</Link></div>
-          <div className="grid">{top.map((s) => <StayCard key={s.slug} stay={s} villages={villages} />)}</div>
+          <div className="sec-head"><div><h2>{t("home.shoreTitle")}</h2><p>{t("home.shoreLead")}</p></div></div>
+          <div className="shore-map">
+            <LakeMap stays={stays} villages={villages} locale={locale} labels={{ north: t("home.rangeNorth"), south: t("home.rangeSouth") }} />
+          </div>
+          <ul className="shore-list">
+            {byCount.map((v) => (
+              <li key={v.slug}><Link href={{ pathname: "/stays", query: { village: v.slug } }}>{v.name[locale]} <span>{counts.get(v.slug)}</span></Link></li>
+            ))}
+          </ul>
         </div>
       </section>
 
       <section className="block sec-tight">
         <div className="wrap">
-          <div className="sec-head"><div><div className="kicker">{t("home.catEyebrow")}</div><h2>{t("home.catTitle")}</h2></div></div>
-          <div className="cats">
-            {categories.map((c, i) => (
-              <Link key={c.type} className="catcard" href={c.href}>
-                <div className="ph"><Photo src={c.photo} alt={t(`types.${c.type}`)} seed={i + 3} /></div>
-                <b>{t(`home.cat.${c.type}`)}</b>
-                <span>{t("home.catCount", { n: c.count })}</span>
-              </Link>
-            ))}
-            <Link className="catcard" href="/stays">
-              <div className="ph"><Photo src="/site/hero-1000.jpg" alt={t("home.catAll")} /></div>
-              <b>{t("home.catAll")}</b>
-              <span>{t("home.catCount", { n: stays.length })}</span>
-            </Link>
+          <div className="sec-head"><div><h2>{t("home.popular")}</h2></div><Link className="btn ghost sm" href="/stays">{t("home.seeAll")}</Link></div>
+          <div className="grid">{top.map((s) => <StayCard key={s.slug} stay={s} villages={villages} />)}</div>
+          <div className="type-row">
+            <h3>{t("home.catTitle")}</h3>
+            <ul>
+              {categories.map((c) => (
+                <li key={c.type}><Link href={c.href}>{t(`home.cat.${c.type}`)} <span>{c.count}</span></Link></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="block sec-tight">
+        <div className="wrap">
+          <div className="routes">
+            <div className="routes-head">
+              <h2>{t("home.trTitle")}</h2>
+              <p>{t("home.trLead")}</p>
+              <Link className="btn" href="/transfers#request">{t("home.trButton")}</Link>
+            </div>
+            <ul className="routes-list">
+              {routes.map((r) => (
+                <li key={r.slug}>
+                  <Link href={`/transfers/${r.slug}`}>
+                    <b>{placeLabel(r.from, locale)} — {placeLabel(r.to, locale)}</b>
+                    <span>{t("home.routeMeta", { km: r.km, h: r.hours })}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
@@ -134,53 +140,36 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
       <section className="block sec-tight">
         <div className="wrap">
           <div className="sec-head"><div><h2>{t("home.howTitle")}</h2><p>{t("home.howLead")}</p></div></div>
-          <div className="how">
+          <ol className="how">
             {[1, 2, 3].map((i) => (
-              <div key={i}><div className="n">0{i}</div><h3>{t(`home.how${i}t`)}</h3><p>{t(`home.how${i}`)}</p></div>
+              <li key={i}><h3>{t(`home.how${i}t`)}</h3><p>{t(`home.how${i}`)}</p></li>
             ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="block sec-tight">
-        <div className="wrap">
-          <div className="sec-head">
-            <div><h2>{t("home.shoreTitle")}</h2><p>{t("home.shoreLead")}</p></div>
-            <div className="lake-facts">
-              <span><b>1 607 м</b> {t("home.factAlt")}</span>
-              <span><b>182 км</b> {t("home.factLen")}</span>
-            </div>
-          </div>
-          <div className="villages">
-            {FEATURED_VILLAGES.map((slug, i) => {
-              const v = villages.find((x) => x.slug === slug);
-              if (!v) return null;
-              const n = stays.filter((s) => s.village === slug).length;
-              return (
-                <Link key={slug} className="vcard" href={{ pathname: "/stays", query: { village: slug } }}>
-                  {VILLAGE_PHOTOS[slug]
-                    ? <Photo src={VILLAGE_PHOTOS[slug]} alt={v.name[locale]} />
-                    : <Scene seed={31 + i * 13} mood={i % 4} horizon={200} />}
-                  <span><b>{v.name[locale]}</b><small>{t(`shore.${v.shore}`)} · {t("stays.found", { count: n })}</small></span>
-                </Link>
-              );
-            })}
-          </div>
+          </ol>
         </div>
       </section>
 
       {guides.length > 0 && (
         <section className="block sec-tight">
           <div className="wrap">
-            <div className="sec-head"><div><h2>{t("guide.title")}</h2><p>{t("guide.lead")}</p></div><Link className="btn ghost sm" href="/guide">{t("guide.all")} →</Link></div>
-            <ul className="alist">{guides.map((a) => <li key={a.path}><Link href={a.path}>{a.h1}</Link></li>)}</ul>
+            <div className="sec-head"><div><h2>{t("guide.title")}</h2><p>{t("guide.lead")}</p></div><Link className="btn ghost sm" href="/guide">{t("guide.all")}</Link></div>
+            {guideCards.length === 3 ? (
+              <div className="gcards">
+                {guideCards.map((a) => (
+                  <Link key={a.path} className="gcard" href={a.path}>
+                    <div className="ph"><Photo src={a.photo!} alt={a.h1} /></div>
+                    <b>{a.h1}</b>
+                    {a.excerpt && <span>{a.excerpt}</span>}
+                  </Link>
+                ))}
+              </div>
+            ) : <ul className="alist">{guides.map((a) => <li key={a.path}><Link href={a.path}>{a.h1}</Link></li>)}</ul>}
           </div>
         </section>
       )}
 
       <section className="block sec-tight">
         <div className="wrap">
-          <div className="sec-head"><div><div className="kicker">{t("home.newEyebrow")}</div><h2>{t("home.newTitle")}</h2></div><Link className="btn ghost sm" href="/stays">{t("home.seeAll")} →</Link></div>
+          <div className="sec-head"><div><h2>{t("home.newTitle")}</h2></div><Link className="btn ghost sm" href="/stays?sort=newest">{t("home.seeAll")}</Link></div>
           <div className="grid">{newest.map((s) => <StayCard key={s.slug} stay={s} villages={villages} />)}</div>
         </div>
       </section>
@@ -191,7 +180,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
             <div>
               <h2>{t("home.ctaTitle")}</h2>
               <p>{t("home.ctaLead")}</p>
-              <p><Link className="btn sand" href="/pricing">{t("home.ctaButton")} →</Link></p>
+              <p><Link className="btn sand" href="/pricing">{t("home.ctaButton")}</Link></p>
             </div>
             <div className="nums">
               <div><b>0%</b>{t("home.cta1")}</div>

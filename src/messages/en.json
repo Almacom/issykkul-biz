@@ -42,8 +42,8 @@
     "how3": "No booking fees. Price and terms are agreed with the host.",
     "popular": "Popular with travellers",
     "seeAll": "See all",
-    "shoreTitle": "The shore",
-    "shoreLead": "The north shore has beaches and amenities; the south is quiet, with mountains and yurts.",
+    "shoreTitle": "Where to stay on Issyk-Kul",
+    "shoreLead": "The north shore has beaches and resorts, the south is quiet with mountains and yurts, Karakol and the gorges are in the east. Tap a village to see its places.",
     "ctaTitle": "Do you rent rooms or drive tourists?",
     "ctaLead": "List your place and get requests directly. No commission per booking, just a fixed subscription.",
     "ctaButton": "See plans",
@@ -56,7 +56,7 @@
     "factYearsN": "{n} years",
     "factYears": "on Issyk-Kul since 2010",
     "catEyebrow": "Accommodation categories",
-    "catTitle": "Search accommodation by category",
+    "catTitle": "Stays by type",
     "catAll": "All accommodation",
     "catCount": "{n, plural, one {# place} other {# places}}",
     "cat": {
@@ -71,7 +71,23 @@
       "apartment": "Apartments"
     },
     "newEyebrow": "New listings",
-    "newTitle": "Recently added accommodation"
+    "newTitle": "Recently added accommodation",
+    "tabStay": "Stays",
+    "tabTransfer": "Transfer",
+    "from": "From",
+    "to": "To",
+    "toAny": "Choose a place",
+    "findStay": "Find a stay",
+    "getPrices": "Get prices",
+    "stayNote": "You message the host directly on WhatsApp or Telegram. No commission.",
+    "trNote": "One request — drivers send prices for the car, you pick. No prepayment.",
+    "since": "On Issyk-Kul since 2010: {stays, plural, one {# place} other {# places}} and {reviews, plural, one {# guest review} other {# guest reviews}}.",
+    "rangeNorth": "Kungey Ala-Too",
+    "rangeSouth": "Terskey Ala-Too",
+    "trTitle": "Transfers to Issyk-Kul and around the lake",
+    "trLead": "Send one request — drivers reply with a price for the whole car. You choose and pay the driver on the spot.",
+    "trButton": "Request a transfer",
+    "routeMeta": "{km} km, {h} h on the road"
   },
   "stays": {
     "title": "Stays on Issyk-Kul",
@@ -94,7 +110,9 @@
       "rating": "Rating",
       "reviews": "Most reviews",
       "newest": "Newest"
-    }
+    },
+    "filters": "Filters",
+    "anyPrice": "Any"
   },
   "stay": {
     "perNight": "per night",

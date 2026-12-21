@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { matches } from "@/lib/search";
-import { Money } from "./Currency";
+import { useMoney } from "./Currency";
 
 /** What the browser needs to filter and sort one card (the card itself is rendered on the server). */
 export interface CatalogItem {
@@ -13,6 +13,8 @@ export interface CatalogItem {
 
 export const PAGE_SIZE = 24;
 const MAX_PRICE = 20000;
+/** "Price per night up to" choices (som); ?max= from older links is added to the list. */
+const PRICE_STEPS = [1000, 1500, 2000, 3000, 5000, 10000];
 const SORT_KEYS = ["cheap", "expensive", "rating", "reviews", "newest"] as const;
 type SortKey = (typeof SORT_KEYS)[number];
 
@@ -27,7 +29,7 @@ const SORTS: Record<SortKey, (a: CatalogItem, b: CatalogItem) => number> = {
 /**
  * The stays catalogue (/stays) filtered, sorted and paged in the browser: the page itself is static (all cards are
  * rendered once at build time, see src/app/[locale]/stays/page.tsx), so filters cost the server nothing.
- * The filters live in the URL (?village=&type=&max=&q=&sort=&page=&view=), as before.
+ * The filters live in the URL (?village=&type=&max=&q=&sort=&page=), as before; the lake map on top picks the village.
  */
 export function StayCatalog({ items, villages, types, villageNames, map, compact, children }: {
   items: CatalogItem[];
@@ -50,7 +52,6 @@ export function StayCatalog({ items, villages, types, villageNames, map, compact
   const village = sp.get("village") ?? "";
   const type = sp.get("type") ?? "";
   const max = Math.min(Number(sp.get("max")) || MAX_PRICE, MAX_PRICE);
-  const view = sp.get("view") === "map" ? "map" : "list";
   const urlQ = (sp.get("q") ?? "").trim().slice(0, 60);
   const [q, setQ] = useState(urlQ);
   useEffect(() => setQ(urlQ), [urlQ]);
@@ -85,67 +86,70 @@ export function StayCatalog({ items, villages, types, villageNames, map, compact
     if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const money = useMoney();
+  const [open, setOpen] = useState(false);
+  const active = [village, type, max < MAX_PRICE ? "max" : "", urlQ, sort].filter(Boolean).length;
+  const mapBox = useRef<HTMLDivElement>(null);
+  // mark the selected village on the lake map
+  useEffect(() => {
+    mapBox.current?.querySelectorAll<SVGGElement>("[data-v]").forEach((g) => g.classList.toggle("on", g.dataset.v === village));
+  }, [village]);
+
   return (
     <>
       {compact ? <p className="note">{t("stays.found", { count: shown.length })}</p> : <div className="sec-head">
         <div><h1 style={{ fontSize: "clamp(22px,3vw,34px)" }}>{t("stays.title")}</h1><p>{t("stays.found", { count: shown.length })}</p></div>
-        <div className="tabs">
-          <a href="#" className={view === "list" ? "on" : undefined} onClick={(e) => { e.preventDefault(); set({ view: null, page: sp.get("page") }); }}>{t("stays.list")}</a>
-          <a href="#" className={view === "map" ? "on" : undefined} onClick={(e) => { e.preventDefault(); set({ view: "map", page: sp.get("page") }); }}>{t("stays.map")}</a>
-        </div>
       </div>}
-      <div className="cat">
-        <form className="filters" onSubmit={(e) => { e.preventDefault(); set({ q: q.trim() || null }); }}>
-          <div>
-            <h4>{t("stays.sortBy")}</h4>
-            <select value={sort} onChange={(e) => set({ sort: e.target.value || null })}>
-              <option value="">{t("stays.sort.recommended")}</option>
-              {SORT_KEYS.map((k) => <option key={k} value={k}>{t(`stays.sort.${k}`)}</option>)}
-            </select>
-          </div>
-          <div>
-            <h4>{t("stays.searchName")}</h4>
+      {map && <div className="cat-map" ref={mapBox}>{map}</div>}
+      <form className={`fbar${open ? " open" : ""}`} onSubmit={(e) => { e.preventDefault(); set({ q: q.trim() || null }); }}>
+        <button type="button" className="fbar-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {t("stays.filters")}{active ? <span>{active}</span> : null}
+        </button>
+        <div className="fbar-fields">
+          <label className="fb-q">{t("stays.searchName")}
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} onBlur={() => q.trim() !== urlQ && set({ q: q.trim() || null })}
-              placeholder={t("stays.searchPh")} className="f-search" />
-          </div>
-          {villages.length > 1 && <div>
-            <h4>{t("stays.village")}</h4>
+              placeholder={t("stays.searchPh")} />
+          </label>
+          {villages.length > 1 && <label>{t("stays.village")}
             <select value={village} onChange={(e) => set({ village: e.target.value || null })}>
               <option value="">{t("home.anywhere")}</option>
               {villages.map((v) => <option key={v.slug} value={v.slug}>{v.name}</option>)}
             </select>
-          </div>}
-          {types.length > 1 && <div>
-            <h4>{t("stays.type")}</h4>
-            <div className="chips">
-              <label className="chip"><input type="radio" name="type" checked={!type} onChange={() => set({ type: null })} />{t("home.anyType")}</label>
-              {types.map((x) => (
-                <label key={x.key} className="chip"><input type="radio" name="type" checked={type === x.key} onChange={() => set({ type: x.key })} />{x.label}</label>
-              ))}
-            </div>
-          </div>}
-          <div>
-            <h4>{t("stays.priceUpTo")}: {max >= MAX_PRICE ? "∞" : <Money som={max} />}</h4>
-            <input type="range" min={500} max={MAX_PRICE} step={500} value={max} aria-label={t("stays.priceUpTo")}
-              onChange={(e) => set({ max: Number(e.target.value) >= MAX_PRICE ? null : e.target.value })} />
-          </div>
-          <a className="btn ghost sm" href={pathname} onClick={(e) => { e.preventDefault(); setQ(""); router.replace(pathname, { scroll: false }); }}>{t("stays.reset")}</a>
-        </form>
-        <div style={{ minWidth: 0 }}>
-          {view === "map" && <div className="mapbox" style={{ marginBottom: 20 }}>{map}</div>}
-          {!shown.length && <div className="empty">{t("stays.empty")}</div>}
-          <div className="grid cat-grid" ref={grid}>{children}</div>
-          {pages > 1 && (
-            <nav className="pager" aria-label="pagination">
-              {Array.from({ length: pages }, (_, i) => i + 1).map((n) =>
-                n === page ? <span key={n} aria-current="page">{n}</span> : (
-                  <a key={n} href={`?page=${n}`} aria-label={t("pager.page", { n })}
-                    onClick={(e) => { e.preventDefault(); set({ page: n === 1 ? null : String(n) }, true); }}>{n}</a>
-                ),
-              )}
-            </nav>
-          )}
+          </label>}
+          {types.length > 1 && <label>{t("stays.type")}
+            <select value={type} onChange={(e) => set({ type: e.target.value || null })}>
+              <option value="">{t("home.anyType")}</option>
+              {types.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
+            </select>
+          </label>}
+          <label>{t("stays.priceUpTo")}
+            <select value={max >= MAX_PRICE ? "" : String(max)} onChange={(e) => set({ max: e.target.value || null })}>
+              <option value="">{t("stays.anyPrice")}</option>
+              {[...new Set([...PRICE_STEPS, ...(max < MAX_PRICE ? [max] : [])])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{money(n)}</option>)}
+            </select>
+          </label>
+          <label>{t("stays.sortBy")}
+            <select value={sort} onChange={(e) => set({ sort: e.target.value || null })}>
+              <option value="">{t("stays.sort.recommended")}</option>
+              {SORT_KEYS.map((k) => <option key={k} value={k}>{t(`stays.sort.${k}`)}</option>)}
+            </select>
+          </label>
+          {active > 0 && <a className="fb-reset" href={pathname} onClick={(e) => { e.preventDefault(); setQ(""); router.replace(pathname, { scroll: false }); }}>{t("stays.reset")}</a>}
         </div>
+      </form>
+      <div style={{ minWidth: 0 }}>
+        {!shown.length && <div className="empty">{t("stays.empty")}</div>}
+        <div className="grid cat-grid" ref={grid}>{children}</div>
+        {pages > 1 && (
+          <nav className="pager" aria-label="pagination">
+            {Array.from({ length: pages }, (_, i) => i + 1).map((n) =>
+              n === page ? <span key={n} aria-current="page">{n}</span> : (
+                <a key={n} href={`?page=${n}`} aria-label={t("pager.page", { n })}
+                  onClick={(e) => { e.preventDefault(); set({ page: n === 1 ? null : String(n) }, true); }}>{n}</a>
+              ),
+            )}
+          </nav>
+        )}
       </div>
     </>
   );

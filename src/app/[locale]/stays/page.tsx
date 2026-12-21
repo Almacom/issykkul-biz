@@ -47,7 +47,7 @@ export default async function StaysPage({ params }: { params: Promise<{ locale: 
       <div className="wrap">
         <Suspense fallback={plain}>
           <StayCatalog items={items} villages={withStays} types={types} villageNames={villageNames}
-            map={<LakeMap stays={stays} villages={villages} locale={locale} highlight={null} />}>
+            map={<LakeMap stays={stays} villages={villages} locale={locale} scroll={false} />}>
             {cards}
           </StayCatalog>
         </Suspense>
