@@ -3,12 +3,13 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { PricingPlans } from "@/components/PricingPlans";
 import { Link } from "@/i18n/navigation";
+import { pageAlternates } from "@/lib/i18n-content";
 import { driverFreeLabel, driverFreeNow } from "@/lib/data";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "pricing" });
-  return { title: t("title"), description: t("lead") };
+  return { title: t("title"), description: t("lead"), alternates: pageAlternates(locale, "/pricing") };
 }
 
 export default async function PricingPage({ params }: { params: Promise<{ locale: Locale }> }) {

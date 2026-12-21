@@ -9,7 +9,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
-import { contentMeta } from "@/lib/i18n-content";
+import { contentMeta, pageAlternates } from "@/lib/i18n-content";
 import {
   byPromotion, getArticle, getArticleIndex, getReviews, getStayIndex, getTestimonials, getVillages, STAY_TYPES, withImageBase, villageName, type Article, type ArticleSummary, type Review, type StaySummary,
 } from "@/lib/content";
@@ -56,7 +56,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
     const total = (await getStayIndex()).reduce((n, s) => n + (s.reviewCount || 0), 0);
     return { title: `${(base?.seoTitle ?? "Отзывы").replace(/\d+ реальных отзывов/, `${total} реальных отзывов`)} — ${t("page", { n: rp[1] })}`, alternates: { canonical: p }, robots: ru ? undefined : { index: false, follow: true } };
   }
-  if (!a && p === "/guide") return { title: t("title"), description: t("lead") };
+  if (!a && p === "/guide") return { title: t("title"), description: t("lead"), alternates: pageAlternates(locale, "/guide") };
   if (!a && SECTIONS.includes(p.slice(1))) return { title: t(`sections.${p.slice(1)}`), alternates: { canonical: p }, robots: ru ? undefined : { index: false, follow: true } };
   if (!a) return {};
   if (LANDINGS[p.slice(1)]?.ownText) {

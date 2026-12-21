@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
+import { pageAlternates } from "@/lib/i18n-content";
 import { STAY_TYPES, byPromotion, getStayIndex, getVillages } from "@/lib/content";
 import { LakeMap } from "@/components/LakeMap";
 import { StayCard } from "@/components/StayCard";
@@ -11,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "stays" });
   // filtered views (?village=… etc.) are the same static page, canonical to the catalogue
-  return { title: t("title"), alternates: { canonical: locale === "ru" ? "/stays" : `/${locale}/stays` } };
+  return { title: t("title"), alternates: pageAlternates(locale, "/stays") };
 }
 
 /**

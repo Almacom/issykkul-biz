@@ -66,6 +66,11 @@ export const INDEX_FIELDS = ["h1", "seoTitle", "seoDescription", "excerpt"];
 
 const localePath = (locale: Locale, path: string) => (locale === "ru" ? path : `/${locale}${path === "/" ? "" : path}`);
 
+/** Self canonical + hreflang to all three languages, for pages whose UI is fully translated (home, catalogue, pricing…). */
+export function pageAlternates(locale: Locale, path: string) {
+  return { canonical: localePath(locale, path), languages: { ru: path, en: localePath("en", path), ky: localePath("ky", path), "x-default": path } };
+}
+
 /**
  * canonical / hreflang / robots for a migrated page. Russian is always indexed; EN and KY are indexed
  * once translated (otherwise they show Russian text: noindex, canonical to the Russian page).

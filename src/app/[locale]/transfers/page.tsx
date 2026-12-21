@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
+import { pageAlternates } from "@/lib/i18n-content";
 import { Link } from "@/i18n/navigation";
 import { driverFreeLabel, driverFreeNow } from "@/lib/data";
 import { getArticleIndex } from "@/lib/content";
@@ -14,7 +15,7 @@ import { TransferTestimonials } from "@/components/TransferTestimonials";
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "tr" });
-  return { title: t("metaTitle"), description: t("metaDescription"), alternates: { canonical: "/transfers" } };
+  return { title: t("metaTitle"), description: t("metaDescription"), alternates: pageAlternates(locale, "/transfers") };
 }
 
 export default async function TransfersPage({ params }: { params: Promise<{ locale: Locale }> }) {
