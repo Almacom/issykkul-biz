@@ -99,7 +99,13 @@
     },
     "vrowCount": "{n, plural, one {# place} other {# places}}",
     "railPrev": "Previous",
-    "railNext": "Next"
+    "railNext": "Next",
+    "trPro1t": "Several prices to choose from",
+    "trPro1": "Drivers send their price for the whole car.",
+    "trPro2t": "No prepayment",
+    "trPro2": "Pay the driver on the spot when you arrive.",
+    "trPro3t": "Rated drivers",
+    "trPro3": "Ratings and reviews from travellers for every driver."
   },
   "stays": {
     "title": "Stays on Issyk-Kul",
@@ -124,7 +130,11 @@
       "newest": "Newest"
     },
     "filters": "Filters",
-    "anyPrice": "Any"
+    "anyPrice": "Any",
+    "showMap": "Map",
+    "showList": "List",
+    "mapVillage": "{name}: {n} — show stays in this village",
+    "mapZoom": "{n} places nearby — zoom in"
   },
   "stay": {
     "perNight": "per night",

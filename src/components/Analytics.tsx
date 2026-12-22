@@ -42,7 +42,7 @@ export function Analytics() {
 
   return (
     <>
-      <Script id="metrika-init" strategy="afterInteractive">{`
+      <Script id="metrika-init" strategy="lazyOnload">{`
         (function(){
           if (${LOCAL.toString()}.test(location.hostname)) return;
           (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
@@ -56,8 +56,8 @@ export function Analytics() {
         })();
       `}</Script>
       {GA_ID && <>
-        <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
-        <Script id="gtag-init" strategy="afterInteractive">{`
+        <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="lazyOnload" />
+        <Script id="gtag-init" strategy="lazyOnload">{`
           if (!${LOCAL.toString()}.test(location.hostname)) {
             window.dataLayer = window.dataLayer || [];
             window.gtag = function(){ dataLayer.push(arguments); };

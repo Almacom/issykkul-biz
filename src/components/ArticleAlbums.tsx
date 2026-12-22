@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { img } from "@/lib/content";
+import { thumbSrcSet } from "@/lib/thumbs";
 import { GalleryViewer, type PhotoGroup } from "./GalleryViewer";
 
 /** Photo albums migrated from the old site's text pages (villages, excursions, beaches). */
@@ -16,7 +17,8 @@ export async function ArticleAlbums({ albums, name }: { albums: { title: string;
           {first.map((u, i) => (
             <button type="button" key={u} data-i={i} aria-label={`${name} ${i + 1}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={u} alt={`${name} — ${i + 1}`} loading="lazy" decoding="async" />
+              <img src={thumbSrcSet(u)?.split(" ")[0] ?? u} alt={`${name} — ${i + 1}`}
+                loading={i < 2 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : undefined} decoding="async" />
             </button>
           ))}
         </div>

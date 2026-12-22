@@ -4,6 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { matches } from "@/lib/search";
 import { useMoney } from "./Currency";
+import { StaysMap, type MapStay, type MapVillage } from "./StaysMap";
 
 /** What the browser needs to filter and sort one card (the card itself is rendered on the server). */
 export interface CatalogItem {
@@ -37,7 +38,8 @@ export function StayCatalog({ items, villages, types, villageNames, map, compact
   types: { key: string; label: string }[];
   /** village slug → its names in all languages (for the name search) */
   villageNames: Record<string, string[]>;
-  map?: React.ReactNode;
+  /** /stays: the real map next to the list (stays with their points, village centres, locale prefix for links) */
+  map?: { stays: MapStay[]; villages: MapVillage[]; hrefBase: string };
   /** category landings (/oteli, /tseny…): the page has its own H1 and no map, show only the count */
   compact?: boolean;
   children: React.ReactNode;
@@ -89,18 +91,30 @@ export function StayCatalog({ items, villages, types, villageNames, map, compact
   const money = useMoney();
   const [open, setOpen] = useState(false);
   const active = [village, type, max < MAX_PRICE ? "max" : "", urlQ, sort].filter(Boolean).length;
-  const mapBox = useRef<HTMLDivElement>(null);
-  // mark the selected village on the lake map
+  // the map shows what the filters leave (all pages), the card under the mouse lights its pin
+  const mapStays = useMemo(() => {
+    if (!map) return [];
+    const on = new Set(shown.map((s) => s.slug));
+    return map.stays.filter((s) => on.has(s.slug));
+  }, [map, shown]);
+  const [hover, setHover] = useState<string | null>(null);
+  /** phones: the map opens full screen from the floating button */
+  const [mapOpen, setMapOpen] = useState(false);
+  /** the map sits next to the list from 901 px; narrower, it loads only when opened */
+  const [wide, setWide] = useState(true);
   useEffect(() => {
-    mapBox.current?.querySelectorAll<SVGGElement>("[data-v]").forEach((g) => g.classList.toggle("on", g.dataset.v === village));
-  }, [village]);
+    const q = window.matchMedia("(min-width: 901px)");
+    const f = () => setWide(q.matches);
+    f();
+    q.addEventListener("change", f);
+    return () => q.removeEventListener("change", f);
+  }, []);
 
   return (
     <>
       {compact ? <p className="note">{t("stays.found", { count: shown.length })}</p> : <div className="sec-head">
         <div><h1 style={{ fontSize: "clamp(22px,3vw,34px)" }}>{t("stays.title")}</h1><p>{t("stays.found", { count: shown.length })}</p></div>
       </div>}
-      {map && <div className="cat-map" ref={mapBox}>{map}</div>}
       <form className={`fbar${open ? " open" : ""}`} onSubmit={(e) => { e.preventDefault(); set({ q: q.trim() || null }); }}>
         <button type="button" className="fbar-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
           {t("stays.filters")}{active ? <span>{active}</span> : null}
@@ -137,9 +151,12 @@ export function StayCatalog({ items, villages, types, villageNames, map, compact
           {active > 0 && <a className="fb-reset" href={pathname} onClick={(e) => { e.preventDefault(); setQ(""); router.replace(pathname, { scroll: false }); }}>{t("stays.reset")}</a>}
         </div>
       </form>
+      <div className={map ? "cat-split" : undefined}>
       <div style={{ minWidth: 0 }}>
         {!shown.length && <div className="empty">{t("stays.empty")}</div>}
-        <div className="grid cat-grid" ref={grid}>{children}</div>
+        <div className="grid cat-grid" ref={grid}
+          onMouseOver={map ? (e) => setHover((e.target as HTMLElement).closest<HTMLElement>("[data-slug]")?.dataset.slug ?? null) : undefined}
+          onMouseLeave={map ? () => setHover(null) : undefined}>{children}</div>
         {pages > 1 && (
           <nav className="pager" aria-label="pagination">
             {Array.from({ length: pages }, (_, i) => i + 1).map((n) =>
@@ -151,6 +168,18 @@ export function StayCatalog({ items, villages, types, villageNames, map, compact
           </nav>
         )}
       </div>
+      {map && (
+        <aside className={`cat-mapbox${mapOpen ? " open" : ""}`}>
+          <StaysMap stays={mapStays} villages={map.villages} village={village} hover={hover} hrefBase={map.hrefBase} active={wide || mapOpen}
+            onVillage={(v) => { set({ village: v }); }} />
+        </aside>
+      )}
+      </div>
+      {map && (
+        <button type="button" className="map-toggle" onClick={() => { setMapOpen(!mapOpen); window.scrollTo({ top: 0 }); }}>
+          {mapOpen ? t("stays.showList") : t("stays.showMap")}
+        </button>
+      )}
     </>
   );
 }

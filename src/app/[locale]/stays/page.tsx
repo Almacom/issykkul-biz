@@ -3,8 +3,10 @@ import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { pageAlternates } from "@/lib/i18n-content";
-import { STAY_TYPES, byPromotion, getStayIndex, getVillages } from "@/lib/content";
-import { LakeMap } from "@/components/LakeMap";
+import { STAY_TYPES, byPromotion, getStayIndex, getVillages, img } from "@/lib/content";
+import { VILLAGE_LATLNG, parseGeo } from "@/lib/geo";
+import { thumbSrcSet } from "@/lib/thumbs";
+import type { MapStay, MapVillage } from "@/components/StaysMap";
 import { StayCard } from "@/components/StayCard";
 import { PAGE_SIZE, StayCatalog, type CatalogItem } from "@/components/StayCatalog";
 
@@ -32,9 +34,17 @@ export default async function StaysPage({ params }: { params: Promise<{ locale: 
   }));
   const withStays = villages.filter((v) => all.some((s) => s.village === v.slug)).map((v) => ({ slug: v.slug, name: v.name[locale] }));
   const villageNames = Object.fromEntries(villages.map((v) => [v.slug, Object.values(v.name)]));
+  // the map next to the list: exact points from the listing editor, the others at their village; small photos for the pin cards
+  const mapStays: MapStay[] = stays.map((s) => {
+    const url = img(s.photo);
+    const small = thumbSrcSet(url)?.split(" ")[0];
+    return { slug: s.slug, name: s.name, village: s.village, price: s.priceFrom, rating: s.rating, reviews: s.reviewCount,
+      point: parseGeo(s.geo), photo: small ?? url };
+  });
+  const mapVillages: MapVillage[] = villages.filter((v) => VILLAGE_LATLNG[v.slug]).map((v) => ({ slug: v.slug, name: v.name[locale], point: VILLAGE_LATLNG[v.slug] }));
   const types = STAY_TYPES.map((k) => ({ key: k, label: t(`types.${k}`) }));
   // every card, the first page visible until the browser takes over
-  const cards = stays.map((s, i) => <div key={s.slug} data-slug={s.slug} hidden={i >= PAGE_SIZE}><StayCard stay={s} villages={villages} /></div>);
+  const cards = stays.map((s, i) => <div key={s.slug} data-slug={s.slug} hidden={i >= PAGE_SIZE}><StayCard stay={s} villages={villages} eager={i === 0} /></div>);
   const plain = (
     <>
       <div className="sec-head"><div><h1 style={{ fontSize: "clamp(22px,3vw,34px)" }}>{t("stays.title")}</h1><p>{t("stays.found", { count: stays.length })}</p></div></div>
@@ -47,7 +57,7 @@ export default async function StaysPage({ params }: { params: Promise<{ locale: 
       <div className="wrap">
         <Suspense fallback={plain}>
           <StayCatalog items={items} villages={withStays} types={types} villageNames={villageNames}
-            map={<LakeMap stays={stays} villages={villages} locale={locale} scroll={false} />}>
+            map={{ stays: mapStays, villages: mapVillages, hrefBase: locale === "ru" ? "" : `/${locale}` }}>
             {cards}
           </StayCatalog>
         </Suspense>

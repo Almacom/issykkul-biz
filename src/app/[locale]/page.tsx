@@ -112,8 +112,8 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
       <section className="hero">
         {/* Lake Issyk-Kul near Cholpon-Ata, photo by Bgag, CC0 (Wikimedia Commons). Stored in R2 under site/. */}
         <picture className="scene">
-          <source type="image/webp" srcSet={`${IMAGE_BASE}/site/hero-1000.webp 1000w, ${IMAGE_BASE}/site/hero-1920.webp 1920w`} sizes="100vw" />
-          <img src={`${IMAGE_BASE}/site/hero-1920.jpg`} srcSet={`${IMAGE_BASE}/site/hero-1000.jpg 1000w, ${IMAGE_BASE}/site/hero-1920.jpg 1920w`} sizes="100vw" alt={t("home.eyebrow")} fetchPriority="high" />
+          <source type="image/webp" srcSet={`${IMAGE_BASE}/site/hero-1000.webp 1000w, ${IMAGE_BASE}/site/hero-1280.webp 1280w, ${IMAGE_BASE}/site/hero-1920.webp 1920w`} sizes="100vw" />
+          <img src={`${IMAGE_BASE}/site/hero-1920.jpg`} srcSet={`${IMAGE_BASE}/site/hero-1000.jpg 1000w, ${IMAGE_BASE}/site/hero-1280.jpg 1280w, ${IMAGE_BASE}/site/hero-1920.jpg 1920w`} sizes="100vw" alt={t("home.eyebrow")} fetchPriority="high" />
         </picture>
         <div className="shade" />
         <div className="wrap">
@@ -155,22 +155,32 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
 
       <section className="block sec-tight">
         <div className="wrap">
-          <div className="routes">
-            <div className="routes-head">
+          <div className="trp">
+            <div className="trp-top">
               <h2>{t("home.trTitle")}</h2>
+              <ul className="trp-pros">
+                {[1, 2, 3].map((i) => (
+                  <li key={i}>
+                    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    <div><b>{t(`home.trPro${i}t`)}</b><span>{t(`home.trPro${i}`)}</span></div>
+                  </li>
+                ))}
+              </ul>
+              <ul className="trp-routes">
+                {routes.map((r) => (
+                  <li key={r.slug}>
+                    <Link href={`/transfers/${r.slug}`}>
+                      <b>{placeLabel(r.from, locale)} — {placeLabel(r.to, locale)}</b>
+                      <span>{t("home.routeMeta", { km: r.km, h: r.hours })}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="trp-cta">
               <p>{t("home.trLead")}</p>
               <Link className="btn" href="/transfers#request">{t("home.trButton")}</Link>
             </div>
-            <ul className="routes-list">
-              {routes.map((r) => (
-                <li key={r.slug}>
-                  <Link href={`/transfers/${r.slug}`}>
-                    <b>{placeLabel(r.from, locale)} — {placeLabel(r.to, locale)}</b>
-                    <span>{t("home.routeMeta", { km: r.km, h: r.hours })}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
           </div>
         </div>
       </section>
