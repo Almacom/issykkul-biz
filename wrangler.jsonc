@@ -11,5 +11,7 @@
   "services": [
     { "binding": "WORKER_SELF_REFERENCE", "service": "issykkul-biz" }
   ],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Pull requests get a Cloudflare preview (`wrangler preview`), which needs this block; production deploys ignore it.
+  "previews": {}
 }
