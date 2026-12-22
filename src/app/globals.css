@@ -213,6 +213,9 @@ input[type=range]{width:100%;accent-color:var(--lake)}
 .prose h3{font-size:18px;margin:24px 0 8px}
 .prose p{margin:0 0 14px}
 .prose img{max-width:100%;height:auto;border-radius:12px;margin:8px 0}
+/* Photo credit right under a picture: <p><img></p><p><i>Фото: …</i></p> */
+.prose p:has(>img:only-child)+p:has(>i:only-child){font-size:13px;line-height:1.4;color:var(--muted);margin-top:-6px}
+.prose p:has(>img:only-child)+p:has(>i:only-child) a{color:inherit}
 /* single article photos uploaded for new guide pages: always the full column width */
 .prose p > a:only-child > img[src*="/guide/"]:not(.img-left):not(.img-right){display:block;width:100%;height:auto}
 .prose img.img-side{float:left;max-width:min(40%,280px);margin:4px 20px 8px 0}
@@ -1088,6 +1091,26 @@ a:focus-visible .lm-pin circle{stroke:var(--lake);stroke-width:5}
 .how h3{font-size:18px;margin:0 0 6px}
 .how p{margin:0;color:var(--muted);font-size:15px}
 @media (max-width:760px){.how{grid-template-columns:1fr;gap:20px}}
+/* Home: Airbnb-style rows of stays per village (Бостери, Чолпон-Ата, Каракол). */
+.vrows{display:grid;gap:40px}
+.vrow-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;text-decoration:none;color:var(--ink);margin-bottom:16px;width:fit-content}
+.vrow-head h2{font-size:clamp(20px,2.4vw,26px);margin:0}
+.vrow-go{display:grid;place-content:center;width:32px;height:32px;border-radius:50%;background:#F1F3F5;transition:background .2s}
+.vrow-head:hover .vrow-go{background:var(--lake-soft);color:var(--lake)}
+.vrow-count{color:var(--muted);font-size:14px;font-weight:600}
+.rail{position:relative}
+.rail-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 4*16px)/4.6);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 10px}
+.rail-track::-webkit-scrollbar{display:none}
+.rail-track>.card{scroll-snap-align:start}
+.rail-track>.card:hover{transform:none}
+.rail-track .card .row{flex-wrap:wrap;gap:2px 10px}
+.rail-track .card .price,.rail-track .card .rating{white-space:nowrap}
+.rail-btn{position:absolute;top:30%;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);display:grid;place-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(17,20,23,.14)}
+.rail-btn.prev{left:-18px}.rail-btn.next{right:-18px}
+.rail-btn:hover{color:var(--lake)}
+.badge.pick{background:rgba(255,255,255,.95);color:var(--ink);box-shadow:0 1px 4px rgba(17,20,23,.18)}
+@media (max-width:1000px){.rail-track{grid-auto-columns:calc((100% - 2*16px)/2.4)}}
+@media (max-width:760px){.rail-btn,.vrow-go{display:none}.vrow-head{gap:2px 10px}.rail-track{grid-auto-columns:72%;gap:12px}.vrows{gap:32px}}
 /* Home: recent five-star reviews on a soft lake panel (adds colour and trust between the plain sections). */
 .hrev{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:36px;background:var(--lake-soft);border-radius:24px;padding:40px}
 .hrev-head h2{font-size:clamp(22px,3vw,34px);margin:0 0 18px}

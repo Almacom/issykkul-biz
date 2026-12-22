@@ -8,6 +8,7 @@ import { LakeMap, villageCounts } from "@/components/LakeMap";
 import { HeroSearch } from "@/components/HeroSearch";
 import { TRANSFER_ROUTES, placeLabel } from "@/lib/transfers";
 import { StayCard } from "@/components/StayCard";
+import { Rail } from "@/components/Rail";
 import { LANDINGS } from "@/lib/landings";
 import { Photo } from "@/components/Photo";
 
@@ -39,6 +40,9 @@ const HOME_ROUTES = ["aeroport-manas-issyk-kul", "bishkek-cholpon-ata", "bishkek
  * Three recent five-star reviews for the home page: from the most reviewed stays, one per stay and village,
  * text long enough to say something but short enough for a card. Picked at build time.
  */
+/** Villages with their own row of stays on the home page (titles in home.vrow.<slug>). */
+const HOME_VILLAGES = ["bosteri", "cholpon-ata", "karakol"];
+
 async function homeReviews(stays: StaySummary[]): Promise<(Review & { stay: StaySummary })[]> {
   const pool = [...stays].filter((s) => s.reviewCount >= 10).sort((a, b) => b.reviewCount - a.reviewCount).slice(0, 30);
   const lists = await Promise.all(pool.map(async (s) => (await getReviews(s.slug))
@@ -75,6 +79,13 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
   // Recently added: newest old-site ids first (DB created_at once owners add listings), not repeating the popular block.
   const topSlugs = new Set(top.map((s) => s.slug));
   const newest = [...stays].filter((s) => !topSlugs.has(s.slug)).sort((a, b) => (b.addedAt ?? "").localeCompare(a.addedAt ?? "") || (b.oldId ?? 0) - (a.oldId ?? 0)).slice(0, 8);
+  // Airbnb-style rows for the three main places: the village's best stays (Premium first, then reviews), not repeating «Popular».
+  const villageRows = HOME_VILLAGES.map((slug) => ({
+    slug,
+    name: villages.find((v) => v.slug === slug)?.name[locale] ?? slug,
+    count: stays.filter((s) => s.village === slug).length,
+    list: sorted.filter((s) => s.village === slug && !s.closedUntil && !topSlugs.has(s.slug)).slice(0, 10),
+  })).filter((r) => r.list.length >= 4);
   // Categories: count per type, photo = cover of the most reviewed listing of that type, link = category landing.
   const categories = STAY_TYPES.map((type) => {
     const list = stays.filter((s) => s.type === type);
@@ -163,6 +174,25 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
           </div>
         </div>
       </section>
+
+      {villageRows.length > 0 && (
+        <section className="block sec-tight">
+          <div className="wrap vrows">
+            {villageRows.map((r) => (
+              <div key={r.slug} className="vrow">
+                <Link className="vrow-head" href={`/stays?village=${r.slug}`}>
+                  <h2>{t(`home.vrow.${r.slug}`)}</h2>
+                  <span className="vrow-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+                  <span className="vrow-count">{t("home.vrowCount", { n: r.count })}</span>
+                </Link>
+                <Rail prev={t("home.railPrev")} next={t("home.railNext")}>
+                  {r.list.map((s) => <StayCard key={s.slug} stay={s} villages={villages} pick />)}
+                </Rail>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="block sec-tight">
         <div className="wrap">

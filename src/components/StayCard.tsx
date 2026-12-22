@@ -5,7 +5,10 @@ import { villageName, type StaySummary, type Village } from "@/lib/content";
 import { FromPrice } from "./Currency";
 import { Photo } from "./Photo";
 
-export async function StayCard({ stay, villages }: { stay: StaySummary; villages: Village[] }) {
+/** «Выбор гостей»: well reviewed by many guests (shown in the home village rows). */
+export const isGuestPick = (s: StaySummary) => (s.rating ?? 0) >= 4.8 && s.reviewCount >= 10;
+
+export async function StayCard({ stay, villages, pick }: { stay: StaySummary; villages: Village[]; pick?: boolean }) {
   const t = await getTranslations();
   const locale = (await getLocale()) as Locale;
   return (
@@ -14,7 +17,8 @@ export async function StayCard({ stay, villages }: { stay: StaySummary; villages
         <Photo src={stay.photo} alt={stay.name} seed={stay.name.length} />
         {stay.closedUntil
           ? <span className="badge closed">{t("stay.closedBadge")}</span>
-          : stay.plan === "premium" && <span className="badge">{t("stay.premium")}</span>}
+          : stay.plan === "premium" ? <span className="badge">{t("stay.premium")}</span>
+          : pick && isGuestPick(stay) ? <span className="badge pick">{t("stay.guestPick")}</span> : null}
       </div>
       <div className="body">
         <div className="meta">{t(`types.${stay.type}`)} · {villageName(villages, stay.village, locale)}</div>

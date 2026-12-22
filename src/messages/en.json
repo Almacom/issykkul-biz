@@ -91,7 +91,15 @@
     "revTitle": "What travellers say",
     "revScore": "average rating from {count} guest reviews",
     "revAll": "All reviews",
-    "revStars": "5 out of 5"
+    "revStars": "5 out of 5",
+    "vrow": {
+      "bosteri": "Bosteri: stays by the beach",
+      "cholpon-ata": "Cholpon-Ata: the resort capital",
+      "karakol": "Karakol: guest houses by the mountains"
+    },
+    "vrowCount": "{n, plural, one {# place} other {# places}}",
+    "railPrev": "Previous",
+    "railNext": "Next"
   },
   "stays": {
     "title": "Stays on Issyk-Kul",
@@ -194,7 +202,8 @@
     },
     "closedBadge": "Temporarily closed",
     "closedTitle": "Not taking guests until {date}",
-    "closedText": "The hosts are taking a break. See other places nearby and message their hosts directly."
+    "closedText": "The hosts are taking a break. See other places nearby and message their hosts directly.",
+    "guestPick": "Guest favourite"
   },
   "transfers": {
     "title": "Transfers around Issyk-Kul",
