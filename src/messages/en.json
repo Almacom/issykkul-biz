@@ -87,7 +87,11 @@
     "trTitle": "Transfers to Issyk-Kul and around the lake",
     "trLead": "Send one request — drivers reply with a price for the whole car. You choose and pay the driver on the spot.",
     "trButton": "Request a transfer",
-    "routeMeta": "{km} km, {h} h on the road"
+    "routeMeta": "{km} km, {h} h on the road",
+    "revTitle": "What travellers say",
+    "revScore": "average rating from {count} guest reviews",
+    "revAll": "All reviews",
+    "revStars": "5 out of 5"
   },
   "stays": {
     "title": "Stays on Issyk-Kul",

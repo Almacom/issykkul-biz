@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { pageAlternates } from "@/lib/i18n-content";
-import { IMAGE_BASE, STAY_TYPES, byPromotion, getArticleIndex, getStayIndex, getVillages } from "@/lib/content";
+import { IMAGE_BASE, STAY_TYPES, byPromotion, getArticleIndex, getReviews, getStayIndex, getVillages, type Review, type StaySummary } from "@/lib/content";
 import { LakeMap, villageCounts } from "@/components/LakeMap";
 import { HeroSearch } from "@/components/HeroSearch";
 import { TRANSFER_ROUTES, placeLabel } from "@/lib/transfers";
@@ -35,6 +35,28 @@ const CATEGORY_PHOTOS: Record<string, string> = {
 /** Popular transfer routes shown on the home page. */
 const HOME_ROUTES = ["aeroport-manas-issyk-kul", "bishkek-cholpon-ata", "bishkek-karakol", "aeroport-manas-karakol", "almaty-karakol", "bishkek-bosteri"];
 
+/**
+ * Three recent five-star reviews for the home page: from the most reviewed stays, one per stay and village,
+ * text long enough to say something but short enough for a card. Picked at build time.
+ */
+async function homeReviews(stays: StaySummary[]): Promise<(Review & { stay: StaySummary })[]> {
+  const pool = [...stays].filter((s) => s.reviewCount >= 10).sort((a, b) => b.reviewCount - a.reviewCount).slice(0, 30);
+  const lists = await Promise.all(pool.map(async (s) => (await getReviews(s.slug))
+    .filter((r) => r.rating >= 5 && r.text.length >= 160 && r.text.length <= 420 && r.author)
+    .map((r) => ({ ...r, stay: s }))));
+  const best = lists.map((l) => l.sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0]).filter((r) => r !== undefined)
+    .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const out: (Review & { stay: StaySummary })[] = [];
+  const villagesUsed = new Set<string | null>();
+  for (const r of best) {
+    if (villagesUsed.has(r.stay.village)) continue;
+    villagesUsed.add(r.stay.village);
+    out.push(r);
+    if (out.length === 3) break;
+  }
+  return out;
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const { locale } = await params;
   return { alternates: pageAlternates(locale, "/") };
@@ -60,6 +82,11 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
     return { type, count: list.length, photo: CATEGORY_PHOTOS[type] ?? best?.photo ?? null, href: TYPE_LANDING[type] ? `/${TYPE_LANDING[type]}` : `/stays?type=${type}` };
   }).filter((c) => c.count > 0).sort((a, b) => b.count - a.count);
   const reviewsTotal = stays.reduce((n, s) => n + (s.reviewCount || 0), 0);
+  // Average rating over all reviews (weighted by each stay's count); the reviews block is Russian text, so not on /en.
+  const rated = stays.filter((s) => s.rating && s.reviewCount);
+  const ratedCount = rated.reduce((n, s) => n + s.reviewCount, 0);
+  const avgRating = ratedCount ? rated.reduce((n, s) => n + (s.rating ?? 0) * s.reviewCount, 0) / ratedCount : 0;
+  const quotes = locale === "en" ? [] : await homeReviews(stays);
   const withStays = villages.filter((v) => stays.some((s) => s.village === v.slug));
   const guides = articles.filter((a) => a.section === "guide/sela" || a.section === "guide/ekskursii").slice(0, 6);
 
@@ -147,6 +174,39 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
           </ol>
         </div>
       </section>
+
+      {quotes.length === 3 && (
+        <section className="block sec-tight">
+          <div className="wrap">
+            <div className="hrev">
+              <div className="hrev-head">
+                <h2>{t("home.revTitle")}</h2>
+                <div className="hrev-score">
+                  <b>{avgRating.toLocaleString(locale === "ky" ? "ky-KG" : "ru-RU", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b>
+                  <span className="stars" aria-hidden="true">★★★★★</span>
+                </div>
+                <p>{t("home.revScore", { count: ratedCount.toLocaleString("ru-RU") })}</p>
+                <Link className="btn ghost sm" href="/otzyvy">{t("home.revAll")}</Link>
+              </div>
+              <div className="hrev-list">
+                {quotes.map((r) => (
+                  <figure key={r.id} className="hrev-card">
+                    <span className="stars" aria-label={t("home.revStars")}>★★★★★</span>
+                    <blockquote>{r.text}</blockquote>
+                    <figcaption>
+                      <span className="ava" aria-hidden="true">{r.author[0]}</span>
+                      <span>
+                        <span><b>{r.author}</b>{r.from ? <span className="note"> · {r.from}</span> : null}</span>
+                        <Link href={`/stays/${r.stay.slug}`}>{r.stay.name}{r.stay.village ? ` · ${villages.find((v) => v.slug === r.stay.village)?.name[locale] ?? ""}` : ""}</Link>
+                      </span>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {guides.length > 0 && (
         <section className="block sec-tight">

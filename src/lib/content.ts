@@ -10,6 +10,7 @@ import type { Locale } from "@/i18n/routing";
 import { sanitizeHtml } from "./sanitize";
 import { reviewFromDb } from "./review-photos";
 import brokenImages from "./broken-images.json";
+import betterCovers from "./better-covers.json";
 import { ARTICLE_FIELDS, INDEX_FIELDS, STAY_FIELDS, localize, translator } from "./i18n-content";
 import { effectivePlan, getDbListings, getDbReviews, getHiddenSlugs, getPageOverrides, getReviewOverrides, textToHtml, visibleContacts, type DbListing, type DbReview } from "./listings";
 
@@ -160,6 +161,10 @@ const closedUntil = (r: DbListing) => {
   return d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= new Date().toISOString().slice(0, 10) ? d : undefined;
 };
 
+/** Old-site obj-thumbs (270 px) look blurry on cards: a wider photo of the same stay (scripts/migrate/pick_covers.py). */
+const BETTER_COVERS = betterCovers as Record<string, string>;
+const withBetterCover = <T extends StaySummary>(s: T): T => (BETTER_COVERS[s.slug] ? { ...s, photo: BETTER_COVERS[s.slug] } : s);
+
 function applyDb<T extends StaySummary>(s: T, r: DbListing | undefined): T {
   if (!r) return s;
   return {
@@ -193,7 +198,7 @@ function summaryFromDb(r: DbListing): StaySummary {
 
 export const getStayIndex = async (): Promise<StaySummary[]> => {
   const [base, db, revs, hidden] = await Promise.all([readContent<StaySummary[]>("/content/stays/index.json"), getDbListings(), getDbReviews(), getHiddenSlugs()]);
-  const list = (base ?? []).filter((s) => !hidden.has(s.slug)).map((s) => applyDb(s, db.get(s.slug)))
+  const list = (base ?? []).filter((s) => !hidden.has(s.slug)).map(withBetterCover).map((s) => applyDb(s, db.get(s.slug)))
     .map((s) => (isBrokenImage(s.photo) ? { ...s, photo: null } : s));
   const known = new Set(list.map((s) => s.slug));
   for (const r of db.values()) if (r.kind === "stay" && !known.has(r.slug)) list.push(summaryFromDb(r));
