@@ -10,6 +10,8 @@ import type { Locale } from "@/i18n/routing";
 import { sanitizeHtml } from "./sanitize";
 import { reviewFromDb } from "./review-photos";
 import brokenImages from "./broken-images.json";
+import betterCovers from "./better-covers.json";
+import { thumbSrcSet } from "./thumbs";
 import { ARTICLE_FIELDS, INDEX_FIELDS, STAY_FIELDS, localize, translator } from "./i18n-content";
 import { effectivePlan, getDbListings, getDbReviews, getHiddenSlugs, getPageOverrides, getReviewOverrides, textToHtml, visibleContacts, type DbListing, type DbReview } from "./listings";
 
@@ -71,6 +73,8 @@ export interface StaySummary {
   addedAt?: string;
   /** Temporarily closed until this date ("YYYY-MM-DD", from data.closedUntil, only while in the future at build time). */
   closedUntil?: string;
+  /** Exact point "lat,lng" from the listing editor (data.geo), for the catalogue map. */
+  geo?: string | null;
 }
 
 export interface Room {
@@ -160,6 +164,10 @@ const closedUntil = (r: DbListing) => {
   return d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= new Date().toISOString().slice(0, 10) ? d : undefined;
 };
 
+/** Old-site obj-thumbs (270 px) look blurry on cards: a wider photo of the same stay (scripts/migrate/pick_covers.py). */
+const BETTER_COVERS = betterCovers as Record<string, string>;
+const withBetterCover = <T extends StaySummary>(s: T): T => (BETTER_COVERS[s.slug] ? { ...s, photo: BETTER_COVERS[s.slug] } : s);
+
 function applyDb<T extends StaySummary>(s: T, r: DbListing | undefined): T {
   if (!r) return s;
   return {
@@ -171,6 +179,7 @@ function applyDb<T extends StaySummary>(s: T, r: DbListing | undefined): T {
     priceFrom: r.data?.priceFrom ?? s.priceFrom,
     photo: r.data?.cover ?? r.data?.gallery?.[0] ?? s.photo,
     closedUntil: closedUntil(r),
+    geo: r.data?.geo || null,
   };
 }
 
@@ -188,12 +197,13 @@ function summaryFromDb(r: DbListing): StaySummary {
     photoCount: r.data?.gallery?.length ?? 0,
     addedAt: r.created_at,
     closedUntil: closedUntil(r),
+    geo: r.data?.geo || null,
   };
 }
 
 export const getStayIndex = async (): Promise<StaySummary[]> => {
   const [base, db, revs, hidden] = await Promise.all([readContent<StaySummary[]>("/content/stays/index.json"), getDbListings(), getDbReviews(), getHiddenSlugs()]);
-  const list = (base ?? []).filter((s) => !hidden.has(s.slug)).map((s) => applyDb(s, db.get(s.slug)))
+  const list = (base ?? []).filter((s) => !hidden.has(s.slug)).map(withBetterCover).map((s) => applyDb(s, db.get(s.slug)))
     .map((s) => (isBrokenImage(s.photo) ? { ...s, photo: null } : s));
   const known = new Set(list.map((s) => s.slug));
   for (const r of db.values()) if (r.kind === "stay" && !known.has(r.slug)) list.push(summaryFromDb(r));
@@ -430,7 +440,25 @@ export const withImageBase = (html: string) =>
     .replace(/<img\b[^>]*\bsrc="([^"]+)"[^>]*>/gi, (tag, src: string) => (isBrokenImage(src) ? "" : tag))
     // a photo at the start of a text paragraph (<p><img>Text…): the old site floated it beside the text
     .replace(/(<p\b[^>]*>\s*)<img\b(?![^>]*\bclass=)([^>]*>)(?=\s*[^\s<])/gi, '$1<img class="img-side"$2')
-    .replace(/src="\/portals\//gi, `src="${IMAGE_BASE}/portals/`);
+    .replace(/src="\/portals\//gi, `src="${IMAGE_BASE}/portals/`)
+    .replace(/<img\b[^>]*>/gi, fastImg());
+
+/**
+ * Article photos on phones (Core Web Vitals, LCP): the first photo loads at once with high priority, the rest lazily,
+ * and photos with small WebP copies get a srcset, so a phone downloads ~720 px WebP instead of the full PNG/JPEG.
+ */
+function fastImg() {
+  let n = 0;
+  return (tag: string) => {
+    const first = n++ === 0;
+    let out = tag;
+    const src = tag.match(/\bsrc="([^"]+)"/i)?.[1];
+    const set = !/\bsrcset=/i.test(tag) ? thumbSrcSet(src) : undefined;
+    if (set) out = out.replace(/<img\b/i, `<img srcset="${set}" sizes="(max-width: 860px) calc(100vw - 32px), 800px"`);
+    if (!/\bloading=/i.test(out)) out = out.replace(/<img\b/i, first ? '<img loading="eager" fetchpriority="high"' : '<img loading="lazy" decoding="async"');
+    return out;
+  };
+}
 
 export function villageName(villages: Village[], slug: string | null, locale: Locale): string {
   const v = villages.find((x) => x.slug === slug);

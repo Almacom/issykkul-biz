@@ -4,8 +4,8 @@
   --lake:#1A7FC1; --lake-deep:#111417; --lake-soft:#E6F3FC; --sand:#111417; --snow:#FFFFFF;
   --on-lake:#FFFFFF; --on-sand:#FFFFFF;
   --ok:#1E8A4C; --warn:#B7791F;
-  --f-display:"Unbounded", "Manrope", system-ui, sans-serif;
-  --f-body:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-display:var(--font-unbounded), var(--font-manrope), system-ui, sans-serif;
+  --f-body:var(--font-manrope), system-ui, -apple-system, "Segoe UI", sans-serif;
   --r:14px;
   color-scheme:light;
 }
@@ -213,6 +213,9 @@ input[type=range]{width:100%;accent-color:var(--lake)}
 .prose h3{font-size:18px;margin:24px 0 8px}
 .prose p{margin:0 0 14px}
 .prose img{max-width:100%;height:auto;border-radius:12px;margin:8px 0}
+/* Photo credit right under a picture: <p><img></p><p><i>Фото: …</i></p> */
+.prose p:has(>img:only-child)+p:has(>i:only-child){font-size:13px;line-height:1.4;color:var(--muted);margin-top:-6px}
+.prose p:has(>img:only-child)+p:has(>i:only-child) a{color:inherit}
 /* single article photos uploaded for new guide pages: always the full column width */
 .prose p > a:only-child > img[src*="/guide/"]:not(.img-left):not(.img-right){display:block;width:100%;height:auto}
 .prose img.img-side{float:left;max-width:min(40%,280px);margin:4px 20px 8px 0}
@@ -1065,22 +1068,31 @@ a:focus-visible .lm-pin circle{stroke:var(--lake);stroke-width:5}
 
 .type-row{margin-top:36px;display:grid;gap:12px}
 .type-row h3{font-family:var(--f-body);font-size:17px;font-weight:700}
-.type-row ul,.routes-list{list-style:none;padding:0;margin:0}
+.type-row ul{list-style:none;padding:0;margin:0}
 .type-row ul{display:flex;flex-wrap:wrap;gap:8px}
 .type-row a{display:inline-flex;gap:8px;align-items:baseline;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;text-decoration:none;font-weight:600;font-size:15px}
 .type-row a:hover{border-color:var(--ink)}
 .type-row span{color:var(--muted);font-weight:500;font-size:14px}
 
-.routes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:48px;align-items:start}
-.routes-head{display:grid;gap:14px;justify-items:start}
-.routes-head h2{font-size:clamp(22px,3vw,34px)}
-.routes-head p{margin:0;color:var(--muted);max-width:44ch}
-.routes-list{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
-.routes-list a{display:grid;gap:2px;padding:14px 0;border-top:1px solid var(--line);text-decoration:none}
-.routes-list b{font-size:16px}
-.routes-list a:hover b{color:var(--lake)}
-.routes-list span{font-size:14px;color:var(--muted)}
-@media (max-width:860px){.routes{grid-template-columns:1fr;gap:20px}.routes-list{grid-template-columns:1fr}}
+/* Home transfers: a warm sand panel (owner's pick, like bettertransfer) so it stands apart from the stay cards around it. */
+.trp{background:#FBF5EA;border-radius:24px;overflow:hidden}
+.trp-top{padding:40px 40px 32px}
+.trp-top h2{font-size:clamp(22px,3vw,34px);margin:0 0 28px;max-width:28ch}
+.trp-pros{list-style:none;margin:0 0 32px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.trp-pros li{display:flex;gap:14px;align-items:flex-start}
+.trp-pros svg{flex:none;color:#E2B65C;margin-top:2px}
+.trp-pros b{display:block;font-size:17px;line-height:1.35;margin-bottom:6px}
+.trp-pros span{color:#5F5A50;font-size:15px}
+.trp-routes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.trp-routes a{display:grid;gap:4px;height:100%;background:#fff;border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--ink);transition:box-shadow .2s}
+.trp-routes a:hover{box-shadow:0 6px 18px rgba(17,20,23,.08)}
+.trp-routes a:hover b{color:var(--lake)}
+.trp-routes b{font-size:15px;line-height:1.35}
+.trp-routes span{font-size:13px;color:var(--muted)}
+.trp-cta{background:#F6E8CC;padding:22px 40px;display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap}
+.trp-cta p{margin:0;max-width:62ch;color:#3E3A33}
+@media (max-width:900px){.trp-pros{grid-template-columns:1fr;gap:16px}.trp-routes{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.trp-top{padding:26px 20px 22px}.trp-cta{padding:20px}.trp-routes{grid-template-columns:1fr}.trp-cta .btn{width:100%;justify-content:center}}
 
 .how{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;counter-reset:how}
 .how li{counter-increment:how;border-top:2px solid var(--ink);padding-top:14px}
@@ -1088,6 +1100,46 @@ a:focus-visible .lm-pin circle{stroke:var(--lake);stroke-width:5}
 .how h3{font-size:18px;margin:0 0 6px}
 .how p{margin:0;color:var(--muted);font-size:15px}
 @media (max-width:760px){.how{grid-template-columns:1fr;gap:20px}}
+/* Home: Airbnb-style rows of stays per village (Бостери, Чолпон-Ата, Каракол). */
+.vrows{display:grid;gap:40px}
+.vrow-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;text-decoration:none;color:var(--ink);margin-bottom:16px;width:fit-content}
+.vrow-head h2{font-size:clamp(20px,2.4vw,26px);margin:0}
+.vrow-go{display:grid;place-content:center;width:32px;height:32px;border-radius:50%;background:#F1F3F5;transition:background .2s}
+.vrow-head:hover .vrow-go{background:var(--lake-soft);color:var(--lake)}
+.vrow-count{color:var(--muted);font-size:14px;font-weight:600}
+.rail{position:relative}
+.rail-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 4*16px)/4.6);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 10px}
+.rail-track::-webkit-scrollbar{display:none}
+.rail-track>.card{scroll-snap-align:start}
+.rail-track>.card:hover{transform:none}
+.rail-track .card .row{flex-wrap:wrap;gap:2px 10px}
+.rail-track .card .price,.rail-track .card .rating{white-space:nowrap}
+.rail-btn{position:absolute;top:30%;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);display:grid;place-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(17,20,23,.14)}
+.rail-btn.prev{left:-18px}.rail-btn.next{right:-18px}
+.rail-btn:hover{color:var(--lake)}
+.badge.pick{background:rgba(255,255,255,.95);color:var(--ink);box-shadow:0 1px 4px rgba(17,20,23,.18)}
+@media (max-width:1000px){.rail-track{grid-auto-columns:calc((100% - 2*16px)/2.4)}}
+@media (max-width:760px){.rail-btn,.vrow-go{display:none}.vrow-head{gap:2px 10px}.rail-track{grid-auto-columns:72%;gap:12px}.vrows{gap:32px}}
+/* Home: recent five-star reviews on a soft lake panel (adds colour and trust between the plain sections). */
+.hrev{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:36px;background:var(--lake-soft);border-radius:24px;padding:40px}
+.hrev-head h2{font-size:clamp(22px,3vw,34px);margin:0 0 18px}
+.hrev-score{display:flex;align-items:center;gap:12px}
+.hrev-score b{font-family:var(--f-display);font-size:56px;line-height:1;color:var(--lake)}
+.hrev .stars{color:#F2A900;letter-spacing:2px;font-size:20px}
+.hrev-head p{margin:8px 0 20px;color:var(--muted);font-size:15px}
+.hrev-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.hrev-card{margin:0;background:var(--surface);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 2px rgba(17,20,23,.06)}
+.hrev-card .stars{font-size:16px}
+.hrev-card blockquote{margin:0;font-size:15px;line-height:1.55;flex:1;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.hrev-card blockquote::before{content:"«"}.hrev-card blockquote::after{content:"»"}
+.hrev-card figcaption{display:flex;gap:10px;align-items:center;font-size:14px;border-top:1px solid var(--line);padding-top:12px}
+.hrev-card figcaption>span:last-child{display:grid;min-width:0}
+.hrev-card figcaption a{color:var(--lake);text-decoration:none;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrev-card figcaption a:hover{text-decoration:underline}
+.hrev-card .ava{flex:none;width:36px;height:36px;border-radius:50%;background:var(--lake);color:#fff;display:grid;place-content:center;font-weight:700}
+@media (max-width:1000px){.hrev{grid-template-columns:1fr;gap:24px;padding:28px}.hrev-list{grid-template-columns:repeat(3,minmax(260px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.hrev-card{scroll-snap-align:start}}
+@media (max-width:600px){.hrev{padding:22px 18px;border-radius:20px;margin-inline:-4px}.hrev-list{grid-template-columns:repeat(3,85%)}}
+
 
 .gcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .gcard{display:grid;gap:6px;align-content:start;text-decoration:none}
@@ -1099,9 +1151,6 @@ a:focus-visible .lm-pin circle{stroke:var(--lake);stroke-width:5}
 @media (max-width:860px){.gcards{grid-template-columns:1fr}}
 
 /* ===== Catalogue (Dec 2026): lake map on top, one sticky filter bar ===== */
-.cat-map{background:#F3F7FA;border-radius:var(--r);padding:8px 16px 4px;margin-bottom:16px}
-.cat-map .lm-label{stroke:#F3F7FA}
-.cat-map .lakemap{max-height:300px;margin:0 auto}
 @media (max-width:760px){.shore-map .lm-label,.shore-map .lm-range{display:none}.shore-map{margin:0 -12px}}
 .fbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line);margin:0 0 20px;padding:8px 0}
 .fbar-fields{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
@@ -1120,4 +1169,33 @@ a:focus-visible .lm-pin circle{stroke:var(--lake);stroke-width:5}
   .fbar-fields{display:none;flex-direction:column;align-items:stretch;padding-top:10px}
   .fbar.open .fbar-fields{display:flex}
   .fbar label,.fbar label.fb-q{flex:none}
+}
+
+/* Catalogue: list on the left, real map on the right (StaysMap, MapLibre + OpenFreeMap); on phones a «Карта» button opens it full screen. */
+.cat-split{display:grid;grid-template-columns:minmax(0,1fr) 42%;gap:24px;align-items:start}
+.cat-split .cat-grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.cat-mapbox{position:sticky;top:calc(env(safe-area-inset-top,0px) + 140px);height:calc(100vh - 160px);min-height:420px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#EEF2F5}
+.stays-map{width:100%;height:100%}
+.map-toggle{display:none}
+.mp-price{border:0;background:#fff;color:var(--ink);font:700 13px/1 var(--f-body);padding:7px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(17,20,23,.28);cursor:pointer;white-space:nowrap}
+.mp-price:hover,.mp-price.hot{background:var(--ink);color:#fff}
+.mp-clu{border:3px solid #fff;background:var(--ink);color:#fff;min-width:38px;height:38px;padding:0 8px;border-radius:999px;font:800 14px/1 var(--f-body);box-shadow:0 2px 10px rgba(17,20,23,.35);cursor:pointer}
+.mp-clu:hover,.mp-clu.hot{background:var(--lake)}
+.mp-dot{border:2px solid #fff;background:var(--lake);width:16px;height:16px;padding:0;border-radius:50%;box-shadow:0 1px 6px rgba(17,20,23,.4);cursor:pointer}
+.mp-dot:hover,.mp-dot.hot{background:var(--ink)}
+.mp-vil{border:0;background:var(--lake);color:#fff;border-radius:999px;padding:5px 5px 5px 12px;display:flex;gap:8px;align-items:center;font:600 13px/1 var(--f-body);box-shadow:0 2px 8px rgba(17,20,23,.28);cursor:pointer;white-space:nowrap}
+.mp-vil span{background:#fff;color:var(--lake);border-radius:999px;padding:4px 8px;font-weight:800}
+.mp-vil:hover,.mp-vil.hot,.mp-vil.on{background:var(--ink)}
+.mp-vil:hover span,.mp-vil.hot span,.mp-vil.on span{color:var(--ink)}
+.cat-mapbox .maplibregl-popup-content{padding:0;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(17,20,23,.25)}
+.mp-card{display:grid;gap:4px;width:240px;padding-bottom:12px;text-decoration:none;color:var(--ink);font-family:var(--f-body)}
+.mp-card img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;margin-bottom:6px}
+.mp-card b,.mp-card span{padding:0 12px}
+.mp-card b{font-size:15px}
+.mp-card span{font-size:13px;color:var(--muted)}
+@media (max-width:900px){
+  .cat-split{grid-template-columns:1fr}
+  .cat-mapbox{display:none}
+  .cat-mapbox.open{display:block;position:fixed;inset:calc(env(safe-area-inset-top,0px) + 64px) 0 0 0;height:auto;min-height:0;border-radius:0;border:0;z-index:40}
+  .map-toggle{display:inline-flex;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:45;background:var(--ink);color:#fff;border:0;border-radius:999px;padding:12px 24px;font:700 15px var(--f-body);box-shadow:0 8px 24px rgba(17,20,23,.3);cursor:pointer}
 }

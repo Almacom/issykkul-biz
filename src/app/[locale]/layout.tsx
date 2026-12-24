@@ -7,7 +7,15 @@ import { routing } from "@/i18n/routing";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Analytics } from "@/components/Analytics";
+import { Manrope, Unbounded } from "next/font/google";
 import "../globals.css";
+
+/**
+ * Fonts are downloaded at build time and served from our own domain with a preload (next/font): no render-blocking
+ * request to fonts.googleapis.com on every page (mobile LCP in Search Console's Core Web Vitals).
+ */
+const manrope = Manrope({ subsets: ["latin", "cyrillic"], weight: ["400", "500", "600", "700"], display: "swap", variable: "--font-manrope" });
+const unbounded = Unbounded({ subsets: ["latin", "cyrillic"], weight: ["400", "600", "700"], display: "swap", variable: "--font-unbounded" });
 
 import { SITE_URL } from "@/lib/site";
 
@@ -31,13 +39,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   return (
-    <html lang={locale}>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Manrope:wght@400;500;600;700&display=swap" />
-      </head>
+    <html lang={locale} className={`${manrope.variable} ${unbounded.variable}`}>
       <body>
         <NextIntlClientProvider>
           <CurrencyProvider>

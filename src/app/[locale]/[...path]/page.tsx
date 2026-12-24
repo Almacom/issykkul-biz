@@ -256,7 +256,7 @@ export default async function TextPage({ params }: P) {
               {villageStays.length > 0 ? (
                 <>
                   <p className="note">{t("stays.found", { count: villageStays.length })}</p>
-                  <div className="grid">{villageStays.map((s) => <StayCard key={s.slug} stay={s} villages={villages} />)}</div>
+                  <div className="grid">{villageStays.map((s, i) => <StayCard key={s.slug} stay={s} villages={villages} eager={i === 0} />)}</div>
                 </>
               ) : (
                 <p className="note">{t("guide.vStaysNone")} <Link href="/stays">{t("home.seeAll")} →</Link></p>
@@ -300,7 +300,7 @@ export default async function TextPage({ params }: P) {
                 .map((v) => ({ slug: v.slug, name: v.name[locale] })).sort((a, b) => a.name.localeCompare(b.name, locale));
               const lt = STAY_TYPES.filter((k) => landingList.some((s) => s.type === k)).map((k) => ({ key: k, label: t(`types.${k}`) }));
               const vn = Object.fromEntries(villages.map((v) => [v.slug, Object.values(v.name)]));
-              const cards = landingList.map((s, i) => <div key={s.slug} data-slug={s.slug} hidden={i >= PAGE_SIZE}><StayCard stay={s} villages={villages} /></div>);
+              const cards = landingList.map((s, i) => <div key={s.slug} data-slug={s.slug} hidden={i >= PAGE_SIZE}><StayCard stay={s} villages={villages} eager={i === 0} /></div>);
               const plain = <div><p className="note">{t("stays.found", { count: landingList.length })}</p><div className="grid cat-grid">{cards}</div></div>;
               return (
                 <div>

@@ -87,7 +87,25 @@
     "trTitle": "Transfers to Issyk-Kul and around the lake",
     "trLead": "Send one request — drivers reply with a price for the whole car. You choose and pay the driver on the spot.",
     "trButton": "Request a transfer",
-    "routeMeta": "{km} km, {h} h on the road"
+    "routeMeta": "{km} km, {h} h on the road",
+    "revTitle": "What travellers say",
+    "revScore": "average rating from {count} guest reviews",
+    "revAll": "All reviews",
+    "revStars": "5 out of 5",
+    "vrow": {
+      "bosteri": "Bosteri: stays by the beach",
+      "cholpon-ata": "Cholpon-Ata: the resort capital",
+      "karakol": "Karakol: guest houses by the mountains"
+    },
+    "vrowCount": "{n, plural, one {# place} other {# places}}",
+    "railPrev": "Previous",
+    "railNext": "Next",
+    "trPro1t": "Several prices to choose from",
+    "trPro1": "Drivers send their price for the whole car.",
+    "trPro2t": "No prepayment",
+    "trPro2": "Pay the driver on the spot when you arrive.",
+    "trPro3t": "Rated drivers",
+    "trPro3": "Ratings and reviews from travellers for every driver."
   },
   "stays": {
     "title": "Stays on Issyk-Kul",
@@ -112,7 +130,11 @@
       "newest": "Newest"
     },
     "filters": "Filters",
-    "anyPrice": "Any"
+    "anyPrice": "Any",
+    "showMap": "Map",
+    "showList": "List",
+    "mapVillage": "{name}: {n} — show stays in this village",
+    "mapZoom": "{n} places nearby — zoom in"
   },
   "stay": {
     "perNight": "per night",
@@ -190,7 +212,8 @@
     },
     "closedBadge": "Temporarily closed",
     "closedTitle": "Not taking guests until {date}",
-    "closedText": "The hosts are taking a break. See other places nearby and message their hosts directly."
+    "closedText": "The hosts are taking a break. See other places nearby and message their hosts directly.",
+    "guestPick": "Guest favourite"
   },
   "transfers": {
     "title": "Transfers around Issyk-Kul",
