@@ -10,6 +10,7 @@ import type { Locale } from "@/i18n/routing";
 import { sanitizeHtml } from "./sanitize";
 import { reviewFromDb } from "./review-photos";
 import brokenImages from "./broken-images.json";
+import outdatedImages from "./outdated-images.json";
 import betterCovers from "./better-covers.json";
 import { thumbSrcSet } from "./thumbs";
 import { ARTICLE_FIELDS, INDEX_FIELDS, STAY_FIELDS, localize, translator } from "./i18n-content";
@@ -351,6 +352,7 @@ export const getArticle = async (path: string, locale: Locale = "ru"): Promise<A
     const main = o?.html || ruBase?.html || "";
     a.translated = main ? !!tr(main) : !!tr(o?.h1 || ruBase?.h1 || "");
   }
+  if (a.albums) a.albums = a.albums.map((x) => ({ ...x, photos: okPhotos(x.photos) })).filter((x) => x.photos.length);
   if (!o) return a;
   return {
     ...a,
@@ -372,7 +374,8 @@ export const IMAGE_BASE = process.env.NEXT_PUBLIC_IMAGE_BASE ?? "https://img.iss
  * Old-site photos that are HTML error pages in R2 (the old server did not return them during the move):
  * src/lib/broken-images.json, list in migration/broken-images.txt. They are left out of pages until restored.
  */
-const BROKEN = new Set<string>(brokenImages as string[]);
+/** Old-site photos that no longer show the place as it is (e.g. a pool before renovation): src/lib/outdated-images.json, hidden the same way. */
+const BROKEN = new Set<string>([...(brokenImages as string[]), ...(outdatedImages as string[])]);
 const imgKey = (p: string) => {
   let k = p.replace(/^https?:\/\/[^/]+/i, "");
   try { k = decodeURIComponent(k); } catch {}
