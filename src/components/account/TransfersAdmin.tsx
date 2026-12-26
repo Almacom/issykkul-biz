@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
 import { TG_BOT, placeLabel } from "@/lib/transfers";
 import { waNumber } from "@/lib/phone";
+import { driverFreeNow } from "@/lib/data";
 
 interface Offer { id: number; price: number; note: string | null; created_at: string; listings: { name: string; slug: string; whatsapp: string | null } | null }
 interface Request {
@@ -91,6 +92,19 @@ export function TransfersAdmin({ isSuper = false }: { isSuper?: boolean }) {
     return `${wa(r.whatsapp)}?text=${encodeURIComponent(t(r.transfer_offers.length ? "trRemindMsg" : "trRemindMsgNoPrices", vals))}`;
   };
 
+  /** One message for the drivers' WhatsApp group: no tourist details; wa.me without a number opens the chat picker. */
+  const groupLink = (r: Request) => {
+    const site = "https://www.issykkul.biz";
+    const text = t("waGroupMsg", {
+      code: r.code, n: r.passengers,
+      route: `${placeLabel(r.from_place, "ru")} → ${placeLabel(r.to_place, "ru")}`,
+      date: new Date(r.trip_date + "T12:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "long" }) + (r.trip_time ? `, ${r.trip_time}` : ""),
+      cabinet: `${site}/cabinet#requests`, join: `${site}/become-driver`,
+      free: driverFreeNow() ? t("waGroupFree") : "",
+    });
+    return `https://wa.me/?text=${encodeURIComponent(text)}`;
+  };
+
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
   return (
     <section className="acc-sec">
@@ -160,6 +174,7 @@ export function TransfersAdmin({ isSuper = false }: { isSuper?: boolean }) {
             <a className="btn sm ghost" href={`/transfers/trip?t=${r.token}`} target="_blank" rel="noopener">{t("trOpen")}</a>
             {r.status === "open" && <button className="btn sm ghost" onClick={() => cancel(r)}>{t("trCancel")}</button>}
             {r.status === "open" && <button className="btn sm wa" onClick={() => toggleWa(r.id)}>📲 {t("waDrivers")}</button>}
+            {r.status === "open" && <a className="btn sm wa" href={groupLink(r)} target="_blank" rel="noopener">👥 {t("waGroup")}</a>}
             {r.status === "open" && <a className="btn sm wa" href={remindLink(r)} target="_blank" rel="noopener">{t("trRemindBtn")}</a>}
           </div>
           {waFor === r.id && (
