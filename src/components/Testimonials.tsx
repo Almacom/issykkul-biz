@@ -4,7 +4,13 @@ import { img, type Testimonial } from "@/lib/content";
 const SHOWN = 24;
 
 /** Thanks from the agency's clients (old site's "Отзывы наших клиентов"), on the «О нас» page. All in the HTML; the rest open with <details>. */
-export const TestimonialCard = ({ x }: { x: Testimonial }) => (
+// longer texts are cut to a few lines; «Читать полностью» opens the rest without JS (the full text stays in the HTML)
+const LONG = 380;
+
+export async function TestimonialCard({ x }: { x: Testimonial }) {
+  const t = await getTranslations("about");
+  const long = (x.text?.length ?? 0) > LONG;
+  return (
     <article className="tm">
       <header>
         {x.photo
@@ -16,9 +22,16 @@ export const TestimonialCard = ({ x }: { x: Testimonial }) => (
           <div className="note">{x.date ? new Date(x.date).toLocaleDateString("ru-RU", { month: "long", year: "numeric" }) : ""}{x.about ? ` · ${x.about}` : ""}</div>
         </div>
       </header>
-      <p>{x.text}</p>
+      {long ? (
+        <div className="tm-long">
+          <input type="checkbox" id={`tm-${x.id}`} className="tm-tg" />
+          <p>{x.text}</p>
+          <label htmlFor={`tm-${x.id}`} className="tm-more" data-less={t("less")}>{t("readAll")}</label>
+        </div>
+      ) : <p>{x.text}</p>}
     </article>
-);
+  );
+}
 
 export async function Testimonials({ items, stats }: { items: Testimonial[]; stats: { years: number; reviews: number } }) {
   const t = await getTranslations("about");
