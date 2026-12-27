@@ -853,6 +853,7 @@ main{overflow-x:clip}
 .stars-sm{color:#E0A100;font-weight:600;white-space:nowrap}
 .stars-lg{color:#E0A100;font-size:26px;letter-spacing:2px}
 .tag.super{background:linear-gradient(90deg,#FFE9A8,#FFD36B);color:#6B4A00;font-weight:700}
+.tag.pro{background:var(--lake);color:#fff;font-weight:800;letter-spacing:.04em}
 .trip-rate{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:#FFFBEF}
 .trip-rate h2{margin:0 0 10px;font-size:20px}
 .star-pick{display:flex;gap:4px}

@@ -1261,7 +1261,8 @@
     "rtDriversLead": "{n, plural, one {# driver} other {# drivers}} will get your request and send their prices.",
     "rtDriversNote": "You see the driver’s contacts once you choose their price. Sending a request is free.",
     "rtDriverNew": "New driver",
-    "rtDriverTrips": "{n, plural, one {# trip} other {# trips}}"
+    "rtDriverTrips": "{n, plural, one {# trip} other {# trips}}",
+    "proDriverHint": "Driver on a paid plan: works with Issykkul.Biz on a regular basis, with no limit on requests"
   },
   "search": {
     "title": "Search",

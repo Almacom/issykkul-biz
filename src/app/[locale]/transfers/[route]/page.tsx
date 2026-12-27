@@ -137,7 +137,7 @@ export default async function RoutePage({ params }: P) {
                     </span>
                     {d.languages.length > 0 && <span className="muted small">🗣 {d.languages.join(", ")}</span>}
                     <span className="small">
-                      {d.super && <span className="tag super">🏅 {t("superDriver")}</span>}{" "}
+                      {d.pro && <><span className="tag pro" title={t("proDriverHint")}>✓ PRO</span>{" "}</>}{d.super && <span className="tag super">🏅 {t("superDriver")}</span>}{" "}
                       {d.rating != null && d.n > 0 ? <>★ {String(d.rating).replace(".", ",")} ({d.n})</> : <span className="muted">{t("rtDriverNew")}</span>}
                       {d.trips > 0 && <span className="muted"> · {t("rtDriverTrips", { n: d.trips })}</span>}
                     </span>
