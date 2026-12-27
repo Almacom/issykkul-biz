@@ -143,7 +143,7 @@ export default async function TextPage({ params }: P) {
 
   const landingKey = p.slice(1);
   const isLanding = !!LANDINGS[landingKey];
-  // car rental catalogue pages (/arenda-avto, /arenda-avto-karakol): the page's intro, the cars, then the rest of its text
+  // car rental catalogue pages (/arenda-avto): the page's intro, the cars, then the rest of its text
   const isRental = landingKey in RENTAL_LANDINGS;
   const rentalCars = isRental ? await getRentalCars(RENTAL_LANDINGS[landingKey]) : [];
   const sectionKey = p.slice(1);

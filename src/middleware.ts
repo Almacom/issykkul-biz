@@ -127,6 +127,9 @@ function legacy(req: NextRequest): NextResponse | null {
   return permanent(req, target);
 }
 
+// new-site pages that were merged into another one (301, with or without a locale prefix)
+const MOVED: Record<string, string> = { "/arenda-avto-karakol": "/arenda-avto" };
+
 export default function middleware(req: NextRequest) {
   const host = req.headers.get("host") ?? "";
   if (host === "issykkul.biz") {
@@ -136,6 +139,8 @@ export default function middleware(req: NextRequest) {
     url.protocol = "https:";
     return NextResponse.redirect(url, 301);
   }
+  const m = /^(\/(?:en|ky))?(\/[^?]*?)\/?$/.exec(req.nextUrl.pathname);
+  if (m && MOVED[m[2]]) return permanent(req, `${m[1] ?? ""}${MOVED[m[2]]}`);
   const res = legacy(req) ?? intl(req);
   // test addresses (*.workers.dev, localhost) must never be indexed: they duplicate the real site
   if (host !== CANONICAL_HOST) res.headers.set("X-Robots-Tag", "noindex, nofollow");
