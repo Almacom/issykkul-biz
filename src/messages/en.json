@@ -1461,7 +1461,8 @@
     "reqNoteDriver": "All requests for your places are in your dashboard, «Transfer requests».",
     "reqApply": "Fill in the application — once it is checked you can offer a price for {code} and every new request.",
     "reqPending": "Your application is still being checked — you can send prices once it is approved.",
-    "reqLogin": "Already registered? Sign in and offer your price right here"
+    "reqLogin": "Already registered? Sign in and offer your price right here",
+    "errExists": "A driver with this e-mail or WhatsApp number is already registered. Sign in to your dashboard to change the car, photos and routes."
   },
   "weather": {
     "towns": {
