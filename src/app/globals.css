@@ -1199,3 +1199,23 @@ a:focus-visible .lm-pin circle{stroke:var(--lake);stroke-width:5}
   .cat-mapbox.open{display:block;position:fixed;inset:calc(env(safe-area-inset-top,0px) + 64px) 0 0 0;height:auto;min-height:0;border-radius:0;border:0;z-index:40}
   .map-toggle{display:inline-flex;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:45;background:var(--ink);color:#fff;border:0;border-radius:999px;padding:12px 24px;font:700 15px var(--f-body);box-shadow:0 8px 24px rgba(17,20,23,.3);cursor:pointer}
 }
+
+/* car rental catalogue (/arenda-avto, RentalCatalog.tsx) */
+.rent{display:grid;gap:18px}
+.rent-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:64px;z-index:5;background:var(--surface);padding:10px 0}
+.rent-bar select{padding:8px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);font:inherit;font-size:14px}
+.rent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+.rent-card{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
+.rent-card .gv{position:relative}
+.rent-ph{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--lake-soft);cursor:zoom-in}
+.rent-ph-empty{display:grid;place-items:center;font-size:44px;cursor:default}
+.rent-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.rent-body h3{margin:0;font-size:18px}
+.rent-firm{margin:0}
+.rent-specs{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.rent-specs span{font-size:13px;background:var(--lake-soft);border-radius:999px;padding:3px 10px}
+.rent-terms{margin:0}
+.rent-foot{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:8px}
+.rent-price{margin:0;font-size:20px}
+.rent-actions{display:flex;gap:6px;flex-wrap:wrap}
+.rent-cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:#FBF5EA;border-radius:var(--r);padding:18px 20px}

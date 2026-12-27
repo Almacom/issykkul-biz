@@ -14,6 +14,8 @@ import {
   byPromotion, getArticle, getArticleIndex, getReviews, getStayIndex, getTestimonials, getVillages, STAY_TYPES, withImageBase, villageName, type Article, type ArticleSummary, type Review, type StaySummary,
 } from "@/lib/content";
 import { LANDINGS, landingStays } from "@/lib/landings";
+import { RENTAL_LANDINGS, getRentalCars } from "@/lib/rentals";
+import { RentalCatalog } from "@/components/RentalCatalog";
 import { ArticleBody } from "@/components/ArticleBody";
 import { FaqView } from "@/components/FaqView";
 import { parseFaq } from "@/lib/faq";
@@ -141,6 +143,9 @@ export default async function TextPage({ params }: P) {
 
   const landingKey = p.slice(1);
   const isLanding = !!LANDINGS[landingKey];
+  // car rental catalogue pages (/arenda-avto, /arenda-avto-karakol): the page's intro, the cars, then the rest of its text
+  const isRental = landingKey in RENTAL_LANDINGS;
+  const rentalCars = isRental ? await getRentalCars(RENTAL_LANDINGS[landingKey]) : [];
   const sectionKey = p.slice(1);
   const isSectionIndex = SECTIONS.includes(sectionKey);
   // Village guide pages: stays in the village first, then the article, then nearby villages.
@@ -311,7 +316,16 @@ export default async function TextPage({ params }: P) {
               );
             })()}
             {p === "/guide/pogoda-na-issyk-kule" && <WeatherWidget />}
-            {p === "/faq" && article.html ? <FaqView {...parseFaq(withImageBase(article.html))} />
+            {isRental && (() => {
+              const html = article.html ?? "";
+              const cut = html.indexOf("<h2");
+              return <>
+                {cut > 0 && <div className="prose" dangerouslySetInnerHTML={{ __html: withImageBase(html.slice(0, cut)) }} />}
+                <RentalCatalog cars={rentalCars} city={RENTAL_LANDINGS[landingKey]} />
+                {html && <ArticleBody html={cut > 0 ? html.slice(cut) : html} />}
+              </>;
+            })()}
+            {isRental ? null : p === "/faq" && article.html ? <FaqView {...parseFaq(withImageBase(article.html))} />
               : article.html && !landing?.ownText && <ArticleBody html={cardsSection ? sectionIntro(article.html) : article.html} />}
             {trFrom !== null && (
               <div id="transfer" className="tr-box" style={{ scrollMarginTop: 90 }}>

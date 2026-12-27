@@ -12,10 +12,10 @@ export interface DbListing {
   slug: string;
   /** set once a host has claimed the listing (or added it from the dashboard) */
   owner_id?: string | null;
-  kind: "stay" | "driver";
+  kind: "stay" | "driver" | "rental";
   name: string;
   status: string;
-  plan: "start" | "standard" | "premium" | "driver";
+  plan: "start" | "standard" | "premium" | "driver" | "rental";
   plan_until: string | null;
   whatsapp: string | null;
   telegram: string | null;

@@ -29,12 +29,12 @@ export function supabase(): SupabaseClient {
 }
 
 export type ListingStatus = "draft" | "pending" | "published" | "hidden";
-export type ListingPlan = "start" | "standard" | "premium" | "driver";
+export type ListingPlan = "start" | "standard" | "premium" | "driver" | "rental";
 
 export interface Listing {
   id: number;
   slug: string;
-  kind: "stay" | "driver";
+  kind: "stay" | "driver" | "rental";
   owner_id: string | null;
   name: string;
   status: ListingStatus;
@@ -61,7 +61,8 @@ export interface Listing {
     /** Premium: busy nights "YYYY-MM-DD" (BusyCalendar) and when the host last changed them. */
     busy?: string[]; busyUpdated?: string;
     /** "YYYY-MM-DD": the stay takes no guests until this date (page shows a notice, no form or contacts). */
-    closedUntil?: string;
+    closedUntil?: string;    /** Rental car (kind = "rental", /arenda-avto): company, price per day, gearbox, website, short terms. */
+    firm?: string; price?: number; currency?: "USD" | "KGS"; transmission?: "auto" | "manual"; site?: string; terms?: string;
   };
   legacy_id: number | null;
   updated_at: string;

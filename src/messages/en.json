@@ -288,6 +288,17 @@
           "0% commission per trip"
         ],
         "no": []
+      },
+      "rental": {
+        "name": "Rental",
+        "who": "One car in the car rental catalogue",
+        "cta": "Add a car",
+        "f": [
+          "Your car in the car rental catalogue",
+          "WhatsApp, Telegram and website — travellers contact you directly",
+          "0% commission"
+        ],
+        "no": []
       }
     },
     "q": [
@@ -840,7 +851,14 @@
     "payTextDriver": "Hello! I'm a driver and I'd like to activate the Driver plan on Issykkul.Biz. Car: {names}. Account: {email}",
     "payTextHost": "Hello! I'm a host and I'd like to activate a plan on Issykkul.Biz for: {names}. Account: {email}",
     "fClosed": "Temporarily closed until",
-    "fClosedHint": "Until this date the page says «Not taking guests», the form and contacts are hidden and the stay goes to the end of the catalogue. Empty — open."
+    "fClosedHint": "Until this date the page says «Not taking guests», the form and contacts are hidden and the stay goes to the end of the catalogue. Empty — open.",
+    "myRentals": "My rental cars",
+    "addRental": "Add a rental car",
+    "rentalsHint": "Each car is a separate listing in the car rental catalogue. Free until 1 February 2027, then the Rental plan: 1,000 som a month per car.",
+    "rentalsCatalog": "Open the catalogue",
+    "rentalPending": "The car is under review — it will appear in the catalogue once approved.",
+    "rentalOffer": "Do you rent out cars?",
+    "kindRental": "car rental"
   },
   "currency": {
     "label": "Currency",
@@ -1676,5 +1694,76 @@
     "helpWa": "Message on WhatsApp",
     "helpStays": "Find a stay",
     "waText": "Hello! I have a question about a trip to Issyk-Kul."
+  },
+  "rent": {
+    "fCity": "City",
+    "anyCity": "All cities",
+    "fType": "Type",
+    "anyType": "Any type",
+    "fGear": "Gearbox",
+    "anyGear": "Any gearbox",
+    "fSort": "Sort",
+    "sortDefault": "Recommended",
+    "sortCheap": "Cheapest first",
+    "sortDear": "Most expensive first",
+    "found": "{n, plural, one {# car} other {# cars}}",
+    "none": "No cars match these filters — clear some of them.",
+    "som": "som",
+    "from": "from",
+    "perDay": "/ day",
+    "priceAsk": "Price on request",
+    "site": "Website",
+    "photoAlt": "{car} for rent",
+    "waText": "Hello! I'd like to rent the {car}. Dates: …, pick-up: …. Found you on issykkul.biz",
+    "seats": "{n} seats",
+    "city": {
+      "bishkek": "Bishkek",
+      "manas": "Manas Airport",
+      "cholpon-ata": "Cholpon-Ata",
+      "bosteri": "Bosteri",
+      "balykchy": "Balykchy",
+      "tamchy": "Tamchy",
+      "karakol": "Karakol",
+      "bokonbaevo": "Bokonbaevo"
+    },
+    "type": {
+      "suv": "SUV",
+      "crossover": "Crossover",
+      "sedan": "Sedan",
+      "minivan": "Minivan"
+    },
+    "gear": {
+      "auto": "Automatic",
+      "manual": "Manual"
+    },
+    "drive": {
+      "4wd": "4×4",
+      "awd": "AWD",
+      "fwd": "Front-wheel drive",
+      "rwd": "Rear-wheel drive"
+    },
+    "ctaTitle": "Do you rent out cars?",
+    "ctaText": "List your cars in the catalogue: travellers message you directly on WhatsApp, no commission. Free until 1 February 2027, then 1,000 som a month per car.",
+    "ctaBtn": "Add a car",
+    "fModel": "Make and model",
+    "fYear": "Year",
+    "fDrive": "Drive",
+    "fSeats": "Seats",
+    "fPrice": "Price per day",
+    "fCurrency": "Currency",
+    "fFirm": "Company or name",
+    "fFirmPh": "e.g. Silk Way Trips",
+    "fCities": "Where you hand over the car",
+    "fPhone": "Phone",
+    "fSite": "Website (if any)",
+    "fTerms": "Short terms",
+    "fTermsPh": "Deposit $300, age 23+, unlimited mileage",
+    "fDesc": "Description",
+    "fPhotos": "Car photos",
+    "fPhotosHint": "Up to 10 photos: front, side, interior.",
+    "photosAfter": "You can add photos right after saving.",
+    "needCity": "Choose where you hand over the car.",
+    "addBtn": "Send for review",
+    "addedPending": "The car is saved and waiting for review. Add photos — after the review it will appear in the catalogue."
   }
 }

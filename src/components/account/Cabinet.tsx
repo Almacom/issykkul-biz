@@ -12,6 +12,8 @@ import { useAccount } from "./useAccount";
 import { ListingEditor } from "./ListingEditor";
 import { DriverRequests } from "./DriverRequests";
 import { MyTripsList } from "../MyTrips";
+import { RentalEditor } from "./RentalEditor";
+import { useSearchParams } from "next/navigation";
 
 const STAY_TYPE_KEYS = ["guest", "cottage", "pansionat", "minipansionat", "hotel", "apartment", "resort", "sanatorium", "yurt"] as const;
 
@@ -27,6 +29,8 @@ export function Cabinet() {
   const [claims, setClaims] = useState<Claim[]>([]);
   const [clicks, setClicks] = useState<Record<string, number>>({});
   const [open, setOpen] = useState<number | null>(null);
+  const q = useSearchParams();
+  const [addRental, setAddRental] = useState(q.get("add") === "rental");
 
   const load = useCallback(async (uid: string) => {
     const sb = supabase();
@@ -62,7 +66,7 @@ export function Cabinet() {
     const n = (q: PromiseLike<{ count: number | null }>) => Promise.resolve(q).then((r) => r.count ?? 0);
     Promise.all([
       n(sb.from("claims").select("id", { count: "exact", head: true }).eq("status", "pending")),
-      n(sb.from("listings").select("id", { count: "exact", head: true }).eq("status", "pending").eq("kind", "stay")),
+      n(sb.from("listings").select("id", { count: "exact", head: true }).eq("status", "pending").neq("kind", "driver")),
       n(sb.from("listings").select("id", { count: "exact", head: true }).eq("status", "pending").eq("kind", "driver")),
       n(sb.from("reviews").select("id", { count: "exact", head: true }).eq("status", "pending")),
       n(sb.from("transfer_requests").select("id", { count: "exact", head: true }).eq("status", "open")),
@@ -82,7 +86,7 @@ export function Cabinet() {
     <div className="acc-box">
       <h1>{t("cabinet")}</h1>
       <p className="muted">{t("needLogin")}</p>
-      <Link className="btn" href="/login">{t("loginTitle")}</Link>
+      <Link className="btn" href={addRental ? "/login?next=%2Fcabinet%3Fadd%3Drental" : "/login"}>{t("loginTitle")}</Link>
     </div>
   );
 
@@ -91,6 +95,7 @@ export function Cabinet() {
   const replace = (l: Listing) => setListings((xs) => xs.map((x) => (x.id === l.id ? l : x)));
   const cars = listings.filter((l) => l.kind === "driver");
   const stays = listings.filter((l) => l.kind === "stay");
+  const rentals = listings.filter((l) => l.kind === "rental");
   // drivers see their cars; the "find your guest house / add a listing" blocks are for hosts
   const isDriver = profile?.role === "driver" || (cars.length > 0 && stays.length === 0);
   // tourists: their transfer requests; host blocks only once they own or claim something
@@ -168,6 +173,48 @@ export function Cabinet() {
         </section>
       )}
 
+      {(rentals.length > 0 || addRental) && (
+        <section className="acc-sec" id="rentals" style={{ scrollMarginTop: 90 }}>
+          <div className="acc-head" style={{ marginBottom: 0 }}>
+            <h2 style={{ margin: 0 }}>{t("myRentals")}</h2>
+            {!addRental && <button className="btn sm ghost" onClick={() => setAddRental(true)}>{t("addRental")}</button>}
+          </div>
+          <p className="muted small">{t("rentalsHint")} <Link href="/arenda-avto">{t("rentalsCatalog")}</Link></p>
+          {addRental && (
+            <div className="acc-card">
+              <h3 style={{ marginTop: 0 }}>{t("addRental")}</h3>
+              <RentalEditor uid={session.user.id} onSaved={(l) => { setListings((xs) => [...xs, l]); setAddRental(false); setOpen(l.id); }} onCancel={() => setAddRental(false)} />
+            </div>
+          )}
+          {rentals.map((l) => (
+            <div key={l.id} className="acc-card">
+              <div className="car-card">
+                {l.data?.photos?.[0]
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img src={listingPhotoUrl(l.data.photos[0])} alt="" className="car-ph" />
+                  : <span className="car-ph car-ph-empty">🚙</span>}
+                <div className="car-info">
+                  <h3 style={{ margin: 0 }}>{[l.name, l.data?.year].filter(Boolean).join(" ")}</h3>
+                  <p className="muted small" style={{ margin: "4px 0" }}>
+                    {[l.data?.firm, l.data?.price ? (l.data.currency === "KGS" ? `${l.data.price} сом` : `$${l.data.price}`) : null].filter(Boolean).join(" · ")}
+                    {" · "}{t("clicks30", { n: clicks[l.slug] ?? 0 })}
+                  </p>
+                  <p className="muted small" style={{ margin: 0 }}>
+                    <span className={`tag st-${l.status}`}>{t(`status.${l.status}`)}</span>{" "}
+                    {tp(`${l.plan}.name`)}{l.plan_until ? ` · ${t("until", { date: new Date(l.plan_until).toLocaleDateString("ru-RU") })}` : ""}
+                  </p>
+                  {l.status === "pending" && <p className="small" style={{ margin: "6px 0 0" }}>{t("rentalPending")}</p>}
+                  {payPending.has(l.id) ? <p className="small" style={{ margin: "6px 0 0" }}><span className="tag st-pending">{t("payPending")}</span></p>
+                    : <Link className="btn sm ghost" style={{ marginTop: 8 }} href={`/cabinet/plan?listing=${l.slug}&plan=rental`}>{l.plan === "start" ? t("buyPlan") : t("extendPlan")}</Link>}
+                </div>
+                <button className="btn sm" onClick={() => setOpen(open === l.id ? null : l.id)}>{open === l.id ? t("close") : t("edit")}</button>
+              </div>
+              {open === l.id && <RentalEditor uid={session.user.id} listing={l} onSaved={replace} />}
+            </div>
+          ))}
+        </section>
+      )}
+
       {(isTourist || profile?.role === "tourist") && (
         <section className="acc-sec" id="trips">
           <div className="acc-head" style={{ marginBottom: 0 }}>
@@ -230,6 +277,9 @@ export function Cabinet() {
       {isTourist && <p className="muted small">{t("touristHostHint")} <Link href="/pricing">{t("plansLink")}</Link></p>}
       {!isDriver && !isTourist && <ClaimSearch uid={session.user.id} claimed={claims.map((c) => c.listing_id)} onDone={() => load(session.user.id)} />}
       {!isDriver && !isTourist && <NewListing uid={session.user.id} onDone={() => load(session.user.id)} />}
+      {rentals.length === 0 && !addRental && !isTourist && (
+        <p className="muted small">{t("rentalOffer")} <button className="linkbtn" onClick={() => setAddRental(true)}>{t("addRental")}</button></p>
+      )}
     </div>
   );
 }
