@@ -66,7 +66,7 @@ export function DriverApplyForm() {
     if (error) {
       const m = error.message;
       setState("idle");
-      setErr(m.includes("blocked") ? t("errBlocked") : m.includes("too_many") ? t("errTooMany") : m.includes("bad_whatsapp") ? t("errWhatsapp") : m.includes("bad_email") ? t("errEmail") : t("errSend"));
+      setErr(m.includes("driver_exists") ? t("errExists") : m.includes("blocked") ? t("errBlocked") : m.includes("too_many") ? t("errTooMany") : m.includes("bad_whatsapp") ? t("errWhatsapp") : m.includes("bad_email") ? t("errEmail") : t("errSend"));
       return;
     }
     if (session) { setState("done"); return; }

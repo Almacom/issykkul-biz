@@ -134,7 +134,7 @@ export function Cabinet() {
         <section className="acc-sec" id="cars" style={{ scrollMarginTop: 90 }}>
           <div className="acc-head" style={{ marginBottom: 0 }}>
             <h2 style={{ margin: 0 }}>{t("myCars")}</h2>
-            <Link className="btn sm ghost" href="/become-driver#apply">{t("addCar")}</Link>
+            {(cars.length === 0 || cars.some((l) => l.data?.company)) && <Link className="btn sm ghost" href="/become-driver#apply">{t("addCar")}</Link>}
           </div>
           {cars.length === 0 && <p className="muted">{t("noCars")}</p>}
           {cars.map((l) => (
