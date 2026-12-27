@@ -11,6 +11,7 @@ export async function Header() {
   const items = [
     { href: "/stays", label: t("stays") },
     { href: "/transfers", label: t("transfers") },
+    { href: "/arenda-avto", label: t("carRental") },
     { href: "/guide", label: t("guide") },
     { href: "/otzyvy", label: t("reviews") },
     { href: "/pricing", label: t("advertise") },

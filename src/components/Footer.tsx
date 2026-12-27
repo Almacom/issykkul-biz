@@ -43,6 +43,7 @@ export async function Footer() {
               <li><Link href="/guide/pogoda-na-issyk-kule">{t("weather")}</Link></li>
               <li><Link href="/guide/kak-dobratsya">{t("howToGet")}</Link></li>
               <li><Link href="/transfers">{tn("transfers")}</Link></li>
+              <li><Link href="/arenda-avto">{tn("carRental")}</Link></li>
               <li><Link href="/tseny">{t("prices")}</Link></li>
               <li><Link href="/guide/web-kamery-na-issyk-kule">{t("webcams")}</Link></li>
               <li><Link href="/guide/poleznye-sovety">{t("tips")}</Link></li>
