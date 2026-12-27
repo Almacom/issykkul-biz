@@ -1262,7 +1262,9 @@
     "rtDriversNote": "You see the driver’s contacts once you choose their price. Sending a request is free.",
     "rtDriverNew": "New driver",
     "rtDriverTrips": "{n, plural, one {# trip} other {# trips}}",
-    "proDriverHint": "Driver on a paid plan: works with Issykkul.Biz on a regular basis, with no limit on requests"
+    "proDriverHint": "Driver on a paid plan: works with Issykkul.Biz on a regular basis, with no limit on requests",
+    "waPro": "WhatsApp",
+    "waProText": "Hello! I saw your price {price} on Issykkul.Biz: request {code}, {from} → {to}, {date}. I'd like to ask a few details."
   },
   "search": {
     "title": "Search",

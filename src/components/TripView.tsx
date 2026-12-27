@@ -110,6 +110,9 @@ export function TripView() {
   const chosen = trip.offers.find((o) => o.id === trip.chosen);
   const date = new Date(trip.date + "T00:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "long", weekday: "short" });
   const wa = (n: string) => `https://wa.me/${waNumber(n)}?text=${encodeURIComponent(t("waText", { code: trip.code, from: trip.from, to: trip.to, date }))}`;
+  // PRO drivers share their WhatsApp before being chosen: the tourist may ask them first
+  const waPro = (o: Offer) => o.pro && o.whatsapp && o.id !== trip.chosen && trip.status === "open"
+    ? `https://wa.me/${waNumber(o.whatsapp)}?text=${encodeURIComponent(t("waProText", { price: money(o.price), code: trip.code, from: trip.from, to: trip.to, date }))}` : null;
 
   return (
     <div className="trip">
@@ -222,12 +225,13 @@ export function TripView() {
                 <button className="btn sm" disabled={busy} onClick={() => choose(o.id)}>{trip.chosen ? t("switchTo") : t("choose")}</button>
               )}
               {o.id === trip.chosen && <span className="tag st-published">{t("chosen")}</span>}
+              {waPro(o) && <a className="btn sm wa" href={waPro(o)!} target="_blank" rel="noopener">{t("waPro")}</a>}
             </div>
           ))}
         </div>
       </div>
 
-      {car && <CarDialog o={car} chosen={car.id === trip.chosen} canChoose={(trip.status === "open" || trip.status === "chosen") && car.id !== trip.chosen && trip.can_rechoose !== false} busy={busy}
+      {car && <CarDialog o={car} waHref={waPro(car)} chosen={car.id === trip.chosen} canChoose={(trip.status === "open" || trip.status === "chosen") && car.id !== trip.chosen && trip.can_rechoose !== false} busy={busy}
         onChoose={async () => { await choose(car.id); setCar(null); }} onClose={() => setCar(null)} />}
 
       <div className="muted small">
@@ -239,8 +243,8 @@ export function TripView() {
 }
 
 /** Popup with everything the tourist may see about a driver's offer: photos, car, languages, places. */
-function CarDialog({ o, chosen, canChoose, busy, onChoose, onClose }: {
-  o: Offer; chosen: boolean; canChoose: boolean; busy: boolean; onChoose: () => void; onClose: () => void;
+function CarDialog({ o, waHref, chosen, canChoose, busy, onChoose, onClose }: {
+  o: Offer; waHref: string | null; chosen: boolean; canChoose: boolean; busy: boolean; onChoose: () => void; onClose: () => void;
 }) {
   const t = useTranslations("tr");
   const tj = useTranslations("driverJoin");
@@ -313,9 +317,10 @@ function CarDialog({ o, chosen, canChoose, busy, onChoose, onClose }: {
               ))}
             </div>
           )}
-          {!chosen && <p className="muted small">{t("carContactsHint")}</p>}
+          {!chosen && !waHref && <p className="muted small">{t("carContactsHint")}</p>}
           <div className="acc-actions">
             {canChoose && <button type="button" className="btn" disabled={busy} onClick={onChoose}>{t("choose")}</button>}
+            {waHref && <a className="btn wa" href={waHref} target="_blank" rel="noopener">{t("waPro")}</a>}
             {chosen && <span className="tag st-published">{t("chosen")}</span>}
             <button type="button" className="btn ghost" onClick={onClose}>{t("close")}</button>
           </div>
