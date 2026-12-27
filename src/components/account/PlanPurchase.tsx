@@ -9,7 +9,7 @@ import agency from "@/lib/agency.json";
 import { useAccount } from "./useAccount";
 
 type Paid = Exclude<Plan, "start">;
-const PAYMENTS = (agency as { payments?: { name: string; details: string; holder?: string; qr?: string }[] }).payments ?? [];
+const PAYMENTS = (agency as { payments?: { name: string; details: string; holder?: string; qr?: string; link?: string }[] }).payments ?? [];
 const WA = agency.whatsapp.replace(/\D/g, "");
 
 /**
@@ -151,11 +151,13 @@ export function PlanPurchase() {
           <ul className="pay-list">
             {PAYMENTS.map((m) => (
               <li key={m.name}>
-                <b>{m.name}</b> <span className="pay-details">{m.details}</span>{m.holder ? <span className="muted"> · {m.holder}</span> : null}
-                {m.qr && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={m.qr} alt={`QR ${m.name}`} className="pay-qr" />
-                )}
+                <b>{m.name}</b> {m.details && <span className="pay-details">{m.details}</span>}{m.holder ? <span className="muted"> · {m.holder}</span> : null}
+                {m.qr && (<>
+                  <p className="small" style={{ margin: "4px 0 0" }}>{t("qrHint", { amount: formatSom(amount) })}</p>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={m.qr} alt={`QR ${m.name}`} className="pay-qr" width={220} height={220} />
+                  {m.link && <a className="btn sm" href={m.link} target="_blank" rel="noopener">{t("qrOpen")}</a>}
+                </>)}
               </li>
             ))}
           </ul>
@@ -167,7 +169,7 @@ export function PlanPurchase() {
         <label>{t("method")}
           <select value={method} onChange={(e) => setMethod(e.target.value)}>
             <option value="">—</option>
-            {["MBank", "Элсом", "О!Деньги", t("other")].map((m) => <option key={m} value={m}>{m}</option>)}
+            {["QR", "MBank", "Элсом", "О!Деньги", t("other")].map((m) => <option key={m} value={m}>{m}</option>)}
           </select>
         </label>
         <label>{t("note")}<input maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("notePh")} /></label>

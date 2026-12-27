@@ -1532,6 +1532,8 @@
     "save": "you save {sum} som",
     "howToPay": "How to pay {amount} som",
     "noDetails": "Message us on WhatsApp — we will send the details and a QR code for MBank, Elsom or O!Dengi.",
+    "qrHint": "Scan the QR in any Kyrgyz bank or wallet app (MBank, Optima, O!Bank, Bakai, KICB, Eldik…) and enter {amount}.",
+    "qrOpen": "Pay from this phone",
     "getDetailsWa": "Get payment details on WhatsApp",
     "askWa": "Payment question on WhatsApp",
     "waText": "Hello! I'd like the {plan} plan {period} ({amount} som) for «{name}».",
