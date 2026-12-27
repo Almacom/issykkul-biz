@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
+import { Suspense } from "react";
 import { Cabinet } from "@/components/account/Cabinet";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
@@ -14,7 +15,7 @@ export default async function Page({ params }: { params: Promise<{ locale: Local
   setRequestLocale(locale);
   return (
     <section className="block">
-      <div className="wrap"><Cabinet /></div>
+      <div className="wrap"><Suspense><Cabinet /></Suspense></div>
     </section>
   );
 }

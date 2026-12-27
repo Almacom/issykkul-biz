@@ -182,9 +182,12 @@ export function Admin() {
           {pending.filter((l) => (tab === "drivers") === (l.kind === "driver")).length === 0 && <p className="muted">{t("empty")}</p>}
           {pending.filter((l) => (tab === "drivers") === (l.kind === "driver")).map((l) => (
             <div key={l.id} className="acc-card">
-              <h3>{l.name} <span className="muted small">({l.kind === "stay" ? t("kindStay") : t("kindDriver")})</span></h3>
+              <h3>{l.name} <span className="muted small">({l.kind === "stay" ? t("kindStay") : l.kind === "rental" ? t("kindRental") : t("kindDriver")})</span></h3>
               <p className="muted">{[l.data?.village, l.whatsapp, l.phone].filter(Boolean).join(" · ")}</p>
               {l.data?.description && <p className="acc-quote">{l.data.description}</p>}
+              {l.kind === "rental" && (
+                <p className="small">{[l.data?.firm, l.data?.year, l.data?.vehicle, l.data?.transmission, l.data?.seats && `${l.data.seats} ${t("seatsShort")}`, l.data?.price && `${l.data.price} ${l.data.currency ?? ""}`, l.data?.cities?.join(", "), l.data?.site].filter(Boolean).join(" · ")}</p>
+              )}
               {l.kind === "driver" && (
                 <>
                   <p className="small">{[l.data?.email, l.data?.company ? t("driverCompany") : null, l.data?.vehicle && tj(`v.${l.data.vehicle}`), l.data?.car, l.data?.seats && `${l.data.seats} ${t("seatsShort")}`, l.data?.drive && tj(`d.${l.data.drive}`), l.data?.plate].filter(Boolean).join(" · ")}</p>
@@ -471,7 +474,7 @@ function addMonths(d: Date, n: number) {
 function PlanForm({ listing, uid, onDone }: { listing: Listing; uid: string; onDone: () => void }) {
   const t = useTranslations("account");
   const tp = useTranslations("pricing.plans");
-  const [plan, setPlan] = useState<Exclude<ListingPlan, "start">>(listing.kind === "driver" ? "driver" : "standard");
+  const [plan, setPlan] = useState<Exclude<ListingPlan, "start">>(listing.kind === "driver" ? "driver" : listing.kind === "rental" ? "rental" : "standard");
   const [period, setPeriod] = useState<"month" | "year">("year");
   const [amount, setAmount] = useState(String(PLAN_PRICES[plan].year));
   const [note, setNote] = useState("");
@@ -500,7 +503,7 @@ function PlanForm({ listing, uid, onDone }: { listing: Listing; uid: string; onD
       <div className="acc-row">
         <label>{t("fPlan")}
           <select value={plan} onChange={(e) => choose(e.target.value as typeof plan, period)}>
-            {(["standard", "premium", "driver"] as const).map((p) => <option key={p} value={p}>{tp(`${p}.name`)}</option>)}
+            {(["standard", "premium", "driver", "rental"] as const).map((p) => <option key={p} value={p}>{tp(`${p}.name`)}</option>)}
           </select>
         </label>
         <label>{t("fPeriod")}

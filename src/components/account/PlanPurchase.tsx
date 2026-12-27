@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { supabase, type Listing } from "@/lib/supabase";
-import { PLAN_PRICES, formatSom, isKarakol, isPeakMonth, planPrice, yearSaving, type Plan } from "@/lib/data";
+import { NO_PEAK, PLAN_PRICES, formatSom, isKarakol, isPeakMonth, planPrice, yearSaving, type Plan } from "@/lib/data";
 import agency from "@/lib/agency.json";
 import { useAccount } from "./useAccount";
 
@@ -41,7 +41,7 @@ export function PlanPurchase() {
 
   const listing = useMemo(() => listings?.find((l) => l.slug === slug), [listings, slug]);
   // drivers buy the driver plan, hosts standard / premium
-  const plans: Paid[] = listing?.kind === "driver" ? ["driver"] : ["standard", "premium"];
+  const plans: Paid[] = listing?.kind === "driver" ? ["driver"] : listing?.kind === "rental" ? ["rental"] : ["standard", "premium"];
   useEffect(() => { if (listing && !plans.includes(plan)) setPlan(plans[0]); }, [listing]); // eslint-disable-line react-hooks/exhaustive-deps
   // super drivers (10+ completed trips, rating 4.5+) get 10% off the driver plan (0025_tourists_ratings.sql)
   const [superDriver, setSuperDriver] = useState(false);
@@ -59,7 +59,7 @@ export function PlanPurchase() {
   // the stay's village sets the peak months (Karakol differs); migrated stays keep it in the static search index
   const [village, setVillage] = useState<string | null>(null);
   useEffect(() => {
-    if (!listing || listing.kind === "driver") return;
+    if (!listing || listing.kind !== "stay") return;
     const v = (listing.data as { village?: string } | null)?.village;
     if (v) { setVillage(v); return; }
     fetch("/search-index.json").then((r) => r.json()).then((xs: { u: string; s: string }[]) => {
@@ -70,7 +70,7 @@ export function PlanPurchase() {
   const price = (per: "month" | "year") => planPrice(plan, per, start, village);
   const amount = discount ? Math.round(price(period) * 0.9) : price(period);
   const save = yearSaving(plan, village);
-  const peak = plan !== "driver" && isPeakMonth(start, village);
+  const peak = !NO_PEAK.includes(plan) && isPeakMonth(start, village);
 
   async function paid(e: React.FormEvent) {
     e.preventDefault();
@@ -142,7 +142,7 @@ export function PlanPurchase() {
       </div>
 
       {discount && <p className="notice" style={{ margin: 0 }}>🏅 {t("superDiscount")}</p>}
-      {period === "month" && plan !== "driver" && (
+      {period === "month" && !NO_PEAK.includes(plan) && (
         <p className="muted small" style={{ margin: 0 }}>{peak ? t("peakNow", { base: formatSom(PLAN_PRICES[plan].month) }) : t("peakLater", { price: formatSom(PLAN_PRICES[plan].month * 2), months: t(isKarakol(village) ? "peakKarakol" : "peakLake") })}</p>
       )}
       <div className="acc-card pay-box">
