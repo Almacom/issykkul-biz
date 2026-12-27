@@ -1339,7 +1339,9 @@
     "thanks": "thank-you notes from clients",
     "reviews": "hotel reviews on the site",
     "title": "What our clients say",
-    "more": "{n} more reviews"
+    "more": "{n} more reviews",
+    "readAll": "Read in full",
+    "less": "Show less"
   },
   "driverJoin": {
     "metaTitle": "Become a driver — Issyk-Kul transfers, no commission",

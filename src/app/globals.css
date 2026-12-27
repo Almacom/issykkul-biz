@@ -534,6 +534,15 @@ input[type=range]{width:100%;accent-color:var(--lake)}
 .tm-ph{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;background:var(--lake-soft)}
 .tm-ini{display:grid;place-items:center;font-weight:800;color:var(--lake)}
 .tm p{margin:0;white-space:pre-line;font-size:15px;line-height:1.6}
+.tm-long{display:grid;gap:6px}
+.tm-tg{position:absolute;opacity:0;pointer-events:none}
+.tm-long p{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.tm-tg:checked~p{display:block;-webkit-line-clamp:unset}
+.tm-more{justify-self:start;color:var(--lake);font-weight:700;font-size:14px;cursor:pointer}
+.tm-more:hover{text-decoration:underline}
+.tm-tg:focus-visible~.tm-more{outline:2px solid var(--lake);outline-offset:2px;border-radius:4px}
+.tm-tg:checked~.tm-more{font-size:0}
+.tm-tg:checked~.tm-more::after{content:attr(data-less);font-size:14px}
 .more-reviews > .tms{margin-top:14px}
 @media (max-width:700px){.about-stats{grid-template-columns:1fr}.tms{grid-template-columns:1fr}}
 
