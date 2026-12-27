@@ -1600,7 +1600,7 @@
     "choiceLimit": "The driver can be changed only once.",
     "driverSafety": "The price is fixed on the site: do not raise it on the spot and do not ask for prepayment. After two complaints the profile is hidden until checked.",
     "noShowsWarn": "Drivers reported that this tourist did not show up: {n}",
-    "newDriverLimit": "Until you have completed trips, you may keep at most 3 offers at a time. Wait for the tourists' answers.",
+    "newDriverLimit": "Until you have completed trips, you may keep at most 3 offers at a time. Wait for the tourists' answers or take the Driver plan — it has no limit.",
     "blockedDriver": "Sending prices is not available. Please contact the administration.",
     "tooEarly": "You can mark a no-show on the day of the trip.",
     "adminHint": "Complaints from tourists about drivers and from drivers about tourists. After 2 complaints or an average below 3.5 (3+ ratings) a driver is hidden automatically and you get a Telegram message. A tourist with 2 no-shows cannot send requests.",
