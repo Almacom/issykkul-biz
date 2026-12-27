@@ -1,5 +1,5 @@
 /**
- * Car rental catalogue (/arenda-avto, /arenda-avto-karakol; 0053_car_rental.sql). Each car is a listing with
+ * Car rental catalogue (/arenda-avto; 0053_car_rental.sql). Each car is a listing with
  * kind = "rental"; it shows while published and either the free period runs or its "rental" plan is active.
  * Read at build time like the other listings, so a plan that ends disappears with the next build.
  */
@@ -17,7 +17,7 @@ export const RENTAL_DRIVES = ["4wd", "awd", "fwd", "rwd"] as const;
 export const RENTAL_SEATS = ["2", "4", "5", "7", "8"] as const;
 
 /** Catalogue pages: path → city filter (null = all). Their text lives in page_overrides like other pages. */
-export const RENTAL_LANDINGS: Record<string, string | null> = { "arenda-avto": null, "arenda-avto-karakol": "karakol" };
+export const RENTAL_LANDINGS: Record<string, string | null> = { "arenda-avto": null };
 
 export interface RentalCar {
   slug: string; name: string; firm?: string; year?: string; type?: string; transmission?: string; drive?: string; seats?: string;
