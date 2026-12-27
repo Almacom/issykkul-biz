@@ -17,7 +17,7 @@ interface Offer {
   id: number; price: number; note: string | null; created_at: string; driver: string;
   car: string | null; seats: string | null; whatsapp: string | null; phone: string | null; plate: string | null;
   vehicle?: string | null; drive?: string | null; year?: string | null; company?: boolean; photos?: string[]; languages?: string[]; cities?: string[];
-  about?: string | null; since?: string; trips?: number; super?: boolean;
+  about?: string | null; since?: string; trips?: number; super?: boolean; pro?: boolean;
   rating?: { avg: number | null; n: number }; reviews?: { rating: number; text: string; date: string }[];
 }
 interface Trip {
@@ -208,9 +208,9 @@ export function TripView() {
                 {o.id === cheapest(trip.offers) && trip.offers.length > 1 && <span className="tag st-published">{t("best")}</span>}
                 <b className="offer-price">{money(o.price)}</b> <span className="muted small">{t("perCar")}</span>
                 <span className="offer-line">{o.driver}{o.car ? ` · ${o.car}${o.year ? ` ${o.year}` : ""}` : ""}{o.seats ? ` · ${t("seatsN", { n: o.seats })}` : ""}</span>
-                {(o.super || o.rating?.n) ? (
+                {(o.super || o.pro || o.rating?.n) ? (
                   <span className="offer-line small">
-                    {o.super && <span className="tag super">🏅 {t("superDriver")}</span>} <Stars value={o.rating?.avg} n={o.rating?.n} />
+                    {o.pro && <span className="tag pro" title={t("proDriverHint")}>✓ PRO</span>} {o.super && <span className="tag super">🏅 {t("superDriver")}</span>} <Stars value={o.rating?.avg} n={o.rating?.n} />
                     {o.trips ? <span className="muted"> · {t("tripsDone", { n: o.trips })}</span> : null}
                   </span>
                 ) : null}
@@ -297,6 +297,7 @@ function CarDialog({ o, chosen, canChoose, busy, onChoose, onClose }: {
         )}
         <div className="cd-body">
           <h2>{o.car || (o.vehicle ? tj(`v.${o.vehicle}`) : o.driver)}</h2>
+          {o.pro && <p style={{ margin: "0 0 6px" }}><span className="tag pro">✓ PRO</span> <span className="muted small">{t("proDriverHint")}</span></p>}
           {o.super && <p style={{ margin: "0 0 6px" }}><span className="tag super">🏅 {t("superDriver")}</span> <span className="muted small">{t("superDriverHint")}</span></p>}
           <p className="cd-price"><b>{money(o.price)}</b> <span className="muted small">{t("perCar")}</span></p>
           {o.note && <p className="acc-quote">{o.note}</p>}
