@@ -34,7 +34,7 @@ const mine = (): Record<string, string> => { try { return JSON.parse(localStorag
  * ride touching one of its ends) with a WhatsApp button, and a form anyone may use to post a ride — no account needed;
  * a signed-in driver posts under his listing. «Зарегистрироваться как водитель» opens /become-driver prefilled.
  */
-export function RidesFeed({ from, to, hideEmpty = false, section = false }: { from: string; to: string; hideEmpty?: boolean; section?: boolean }) {
+export function RidesFeed({ from, to, hideEmpty = false, section = false, only = false }: { from: string; to: string; hideEmpty?: boolean; section?: boolean; /** the page has nothing but the feed (no request form) */ only?: boolean }) {
   const t = useTranslations("ride");
   const locale = useLocale();
   const { session } = useAccount();
@@ -91,8 +91,10 @@ export function RidesFeed({ from, to, hideEmpty = false, section = false }: { fr
         {list === null && <p className="muted small">…</p>}
         {list !== null && rides.length === 0 && (
           <div className="ride-empty">
-            <p>{t("empty")}</p>
-            <a className="btn sm ghost" href="#request">{t("request")}</a>
+            <p>{only ? t("emptyOnly") : t("empty")}</p>
+            {only
+              ? !formOpen && <button type="button" className="btn sm ghost" onClick={() => setFormOpen(true)}>{t("driverCta")}</button>
+              : <a className="btn sm ghost" href="#request">{t("request")}</a>}
           </div>
         )}
         {rides.map((r) => <RideCard key={r.id} r={r} locale={locale} isMine={!!own[r.id] || !!r.mine} onRemove={() => remove(r.id)} />)}

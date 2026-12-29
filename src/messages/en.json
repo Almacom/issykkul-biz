@@ -1152,10 +1152,10 @@
     "artLead": "Send a request — drivers will send their prices, you pick the best one and agree directly. No commission.",
     "rtCustom": {
       "poputka-bishkek-karakol": {
-        "title": "Bishkek — Karakol shared ride: prices, where cars leave, private car | Issykkul.Biz",
-        "desc": "How to get from Bishkek to Karakol: shared taxi, marshrutka or a private car. Travel time, where cars leave from, prices. Send a request — drivers will send their prices, no commission.",
+        "title": "Bishkek — Karakol shared ride and back: drivers, seats, prices | Issykkul.Biz",
+        "desc": "Shared rides Bishkek — Karakol and Karakol — Bishkek: drivers post rides «now» and for the next days — free seats, price and car. Message the driver directly on WhatsApp, no commission.",
         "rtH1": "Shared ride Bishkek — Karakol",
-        "rtLead": "About 400 km and 6 hours along the north shore of Issyk-Kul. Instead of looking for a shared taxi at the bus station, send a request: drivers going to Karakol will send their prices, you pick one and agree directly on WhatsApp.",
+        "rtLead": "About 400 km and 6 hours along the north shore of Issyk-Kul. Drivers post their free seats — pick a ride and message the driver directly on WhatsApp, no commission.",
         "rtQ1": "How much is a shared ride from Bishkek to Karakol?",
         "rtA1": "A seat in a shared taxi depends on the season and the driver; a marshrutka costs about 500–600 som. Drivers send the price for a whole car in reply to your request — easy to split among passengers.",
         "rtQ2": "Where do shared taxis and marshrutkas to Karakol leave from?",
@@ -1832,6 +1832,7 @@
     "errWa": "Check the WhatsApp number.",
     "today": "today",
     "tomorrow": "tomorrow",
-    "close": "Close"
+    "close": "Close",
+    "emptyOnly": "No rides posted in this direction right now. Check back a bit later — drivers post rides during the day."
   }
 }
