@@ -31,6 +31,7 @@ export async function Header() {
         <NavLinks items={items} driverItems={[
           { href: "/cabinet#requests", label: t("driverRequests") },
           { href: "/cabinet#cars", label: t("driverCars") },
+          { href: "/transfers/poputka-bishkek-karakol#rides", label: t("driverRides") },
           { href: "/become-driver#plan", label: t("driverPlan") },
         ]} />
         <form className="hsearch" action={locale === "ru" ? "/search" : `/${locale}/search`} method="get" role="search">

@@ -11,6 +11,7 @@ import { StayCard } from "@/components/StayCard";
 import { getRouteDrivers } from "@/lib/listings";
 import { listingPhotoUrl } from "@/lib/drivers";
 import { TransferTestimonials } from "@/components/TransferTestimonials";
+import { RidesFeed } from "@/components/RidesFeed";
 
 type P = { params: Promise<{ locale: Locale; route: string }> };
 
@@ -67,11 +68,17 @@ export default async function RoutePage({ params }: P) {
               <span>{t("payDriver")}</span>
             </div>
           )}
+          {r.rides && <div className="rt-rides"><RidesFeed from={r.from} to={r.to} /></div>}
           <div id="request" className="tr-box">
             <TransferRequestForm initialFrom={r.formFrom ?? r.from} initialTo={r.formTo ?? r.to} />
           </div>
         </div>
       </section>
+
+      {/* other route pages: the drivers' rides feed only when there are rides for this route */}
+      {!r.rides && !r.noBadges && !r.air && (
+        <RidesFeed from={r.from} to={r.to} hideEmpty section />
+      )}
 
       {/* recruit drivers: route pages rank well in search, drivers find them too */}
       <section className="block sec-tight">
