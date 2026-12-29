@@ -112,6 +112,8 @@ export function TripView() {
   const wa = (n: string) => `https://wa.me/${waNumber(n)}?text=${encodeURIComponent(t("waText", { code: trip.code, from: trip.from, to: trip.to, date }))}`;
   // PRO drivers share their WhatsApp before being chosen: the tourist may ask them first
   // every driver who sent a price: the tourist may message him before choosing (0059_all_drivers_whatsapp.sql)
+  // WhatsApp clicks before choosing → contact_clicks as «trip-<code>-o<offer id>» (owner checks whether tourists use them)
+  const trackWa = (o: Offer) => { try { navigator.sendBeacon("/api/track", JSON.stringify({ kind: "trip", id: `trip-${trip.code}-o${o.id}`, channel: "whatsapp" })); } catch { /* ignore */ } };
   const waPro = (o: Offer) => o.whatsapp && o.id !== trip.chosen && trip.status === "open"
     ? `https://wa.me/${waNumber(o.whatsapp)}?text=${encodeURIComponent(t("waProText", { price: money(o.price), code: trip.code, from: trip.from, to: trip.to, date }))}` : null;
 
@@ -226,13 +228,13 @@ export function TripView() {
                 <button className="btn sm" disabled={busy} onClick={() => choose(o.id)}>{trip.chosen ? t("switchTo") : t("choose")}</button>
               )}
               {o.id === trip.chosen && <span className="tag st-published">{t("chosen")}</span>}
-              {waPro(o) && <a className="btn sm wa" href={waPro(o)!} target="_blank" rel="noopener">{t("waPro")}</a>}
+              {waPro(o) && <a className="btn sm wa" href={waPro(o)!} target="_blank" rel="noopener" onClick={() => trackWa(o)}>{t("waPro")}</a>}
             </div>
           ))}
         </div>
       </div>
 
-      {car && <CarDialog o={car} waHref={waPro(car)} chosen={car.id === trip.chosen} canChoose={(trip.status === "open" || trip.status === "chosen") && car.id !== trip.chosen && trip.can_rechoose !== false} busy={busy}
+      {car && <CarDialog o={car} waHref={waPro(car)} onWa={() => trackWa(car)} chosen={car.id === trip.chosen} canChoose={(trip.status === "open" || trip.status === "chosen") && car.id !== trip.chosen && trip.can_rechoose !== false} busy={busy}
         onChoose={async () => { await choose(car.id); setCar(null); }} onClose={() => setCar(null)} />}
 
       <div className="muted small">
@@ -244,8 +246,8 @@ export function TripView() {
 }
 
 /** Popup with everything the tourist may see about a driver's offer: photos, car, languages, places. */
-function CarDialog({ o, waHref, chosen, canChoose, busy, onChoose, onClose }: {
-  o: Offer; waHref: string | null; chosen: boolean; canChoose: boolean; busy: boolean; onChoose: () => void; onClose: () => void;
+function CarDialog({ o, waHref, onWa, chosen, canChoose, busy, onChoose, onClose }: {
+  o: Offer; waHref: string | null; onWa: () => void; chosen: boolean; canChoose: boolean; busy: boolean; onChoose: () => void; onClose: () => void;
 }) {
   const t = useTranslations("tr");
   const tj = useTranslations("driverJoin");
@@ -321,7 +323,7 @@ function CarDialog({ o, waHref, chosen, canChoose, busy, onChoose, onClose }: {
           {!chosen && !waHref && <p className="muted small">{t("carContactsHint")}</p>}
           <div className="acc-actions">
             {canChoose && <button type="button" className="btn" disabled={busy} onClick={onChoose}>{t("choose")}</button>}
-            {waHref && <a className="btn wa" href={waHref} target="_blank" rel="noopener">{t("waPro")}</a>}
+            {waHref && <a className="btn wa" href={waHref} target="_blank" rel="noopener" onClick={onWa}>{t("waPro")}</a>}
             {chosen && <span className="tag st-published">{t("chosen")}</span>}
             <button type="button" className="btn ghost" onClick={onClose}>{t("close")}</button>
           </div>
