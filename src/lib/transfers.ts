@@ -47,7 +47,7 @@ export const placeCanonical = (label: string) => {
  * and a note in src/messages (tr.rtNote.<slug>). Four slugs are the old site's transfer pages (kept for search).
  */
 /** custom: a keyword page (e.g. «попутка») with its own title, H1, lead and FAQ in tr.rtCustom.<slug>; not listed among routes. */
-export interface TransferRoute { slug: string; from: string; to: string; km: number; hours: string; village?: string; custom?: boolean; air?: boolean; noBadges?: boolean; formFrom?: string; formTo?: string }
+export interface TransferRoute { slug: string; from: string; to: string; km: number; hours: string; village?: string; custom?: boolean; air?: boolean; noBadges?: boolean; formFrom?: string; formTo?: string; /** «Попутки» feed at the top of the page (RidesFeed), above the request form */ rides?: boolean }
 export const TRANSFER_ROUTES: TransferRoute[] = [
   { slug: "aeroport-manas-issyk-kul", from: "Аэропорт Манас (Бишкек)", to: "Чолпон-Ата", km: 270, hours: "3.5–4", village: "cholpon-ata" },
   { slug: "aeroport-manas-bosteri", from: "Аэропорт Манас (Бишкек)", to: "Бостери", km: 280, hours: "3.5–4", village: "bosteri" },
@@ -73,7 +73,7 @@ export const TRANSFER_ROUTES: TransferRoute[] = [
   { slug: "ala-too-resort-karakol", from: "Ала-Тоо Резорт (Жыргалан)", to: "Каракол", km: 60, hours: "1–1.5", village: "karakol" },
   { slug: "karakol-gornolyzhnaya-baza", from: "Каракол", to: "Каракол (горнолыжная база)", km: 7, hours: "0.5" },
   { slug: "gornolyzhnaya-baza-karakol", from: "Каракол (горнолыжная база)", to: "Каракол", km: 7, hours: "0.5", village: "karakol" },
-  { slug: "poputka-bishkek-karakol", from: "Бишкек", to: "Каракол", km: 400, hours: "6", village: "karakol", custom: true },
+  { slug: "poputka-bishkek-karakol", from: "Бишкек", to: "Каракол", km: 400, hours: "6", village: "karakol", custom: true, rides: true },
   { slug: "marshrutka-bishkek-karakol", from: "Бишкек", to: "Каракол", km: 400, hours: "6–7", village: "karakol", custom: true },
   { slug: "kak-doehat-iz-bishkeka-v-karakol", from: "Бишкек", to: "Каракол", km: 400, hours: "6", village: "karakol", custom: true },
   { slug: "samolet-bishkek-karakol", from: "Бишкек", to: "Каракол", km: 400, hours: "1", village: "karakol", custom: true, air: true },

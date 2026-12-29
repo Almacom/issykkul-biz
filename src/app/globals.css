@@ -1231,3 +1231,46 @@ a:focus-visible .lm-pin circle{stroke:var(--lake);stroke-width:5}
 .rent-price{margin:0;font-size:20px}
 .rent-actions{display:flex;gap:6px;flex-wrap:wrap}
 .rent-cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:#FBF5EA;border-radius:var(--r);padding:18px 20px}
+
+/* Попутки (RidesFeed.tsx): a Telegram-group-like feed — chat wallpaper, message bubbles, emoji lines */
+.rides{display:grid;gap:14px}
+.rides-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.rides-head h2{margin:0}
+.rides-head p{margin:4px 0 0;max-width:640px}
+.rides-chat{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;align-items:start;padding:16px;border-radius:20px;
+  background:#D9E7EF radial-gradient(circle at 20% 20%,rgba(255,255,255,.5) 0 2px,transparent 3px) 0 0/34px 34px}
+.ride{background:#fff;border-radius:16px 16px 16px 4px;box-shadow:0 1px 2px rgba(16,42,60,.18);overflow:hidden;display:grid}
+.ride-from{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px 8px}
+.ride-from b{color:#1E8BC3;font-size:15px}
+.ride-ava{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#5EC4F2,#1E8BC3);color:#fff;font-weight:800;font-size:14px;flex:none}
+.ride-photo{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.ride-lines{list-style:none;margin:0;padding:10px 12px 4px;display:grid;gap:5px;font-size:15px;line-height:1.35}
+.ride-lines li{display:flex;gap:8px}
+.ride-lines li>span{flex:none;width:20px;text-align:center}
+.ride-now b{color:#1FA855}
+.ride-note{margin:2px 12px 4px;font-size:14px;color:var(--ink);white-space:pre-line}
+.ride-foot{display:flex;align-items:center;gap:8px;padding:8px 12px 12px}
+.ride-foot time{margin-left:auto;font-size:12px;color:var(--muted)}
+.ride-empty{grid-column:1/-1;background:#fff;border-radius:16px;padding:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.ride-empty p{margin:0}
+.ride-form{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;display:grid;gap:14px}
+.ride-form-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.ride-form-head p{margin:2px 0 0}
+.ride-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ride-grid>label,.ride-when,.ride-photo-pick{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--muted);min-width:0}
+.ride-grid input:not([type=checkbox]),.ride-grid textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:500}
+.ride-grid .ride-wide,.ride-when{grid-column:1/-1}
+.ride-when .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;width:max-content}
+.ride-when .seg button{border:0;background:none;padding:9px 18px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;color:var(--muted)}
+.ride-when .seg button.on{background:var(--lake);color:#fff}
+.ride-when input{max-width:280px}
+.ride-check{display:flex !important;align-items:flex-start;gap:8px;font-size:15px !important;font-weight:600 !important;color:var(--ink) !important;cursor:pointer}
+.ride-check input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--lake)}
+.ride-reg{background:var(--lake-soft);border-radius:14px;padding:12px 14px}
+.ride-photo-pick label.btn{width:max-content}
+.ride-thumb{position:relative;width:110px}
+.ride-thumb img{width:110px;height:82px;object-fit:cover;border-radius:10px;display:block}
+.ride-thumb button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
+.ride-ok{color:#1FA855;font-weight:700;margin:0}
+@media (max-width:560px){.ride-grid{grid-template-columns:1fr}.rides-chat{padding:10px;grid-template-columns:1fr}.rides-head .btn{width:100%}}
+.rt-rides{margin:18px 0 22px}

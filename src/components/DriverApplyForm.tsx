@@ -27,6 +27,12 @@ export function DriverApplyForm() {
   useEffect(() => {
     if (session?.user.email) setF((x) => (x.email ? x : { ...x, email: session.user.email! }));
   }, [session]);
+  // prefill from a posted ride («Зарегистрироваться как водитель» in RidesFeed): ?name=&wa=&model=
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    const name = q.get("name") ?? "", wa = q.get("wa") ?? "", model = q.get("model") ?? "";
+    if (name || wa || model) setF((x) => ({ ...x, name: x.name || name, whatsapp: x.whatsapp || wa, model: x.model || model }));
+  }, []);
   const [err, setErr] = useState("");
   const toggle = (xs: string[], set: (v: string[]) => void, x: string) => set(xs.includes(x) ? xs.filter((y) => y !== x) : [...xs, x]);
 
