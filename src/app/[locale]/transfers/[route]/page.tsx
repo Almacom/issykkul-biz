@@ -53,6 +53,27 @@ export default async function RoutePage({ params }: P) {
   const c = (k: string) => (r.custom ? t(`rtCustom.${r.slug}.${k}`) : t(k, v));
   const faq = [1, 2, 3, 4].map((i) => ({ q: c(`rtQ${i}`), a: c(`rtA${i}`) }));
 
+  // «Попутка» page (owner, Dec 2026): visitors there look for a ride, so nothing but the rides feed and the driver banner
+  if (r.rides) return (
+    <section className="block tr-hero">
+      <div className="wrap">
+        <p className="muted small" style={{ margin: "0 0 8px" }}><Link href="/transfers">{t("rtBack")}</Link> / {c("rtH1")}</p>
+        <h1 className="tr-h1">{c("rtH1")}</h1>
+        <p className="tr-lead">{c("rtLead")}</p>
+        <div className="rt-rides"><RidesFeed from={r.from} to={r.to} only /></div>
+        <div className="driver-banner rt-driver">
+          <div>
+            <b>🚖 {t("rtDriverTitle")}</b>
+            <p className="muted" style={{ margin: "4px 0 0" }}>
+              {t("rtDriverText", { from, to })}{driverFreeNow() && <> <b>{t("rtDriverFree", { date: driverFreeLabel(locale) })}</b></>}
+            </p>
+          </div>
+          <Link className="btn" href="/become-driver">{t("rtDriverCta")}</Link>
+        </div>
+      </div>
+    </section>
+  );
+
   return (
     <>
       <section className="block tr-hero">
@@ -68,7 +89,6 @@ export default async function RoutePage({ params }: P) {
               <span>{t("payDriver")}</span>
             </div>
           )}
-          {r.rides && <div className="rt-rides"><RidesFeed from={r.from} to={r.to} /></div>}
           <div id="request" className="tr-box">
             <TransferRequestForm initialFrom={r.formFrom ?? r.from} initialTo={r.formTo ?? r.to} />
           </div>
@@ -76,7 +96,7 @@ export default async function RoutePage({ params }: P) {
       </section>
 
       {/* other route pages: the drivers' rides feed only when there are rides for this route */}
-      {!r.rides && !r.noBadges && !r.air && (
+      {!r.noBadges && !r.air && (
         <RidesFeed from={r.from} to={r.to} hideEmpty section />
       )}
 
