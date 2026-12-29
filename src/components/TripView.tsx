@@ -111,7 +111,8 @@ export function TripView() {
   const date = new Date(trip.date + "T00:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "long", weekday: "short" });
   const wa = (n: string) => `https://wa.me/${waNumber(n)}?text=${encodeURIComponent(t("waText", { code: trip.code, from: trip.from, to: trip.to, date }))}`;
   // PRO drivers share their WhatsApp before being chosen: the tourist may ask them first
-  const waPro = (o: Offer) => o.pro && o.whatsapp && o.id !== trip.chosen && trip.status === "open"
+  // every driver who sent a price: the tourist may message him before choosing (0059_all_drivers_whatsapp.sql)
+  const waPro = (o: Offer) => o.whatsapp && o.id !== trip.chosen && trip.status === "open"
     ? `https://wa.me/${waNumber(o.whatsapp)}?text=${encodeURIComponent(t("waProText", { price: money(o.price), code: trip.code, from: trip.from, to: trip.to, date }))}` : null;
 
   return (
