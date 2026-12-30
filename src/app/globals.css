@@ -1274,3 +1274,7 @@ a:focus-visible .lm-pin circle{stroke:var(--lake);stroke-width:5}
 .ride-ok{color:#1FA855;font-weight:700;margin:0}
 @media (max-width:560px){.ride-grid{grid-template-columns:1fr}.rides-chat{padding:10px;grid-template-columns:1fr}.rides-head .btn{width:100%}}
 .rt-rides{margin:18px 0 22px}
+/* Admin → «Статистика трансферов» */
+.ts-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:14px 0 8px}
+.ts-kpi{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line,#e5e7eb);border-radius:12px;background:#fff}
+.ts-kpi b{font-size:24px;line-height:1.2}

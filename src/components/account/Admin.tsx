@@ -13,14 +13,15 @@ import { PagesAdmin } from "./PagesAdmin";
 import { ReviewsAdmin, type PendingReview } from "./ReviewsAdmin";
 import { TransfersAdmin } from "./TransfersAdmin";
 import { ListingStats } from "./ListingStats";
+import { TransferStats } from "./TransferStats";
 import { InquiriesList } from "./InquiriesList";
 import { PaymentsAdmin } from "./PaymentsAdmin";
 import { RebuildButton } from "./RebuildButton";
 import { waNumber } from "@/lib/phone";
 import { isAgencyNumber } from "@/lib/listings";
 
-type Tab = "stats" | "reports" | "claims" | "pending" | "drivers" | "payments" | "reviews" | "inquiries" | "transfers" | "all" | "admins" | "pages";
-const TABS: Tab[] = ["all", "stats", "pages", "claims", "pending", "drivers", "payments", "reviews", "inquiries", "transfers", "reports", "admins"];
+type Tab = "stats" | "trstats" | "reports" | "claims" | "pending" | "drivers" | "payments" | "reviews" | "inquiries" | "transfers" | "all" | "admins" | "pages";
+const TABS: Tab[] = ["all", "stats", "trstats", "pages", "claims", "pending", "drivers", "payments", "reviews", "inquiries", "transfers", "reports", "admins"];
 
 
 export function Admin() {
@@ -133,12 +134,13 @@ export function Admin() {
           { id: "reports", n: counts.repNew },
           { id: "all", total: counts.all },
           { id: "stats" },
+          { id: "trstats" },
           { id: "pages", total: counts.pages },
           ...(isSuper ? [{ id: "admins", total: counts.admins }] : []),
         ] as { id: Tab; n?: number; total?: number }[]).map((x) => (
           <button key={x.id} className={`adm-tile${tab === x.id ? " on" : ""}${x.n ? " hot" : ""}`} onClick={() => setTab(x.id)}>
             <span className="adm-ico" aria-hidden="true"><TileIcon id={x.id} /></span>
-            <b>{t(`tab${x.id === "all" ? "All" : x.id[0].toUpperCase() + x.id.slice(1)}`)}</b>
+            <b>{t(`tab${x.id === "all" ? "All" : x.id === "trstats" ? "TrStats" : x.id[0].toUpperCase() + x.id.slice(1)}`)}</b>
             <span className="adm-hint">{t(`tileHint.${x.id}`)}</span>
             <span className="adm-num">
               {x.n ? <em>{t("tileNew", { n: x.n })}</em> : x.n === 0 ? t("tileNone") : null}
@@ -218,6 +220,7 @@ export function Admin() {
 
       {tab === "transfers" && <TransfersAdmin isSuper={isSuper} />}
       {tab === "stats" && <ListingStats uid={session.user.id} />}
+      {tab === "trstats" && <TransferStats />}
       {tab === "inquiries" && <InquiriesList all />}
       {tab === "payments" && <PaymentsAdmin onChange={load} />}
       {tab === "all" && <AllListings uid={session.user.id} isSuper={isSuper} />}
@@ -689,6 +692,7 @@ const ICONS: Record<Tab, string[]> = {
   reports: ["M12 3 2 20.5h20z", "M12 10v4.5", "M12 17.5h.01"],
   all: ["M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"],
   stats: ["M3 21h18", "M6 17v-5M11 17V6M16 17v-8M21 17v-3"],
+  trstats: ["M3 3v18h18", "m7 15 4-4 3 3 6-6", "M16 8h4v4"],
   pages: ["M14 3H5v18h14V8z", "M14 3v5h5", "M8 13h8M8 17h6"],
   admins: ["M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z", "m9 12 2 2 4-4"],
 };
