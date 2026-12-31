@@ -1,10 +1,17 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { supabase, type Listing } from "@/lib/supabase";
 import { YEARS, listingPhotoUrl } from "@/lib/drivers";
 import { RENTAL_CITIES, RENTAL_DRIVES, RENTAL_SEATS, RENTAL_TYPES } from "@/lib/rentals";
 import { PhotosEditor } from "./StayDetailsEditor";
+
+/** A guest fills the car in first and signs up last (owner, Dec 2026): the form waits here until the cabinet opens it again. */
+const DRAFT = "rental-draft";
+const readDraft = (): { f?: Record<string, string>; cities?: string[] } => {
+  try { return typeof localStorage === "undefined" ? {} : JSON.parse(localStorage.getItem(DRAFT) ?? "{}"); } catch { return {}; }
+};
 
 const newSlug = () => `car-${Math.random().toString(36).slice(2, 10)}`;
 
@@ -12,26 +19,34 @@ const newSlug = () => `car-${Math.random().toString(36).slice(2, 10)}`;
  * Add or edit a rental car (kind = "rental", 0053_car_rental.sql). A new car is saved as pending; the admin
  * publishes it in «Новые объекты». Photos go to Storage listing-photos/<slug>/.
  */
-export function RentalEditor({ uid, listing, onSaved, onCancel }: { uid: string; listing?: Listing; onSaved: (l: Listing) => void; onCancel?: () => void }) {
+export function RentalEditor({ uid, listing, onSaved, onCancel }: { uid?: string; listing?: Listing; onSaved: (l: Listing) => void; onCancel?: () => void }) {
   const t = useTranslations("rent");
   const ta = useTranslations("account");
+  const router = useRouter();
   const d = listing?.data ?? {};
+  const [draft] = useState(() => (listing ? {} : readDraft()));
   const [slug] = useState(listing?.slug ?? newSlug());
   const [f, setF] = useState({
     name: listing?.name ?? "", year: d.year ?? "", vehicle: d.vehicle ?? "crossover", transmission: d.transmission ?? "auto",
     drive: d.drive ?? "", seats: d.seats ?? "5", price: d.price ? String(d.price) : "", currency: d.currency ?? "USD",
     firm: d.firm ?? "", whatsapp: listing?.whatsapp ?? "", telegram: listing?.telegram ?? "", phone: listing?.phone ?? "",
     site: d.site ?? "", terms: d.terms ?? "", description: d.description ?? "",
+    ...draft.f,
   });
-  const [cities, setCities] = useState<string[]>(d.cities ?? []);
+  const [cities, setCities] = useState<string[]>(d.cities ?? draft.cities ?? []);
   const [photos, setPhotos] = useState<string[]>((d.photos ?? []).map(listingPhotoUrl));
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
 
-  async function save(e: React.FormEvent) {
-    e.preventDefault();
+  async function save(e?: React.FormEvent) {
+    e?.preventDefault();
     if (!cities.length) { setMsg(t("needCity")); return; }
+    if (!uid) {
+      localStorage.setItem(DRAFT, JSON.stringify({ f, cities }));
+      router.push(`/register?role=owner&next=${encodeURIComponent("/cabinet?add=rental#rentals")}`);
+      return;
+    }
     setBusy(true); setMsg("");
     const site = f.site.trim();
     const data = {
@@ -49,8 +64,16 @@ export function RentalEditor({ uid, listing, onSaved, onCancel }: { uid: string;
     const { data: saved, error } = await q.select().single();
     setBusy(false);
     if (error) setMsg(error.message);
-    else { setMsg(listing ? ta("saved") : t("addedPending")); onSaved(saved as Listing); }
+    else { if (!listing) localStorage.removeItem(DRAFT); setMsg(listing ? ta("saved") : t("addedPending")); onSaved(saved as Listing); }
   }
+
+  // back from sign-up with a draft: save the car at once, as the guest already pressed the button
+  const auto = useRef(false);
+  useEffect(() => {
+    if (auto.current || !uid || listing || !draft.f?.name) return;
+    auto.current = true;
+    save();
+  }, [uid]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <form onSubmit={save} className="acc-form">
@@ -86,7 +109,7 @@ export function RentalEditor({ uid, listing, onSaved, onCancel }: { uid: string;
         {listing ? <PhotosEditor slug={slug} photos={photos} onPhotos={setPhotos} max={10} hint={t("fPhotosHint")} /> : <p className="muted small" style={{ margin: 0 }}>{t("photosAfter")}</p>}
       </div>
       <div className="acc-actions">
-        <button className="btn" disabled={busy}>{busy ? "…" : listing ? ta("save") : t("addBtn")}</button>
+        <button className="btn" disabled={busy}>{busy ? "…" : listing ? ta("save") : uid ? t("addBtn") : t("guestNext")}</button>
         {onCancel && <button type="button" className="btn ghost" onClick={onCancel}>{ta("close")}</button>}
         {msg && <span className="small">{msg}</span>}
       </div>

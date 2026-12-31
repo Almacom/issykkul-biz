@@ -23,6 +23,7 @@ export function Cabinet() {
   const t = useTranslations("account");
   const tp = useTranslations("pricing.plans");
   const tj = useTranslations("driverJoin");
+  const tr = useTranslations("rent");
   const locale = useLocale();
   const { session, profile, loading } = useAccount();
   const [listings, setListings] = useState<Listing[]>([]);
@@ -82,6 +83,15 @@ export function Cabinet() {
   }, [session, load]);
 
   if (loading) return <p className="muted">…</p>;
+  // a guest from /arenda-avto fills the car in first; sign-up is the last step (RentalEditor keeps a draft)
+  if (!session && addRental) return (
+    <div className="acc-card" id="rentals" style={{ maxWidth: 820, margin: "0 auto" }}>
+      <h1 style={{ marginTop: 0 }}>{t("addRental")}</h1>
+      <p className="muted">{tr("guestHint")}</p>
+      <RentalEditor onSaved={() => {}} />
+      <p className="muted small">{tr("guestHaveAccount")} <Link href="/login?next=%2Fcabinet%3Fadd%3Drental">{t("loginTitle")}</Link></p>
+    </div>
+  );
   if (!session) return (
     <div className="acc-box">
       <h1>{t("cabinet")}</h1>

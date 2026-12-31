@@ -1811,7 +1811,10 @@
     "photosAfter": "You can add photos right after saving.",
     "needCity": "Choose where you hand over the car.",
     "addBtn": "Send for review",
-    "addedPending": "The car is saved and waiting for review. Add photos — after the review it will appear in the catalogue."
+    "addedPending": "The car is saved and waiting for review. Add photos — after the review it will appear in the catalogue.",
+    "guestNext": "Next: sign up",
+    "guestHint": "Fill in the car details. Signing up is the last step: then the car is saved and sent for review, and you add photos in your account.",
+    "guestHaveAccount": "Already have an account?"
   },
   "ride": {
     "title": "Drivers' rides",
