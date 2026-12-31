@@ -44,7 +44,9 @@ export function PlanPurchase() {
 
   const listing = useMemo(() => listings?.find((l) => l.slug === slug), [listings, slug]);
   // drivers buy the driver plan, hosts standard / premium
-  const plans: Paid[] = listing?.kind === "driver" ? ["driver"] : listing?.kind === "rental" ? ["rental"] : ["standard", "premium"];
+  // guests (no listing yet) see the family of the plan they picked on /pricing
+  const kind = listing?.kind ?? (plan === "driver" ? "driver" : plan === "rental" ? "rental" : "stay");
+  const plans: Paid[] = kind === "driver" ? ["driver"] : kind === "rental" ? ["rental"] : ["standard", "premium"];
   useEffect(() => { if (listing && !plans.includes(plan)) setPlan(plans[0]); }, [listing]); // eslint-disable-line react-hooks/exhaustive-deps
   // super drivers (10+ completed trips, rating 4.5+) get 10% off the driver plan (0025_tourists_ratings.sql)
   const [superDriver, setSuperDriver] = useState(false);
@@ -86,20 +88,10 @@ export function PlanPurchase() {
   }
 
   if (loading) return <p className="muted">…</p>;
-  if (!session) return (
-    <div className="acc-box">
-      <h1>{t("title")}</h1>
-      <p className="muted">{t("needAccount")}</p>
-      <div className="acc-actions">
-        {plan === "driver"
-          ? <Link className="btn" href="/become-driver#apply">{t("register")}</Link>
-          : <Link className="btn" href={`/register?role=owner&next=${encodeURIComponent(`/cabinet/plan?plan=${plan}&period=${period}`)}`}>{t("register")}</Link>}
-        <Link className="btn ghost" href={`/login?next=${encodeURIComponent(`/cabinet/plan?plan=${plan}&period=${period}`)}`}>{t("login")}</Link>
-      </div>
-    </div>
-  );
-  if (listings === null) return <p className="muted">…</p>;
-  if (!listings.length) return (
+  // guests see plans and prices first; sign-up is the last step (owner, Dec 2026)
+  const next = encodeURIComponent(`/cabinet/plan?plan=${plan}&period=${period}`);
+  if (session && listings === null) return <p className="muted">…</p>;
+  if (session && listings && !listings.length) return (
     <div className="acc-box">
       <h1>{t("title")}</h1>
       <p className="muted">{t("noListings")}</p>
@@ -118,7 +110,7 @@ export function PlanPurchase() {
   return (
     <form className="acc-form plan-buy" onSubmit={paid}>
       <h1 style={{ margin: 0 }}>{t("title")}</h1>
-      {listings.length > 1 && (
+      {listings && listings.length > 1 && (
         <label>{t("listing")}
           <select value={slug} onChange={(e) => setSlug(e.target.value)}>
             {listings.map((l) => <option key={l.slug} value={l.slug}>{l.name}</option>)}
@@ -148,6 +140,18 @@ export function PlanPurchase() {
       {period === "month" && !NO_PEAK.includes(plan) && (
         <p className="muted small" style={{ margin: 0 }}>{peak ? t("peakNow", { base: formatSom(PLAN_PRICES[plan].month) }) : t("peakLater", { price: formatSom(PLAN_PRICES[plan].month * 2), months: t(isKarakol(village) ? "peakKarakol" : "peakLake") })}</p>
       )}
+      {!session ? (
+        <div className="acc-card pay-box">
+          <h2 style={{ margin: 0, fontSize: 20 }}>{t("guestTitle")}</h2>
+          <p style={{ margin: 0 }}>{t(plan === "driver" ? "guestTextDriver" : "guestText", { amount: formatSom(amount) })}</p>
+          <div className="acc-actions">
+            {plan === "driver"
+              ? <Link className="btn" href="/become-driver#apply">{t("register")}</Link>
+              : <Link className="btn" href={`/register?role=owner&next=${next}`}>{t("register")}</Link>}
+            <Link className="btn ghost" href={`/login?next=${next}`}>{t("login")}</Link>
+          </div>
+        </div>
+      ) : <>
       <div className="acc-card pay-box">
         <h2 style={{ margin: 0, fontSize: 20 }}>{t("howToPay", { amount: formatSom(amount) })}</h2>
         {PAYMENTS.length ? (
@@ -180,6 +184,7 @@ export function PlanPurchase() {
       {err && <p className="acc-error" style={{ margin: 0 }}>{err}</p>}
       <button className="btn" disabled={state === "busy" || !listing}>{state === "busy" ? "…" : t("paid", { amount: formatSom(amount) })}</button>
       <p className="muted small" style={{ margin: 0 }}>{t("paidHint")}</p>
+      </>}
     </form>
   );
 }
