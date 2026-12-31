@@ -1622,7 +1622,10 @@
     "peakNow": "It is peak season for your property now: a month costs twice as much, off-season {base} som. The yearly plan keeps the usual price.",
     "peakLater": "In peak season ({months}) a month costs {price} som. The yearly plan keeps the usual price all year.",
     "peakLake": "April–September",
-    "peakKarakol": "every month except March and November"
+    "peakKarakol": "every month except March and November",
+    "guestTitle": "Last step: sign up",
+    "guestText": "Sign up and add your place (or find it in the catalogue), then pay {amount} som by QR right on this page.",
+    "guestTextDriver": "Send a driver application, then pay {amount} som by QR right on this page."
   },
   "rebuild": {
     "button": "Update the site",
