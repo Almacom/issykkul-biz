@@ -4,7 +4,9 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { pageAlternates } from "@/lib/i18n-content";
 import { IMAGE_BASE, STAY_TYPES, byPromotion, getArticleIndex, getReviews, getStayIndex, getVillages, type Review, type StaySummary } from "@/lib/content";
-import { LakeMap, villageCounts } from "@/components/LakeMap";
+import { villageCounts } from "@/components/LakeMap";
+import { HomeMap } from "@/components/HomeMap";
+import { staysMapData } from "@/lib/stays-map";
 import { HeroSearch } from "@/components/HeroSearch";
 import { TRANSFER_ROUTES, placeLabel } from "@/lib/transfers";
 import { StayCard } from "@/components/StayCard";
@@ -128,7 +130,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
         <div className="wrap">
           <div className="sec-head"><div><h2>{t("home.shoreTitle")}</h2><p>{t("home.shoreLead")}</p></div></div>
           <div className="shore-map">
-            <LakeMap stays={stays} villages={villages} locale={locale} labels={{ north: t("home.rangeNorth"), south: t("home.rangeSouth") }} />
+            <HomeMap {...staysMapData(stays, villages, locale)} hrefBase={locale === "ru" ? "" : `/${locale}`} />
           </div>
           <ul className="shore-list">
             {byCount.map((v) => (

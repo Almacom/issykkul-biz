@@ -1297,3 +1297,7 @@ a:focus-visible .lm-pin circle{stroke:var(--lake);stroke-width:5}
 .sec-head .join-promo.one .join-txt b{font-size:16px}
 .sec-head .join-promo.one .join-txt span{font-size:13.5px}
 .join-promo.one{grid-template-columns:minmax(0,640px)}
+/* home «Где остановиться»: the real map of /stays (HomeMap) */
+.home-map{height:520px;margin:0 8px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#EEF2F5}
+.home-map>div{height:100%}
+@media (max-width:760px){.home-map{height:400px;margin:0 12px}}
