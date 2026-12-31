@@ -1,3 +1,4 @@
+import { waNumber } from "@/lib/phone";
 /**
  * Listings stored in Supabase (owner edits, plans, new listings added in the dashboard).
  *
@@ -207,12 +208,19 @@ export function getReviewOverrides(): Promise<Map<number, ReviewOverride>> {
 export type PublicDriver = {
   slug: string; name: string; car?: string; year?: string; vehicle?: string; drive?: string; seats?: string;
   languages: string[]; photo?: string; trips: number; rating: number | null; n: number; super: boolean; pro: boolean;
+  /** wa.me digits — only filled by getAllDrivers() for /transfers (owner, Dec 2026); route pages never get it. */
+  wa?: string;
 };
 
 let statsCache: Promise<Record<string, { trips: number; rating: number | null; n: number; super: boolean; pro?: boolean }>> | null = null;
 
 /** Published drivers who serve a route (same rule as driver_serves(): no places = everywhere), best first. */
-export async function getRouteDrivers(from: string, to: string): Promise<PublicDriver[]> {
+/** Every published driver with a WhatsApp button for /transfers (owner's choice, Dec 2026), same order as the route pages. */
+export async function getAllDrivers(): Promise<PublicDriver[]> {
+  return getRouteDrivers(null, null, true);
+}
+
+export async function getRouteDrivers(from: string | null, to: string | null, withWa = false): Promise<PublicDriver[]> {
   statsCache ??= fetch(`${SUPABASE_URL}/rest/v1/rpc/public_driver_stats`, {
     method: "POST", cache: "force-cache",
     headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", "x-build": STAMP },
@@ -224,13 +232,14 @@ export async function getRouteDrivers(from: string, to: string): Promise<PublicD
     if (r.kind !== "driver") continue;
     const d = r.data as Record<string, unknown>;
     const cities = (d.cities as string[] | undefined) ?? [];
-    if (cities.length && !cities.includes(from) && !cities.includes(to)) continue;
+    if (from && to && cities.length && !cities.includes(from) && !cities.includes(to)) continue;
     const s = stats[r.slug] ?? { trips: 0, rating: null, n: 0, super: false };
     const str = (k: string) => (typeof d[k] === "string" || typeof d[k] === "number" ? String(d[k]) : undefined);
     out.push({
       slug: r.slug, name: r.name.split(/\s+/)[0], car: str("car"), year: str("year"), vehicle: str("vehicle"), drive: str("drive"),
       seats: str("seats"), languages: (d.languages as string[] | undefined) ?? [], photo: (d.photos as string[] | undefined)?.[0],
       trips: s.trips, rating: s.rating == null ? null : Number(s.rating), n: s.n, super: s.super, pro: !!s.pro,
+      ...(withWa && !isAgencyNumber(r.whatsapp ?? r.phone) && waNumber(r.whatsapp ?? r.phone).length >= 10 ? { wa: waNumber(r.whatsapp ?? r.phone) } : {}),
     });
   }
   return out.sort((a, b) => +b.super - +a.super || +b.pro - +a.pro || b.trips - a.trips || (b.rating ?? 0) - (a.rating ?? 0) || +!!b.photo - +!!a.photo);
