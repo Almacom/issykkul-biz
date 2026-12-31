@@ -22,6 +22,7 @@ export function PlanPurchase() {
   const q = useSearchParams();
   const { session, loading } = useAccount();
   const [listings, setListings] = useState<Listing[] | null>(null);
+  const wantPlan = q.get("plan");
   const [slug, setSlug] = useState(q.get("listing") ?? "");
   const [plan, setPlan] = useState<Paid>((q.get("plan") as Paid) || "standard");
   const [period, setPeriod] = useState<"month" | "year">(q.get("period") === "month" ? "month" : "year");
@@ -35,9 +36,11 @@ export function PlanPurchase() {
     supabase().from("listings").select("*").eq("owner_id", session.user.id).order("name").then(({ data }) => {
       const ls = (data as Listing[]) ?? [];
       setListings(ls);
-      setSlug((s) => s || ls[0]?.slug || "");
+      // no ?listing=: take the first listing the asked plan fits (a host with rental cars clicking «Стандарт» gets a stay, not a car)
+      const kind = wantPlan === "driver" ? "driver" : wantPlan === "rental" ? "rental" : wantPlan ? "stay" : null;
+      setSlug((s) => s || (kind && ls.find((l) => l.kind === kind)?.slug) || ls[0]?.slug || "");
     });
-  }, [session]);
+  }, [session, wantPlan]);
 
   const listing = useMemo(() => listings?.find((l) => l.slug === slug), [listings, slug]);
   // drivers buy the driver plan, hosts standard / premium
