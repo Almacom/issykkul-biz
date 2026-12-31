@@ -4,6 +4,8 @@
  * All languages are pre-rendered; EN/KY pages not translated yet (scripts/translate) show the Russian text with a notice and noindex.
  */
 import { groupArticles } from "@/lib/guide-groups";
+import { JoinPromo } from "@/components/JoinPromo";
+
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -30,7 +32,10 @@ import { Suspense } from "react";
 import { PAGE_SIZE, StayCatalog, type CatalogItem } from "@/components/StayCatalog";
 import { Reviews } from "@/components/Reviews";
 import { TransferRequestForm } from "@/components/TransferRequestForm";
-import { articleTransferFrom } from "@/lib/transfers";
+import { SPRING_ARTICLES, articleTransferFrom } from "@/lib/transfers";
+
+/** Popular articles that show both sign-up cards under the H1 (owner, Dec 2026); /otzyvy has them above its list. */
+const JOIN_BOTH = ["/guide/kogda-ehat/novyy-god-na-issyk-kule"];
 
 type P = { params: Promise<{ locale: Locale; path: string[] }> };
 
@@ -129,7 +134,7 @@ export default async function TextPage({ params }: P) {
   const { locale, path } = await params;
   setRequestLocale(locale);
   const p = "/" + path.map(decodeURIComponent).join("/");
-  const trFrom = articleTransferFrom(p);
+  const trHow = articleTransferFrom(p);
   const t = await getTranslations();
   // /otzyvy/2, /otzyvy/3… are pages of the reviews list
   const reviewsPageNo = Number(p.match(/^\/otzyvy\/(\d+)$/)?.[1] ?? (p === "/otzyvy" ? 1 : 0));
@@ -150,6 +155,11 @@ export default async function TextPage({ params }: P) {
   const isSectionIndex = SECTIONS.includes(sectionKey);
   // Village guide pages: stays in the village first, then the article, then nearby villages.
   const villageSlug = article?.section === "guide/sela" ? article.village : null;
+  // «Заказать трансфер» (button under the H1 + form after the text): «Как добраться» articles (start prefilled),
+  // hot spring articles and village pages (destination prefilled; owner, Dec 2026)
+  const tr = trHow !== null ? { from: trHow, to: "" }
+    : p in SPRING_ARTICLES ? { from: "", to: SPRING_ARTICLES[p] }
+    : villageSlug ? { from: "", to: villageName(villages, villageSlug, "ru") } : null;
   const stays = (isLanding || villageSlug || article?.relatedStays.length || article?.stayVillage) ? await getStayIndex() : [];
   const villageStays = villageSlug ? stays.filter((s) => s.village === villageSlug).sort(byPromotion) : [];
   const nearby = villageSlug && VILLAGE_XY[villageSlug]
@@ -189,6 +199,14 @@ export default async function TextPage({ params }: P) {
 
   const crumbSection = article && SECTIONS.find((s) => s !== "guide" && article.section === s);
 
+  const trBox = tr && (
+    <div id="transfer" className="tr-box" style={{ scrollMarginTop: 90 }}>
+      <h2 style={{ fontSize: 24, margin: "0 0 6px" }}>{t("tr.artTitle")}</h2>
+      <p className="muted" style={{ margin: "0 0 14px" }}>{t("tr.artLead")}</p>
+      <TransferRequestForm initialFrom={tr.from} initialTo={tr.to} />
+    </div>
+  );
+
   return (
     <section className="block pagesec">
       {article?.faq && (
@@ -205,6 +223,7 @@ export default async function TextPage({ params }: P) {
           </div>
         )}
         <h1 style={{ fontSize: "clamp(24px,3.4vw,38px)", marginBottom: 18, maxWidth: "28ch" }}>{landing?.ownText ? t(`landing.${landingKey}.h1`, { year: SEASON }) : article ? article.h1 : t("guide.title")}</h1>
+        {/^\/rasskazy(\/\d+)?$/.test(p) || villageSlug ? <JoinPromo only="host" /> : JOIN_BOTH.includes(p) && <JoinPromo />}
         {article && !isLanding && !isSectionIndex && (article.published || article.updated) && (() => {
           const d = (x: string) => new Date(x).toLocaleDateString(locale === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "long", year: "numeric" });
           const pub = article.published ? d(article.published) : null;
@@ -223,7 +242,7 @@ export default async function TextPage({ params }: P) {
           </p>
         )}
         {locale !== "ru" && article && !article.translated && !isSectionIndex && <div className="notice">{t("guide.ruOnly")}</div>}
-        {trFrom !== null && <p style={{ margin: "0 0 22px" }}><a className="btn" href="#transfer">🚖 {t("tr.artJump")}</a></p>}
+        {tr && <p style={{ margin: "0 0 22px" }}><a className="btn" href="#transfer">🚖 {t("tr.artJump")}</a></p>}
 
         {isGuideRoot && (
           <div style={{ display: "grid", gap: 34 }}>
@@ -275,6 +294,7 @@ export default async function TextPage({ params }: P) {
               {article.html && <ArticleBody html={article.html} />}
               {article.albums?.length ? <ArticleAlbums albums={article.albums} name={villageTitle} /> : null}
             </div>
+            {trBox}
             {nearby.length > 0 && (
               <div>
                 <div className="kicker">{t("guide.vNearKicker")}</div>
@@ -327,13 +347,7 @@ export default async function TextPage({ params }: P) {
             })()}
             {isRental ? null : p === "/faq" && article.html ? <FaqView {...parseFaq(withImageBase(article.html))} />
               : article.html && !landing?.ownText && <ArticleBody html={cardsSection ? sectionIntro(article.html) : article.html} />}
-            {trFrom !== null && (
-              <div id="transfer" className="tr-box" style={{ scrollMarginTop: 90 }}>
-                <h2 style={{ fontSize: 24, margin: "0 0 6px" }}>{t("tr.artTitle")}</h2>
-                <p className="muted" style={{ margin: "0 0 14px" }}>{t("tr.artLead")}</p>
-                <TransferRequestForm initialFrom={trFrom} />
-              </div>
-            )}
+            {!villageSlug && trBox}
             {p === "/o-nas" && (
               <Testimonials
                 items={await getTestimonials()}
@@ -394,6 +408,7 @@ export default async function TextPage({ params }: P) {
             )}
             {reviews.length > 0 && (
               <>
+                <JoinPromo />
                 <p className="note" style={{ fontSize: 17, margin: 0 }}>{t("reviews.pageLead", { n: reviewsTotal.toLocaleString("ru-RU") })}{curReviewsPage > 1 ? ` ${t("pager.page", { n: curReviewsPage })}.` : ""}</p>
                 <div className="reviews">
                   {reviews.map((r) => (

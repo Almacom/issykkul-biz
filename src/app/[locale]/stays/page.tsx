@@ -9,6 +9,7 @@ import { thumbSrcSet } from "@/lib/thumbs";
 import type { MapStay, MapVillage } from "@/components/StaysMap";
 import { StayCard } from "@/components/StayCard";
 import { PAGE_SIZE, StayCatalog, type CatalogItem } from "@/components/StayCatalog";
+import { JoinPromo } from "@/components/JoinPromo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -47,7 +48,7 @@ export default async function StaysPage({ params }: { params: Promise<{ locale: 
   const cards = stays.map((s, i) => <div key={s.slug} data-slug={s.slug} hidden={i >= PAGE_SIZE}><StayCard stay={s} villages={villages} eager={i === 0} /></div>);
   const plain = (
     <>
-      <div className="sec-head"><div><h1 style={{ fontSize: "clamp(22px,3vw,34px)" }}>{t("stays.title")}</h1><p>{t("stays.found", { count: stays.length })}</p></div></div>
+      <div className="sec-head"><div><h1 style={{ fontSize: "clamp(22px,3vw,34px)" }}>{t("stays.title")}</h1><p>{t("stays.found", { count: stays.length })}</p></div><JoinPromo only="host" /></div>
       <div className="grid cat-grid">{cards}</div>
     </>
   );
@@ -57,7 +58,7 @@ export default async function StaysPage({ params }: { params: Promise<{ locale: 
       <div className="wrap">
         <Suspense fallback={plain}>
           <StayCatalog items={items} villages={withStays} types={types} villageNames={villageNames}
-            map={{ stays: mapStays, villages: mapVillages, hrefBase: locale === "ru" ? "" : `/${locale}` }}>
+            map={{ stays: mapStays, villages: mapVillages, hrefBase: locale === "ru" ? "" : `/${locale}` }} aside={<JoinPromo only="host" />}>
             {cards}
           </StayCatalog>
         </Suspense>

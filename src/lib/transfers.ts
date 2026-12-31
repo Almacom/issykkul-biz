@@ -98,8 +98,35 @@ export function articleTransferFrom(path: string): string | null {
   return VIA_ALMATY.some((c) => m[1].startsWith(c)) ? "Алматы" : "Аэропорт Манас (Бишкек)";
 }
 
+/**
+ * Hot spring articles get the «Заказать трансфер» button and form too (owner, Dec 2026). Value = the destination
+ * prefilled in the form: a PLACES name where the spring sits in one (drivers are matched by these names), else "".
+ */
+export const SPRING_ARTICLES: Record<string, string> = {
+  "/guide/ekskursii/gorjachie-istochniki-issyk-kulja": "",
+  "/guide/ekskursii/gorjachiy-istochnik-ak-suu-kench": "Лесное (Ак-Суу)",
+  "/guide/ekskursii/ushiele-altyn-arashan": "Лесное (Ак-Суу)", // the UAZ jeeps to the springs leave from Lesnoe
+  "/guide/ekskursii/gorjachie-istochniki-djuuku-na-issyk-kule": "",
+  "/guide/ekskursii/gorjachie-istochniki-ak-bermet": "Кара-Ой",
+  "/guide/ekskursii/gorjachie-istochniki-evraziya": "Кара-Ой",
+  "/guide/ekskursii/gorjachie-istochniki-goluboy-issyk-kul": "Чолпон-Ата",
+  "/guide/ekskursii/thermal-spa-cholpon-ata": "Чолпон-Ата",
+  "/guide/ekskursii/istochnik-ysyk-suu": "",
+  "/guide/ekskursii/istochnik-tash-suu": "",
+  "/guide/ekskursii/gorjachiy-istochnik-kaynar": "",
+};
+
 /** Telegram bot for notifications (supabase/migrations/0008_telegram.sql). */
 export const TG_BOT = "IssykkulBizBot";
 
 /** Ids in public/content/testimonials.json of the old site's client thanks that are about transfers (shown on /transfers and route pages). */
 export const TRANSFER_TESTIMONIALS = [300, 258, 250, 227, 226, 224, 217, 210, 178, 165, 142, 128, 127, 120, 94, 93, 67, 57, 51, 46, 33, 19, 12, 11, 9];
+
+/**
+ * Share / search thumbnail of the transfer pages (Dec 2026: Google showed a snowy guest house from the old
+ * stays block for the rides page). Partner Silk Way Trips' own car photo, cropped to 1200×630, R2 `site/og-transfer.jpg`.
+ */
+export const transferOg = (title: string, locale: string) => {
+  const images = [{ url: "https://img.issykkul.biz/site/og-transfer.jpg", width: 1200, height: 630, alt: title }];
+  return { openGraph: { siteName: "Issykkul.Biz", locale, type: "website" as const, title, images }, twitter: { card: "summary_large_image" as const, title, images } };
+};

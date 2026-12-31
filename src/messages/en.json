@@ -1870,5 +1870,14 @@
     "tomorrow": "tomorrow",
     "close": "Close",
     "emptyOnly": "No rides posted in this direction right now. Check back a bit later — drivers post rides during the day."
+  },
+  "join": {
+    "hostTitle": "Renting out a place at Issyk-Kul?",
+    "hostText": "List your guest house, hotel or flat — tourists contact you directly, no commission. Start for free.",
+    "hostBtn": "List your property",
+    "driverTitle": "Are you a driver?",
+    "driverText": "Get tourists' transfer requests around Issyk-Kul and name your price. No commission.",
+    "driverTextFree": "Get tourists' transfer requests around Issyk-Kul and name your price. Free until {date}.",
+    "driverBtn": "Become a driver"
   }
 }

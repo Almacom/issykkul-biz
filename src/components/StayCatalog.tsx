@@ -32,7 +32,7 @@ const SORTS: Record<SortKey, (a: CatalogItem, b: CatalogItem) => number> = {
  * rendered once at build time, see src/app/[locale]/stays/page.tsx), so filters cost the server nothing.
  * The filters live in the URL (?village=&type=&max=&q=&sort=&page=), as before; the lake map on top picks the village.
  */
-export function StayCatalog({ items, villages, types, villageNames, map, compact, children }: {
+export function StayCatalog({ items, villages, types, villageNames, map, compact, aside, children }: {
   items: CatalogItem[];
   villages: { slug: string; name: string }[];
   types: { key: string; label: string }[];
@@ -42,6 +42,8 @@ export function StayCatalog({ items, villages, types, villageNames, map, compact
   map?: { stays: MapStay[]; villages: MapVillage[]; hrefBase: string };
   /** category landings (/oteli, /tseny…): the page has its own H1 and no map, show only the count */
   compact?: boolean;
+  /** /stays: the «Разместить объект» card next to the H1 (JoinPromo only="host") */
+  aside?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const t = useTranslations();
@@ -114,6 +116,7 @@ export function StayCatalog({ items, villages, types, villageNames, map, compact
     <>
       {compact ? <p className="note">{t("stays.found", { count: shown.length })}</p> : <div className="sec-head">
         <div><h1 style={{ fontSize: "clamp(22px,3vw,34px)" }}>{t("stays.title")}</h1><p>{t("stays.found", { count: shown.length })}</p></div>
+        {aside}
       </div>}
       <form className={`fbar${open ? " open" : ""}`} onSubmit={(e) => { e.preventDefault(); set({ q: q.trim() || null }); }}>
         <button type="button" className="fbar-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>

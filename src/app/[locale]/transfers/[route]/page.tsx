@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing, type Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { getStayIndex, getVillages } from "@/lib/content";
-import { TRANSFER_ROUTES, placeLabel, routeBySlug } from "@/lib/transfers";
+import { TRANSFER_ROUTES, placeLabel, routeBySlug, transferOg } from "@/lib/transfers";
 import { TransferRequestForm } from "@/components/TransferRequestForm";
 import { driverFreeLabel, driverFreeNow } from "@/lib/data";
 import { StayCard } from "@/components/StayCard";
@@ -30,9 +30,11 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: "tr" });
   const v = { from: placeLabel(r.from, locale), to: placeLabel(r.to, locale), km: r.km, h: r.hours };
   const path = `/transfers/${r.slug}`;
+  const title = r.custom ? t(`rtCustom.${r.slug}.title`) : t("rtTitle", v);
   return {
-    title: { absolute: r.custom ? t(`rtCustom.${r.slug}.title`) : t("rtTitle", v) },
+    title: { absolute: title },
     description: r.custom ? t(`rtCustom.${r.slug}.desc`) : t("rtDesc", v),
+    ...transferOg(title, locale),
     alternates: { canonical: lp(locale, path), languages: { ru: path, en: lp("en", path), ky: lp("ky", path), "x-default": path } },
   };
 }
