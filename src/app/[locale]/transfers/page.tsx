@@ -11,6 +11,8 @@ import { TransferRequestForm } from "@/components/TransferRequestForm";
 import { TransferFormFromUrl } from "@/components/TransferFormFromUrl";
 import { MyTrips } from "@/components/MyTrips";
 import { TransferTestimonials } from "@/components/TransferTestimonials";
+import { DriverCards } from "@/components/DriverCards";
+import { getAllDrivers } from "@/lib/listings";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -22,6 +24,7 @@ export default async function TransfersPage({ params }: { params: Promise<{ loca
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("tr");
+  const drivers = (await getAllDrivers()).filter((d) => d.wa);
   const guides = (await getArticleIndex(locale)).filter((a) => a.section === "transfers" || a.section === "guide/kak-dobratsya").slice(0, 8);
 
   return (
@@ -69,6 +72,19 @@ export default async function TransfersPage({ params }: { params: Promise<{ loca
           </div>
         </div>
       </section>
+
+      {drivers.length > 0 && (
+        <section className="block sec-tight" id="drivers">
+          <div className="wrap">
+            <div className="sec-head">
+              <div><h2>{t("allDriversTitle")}</h2><p className="muted" style={{ margin: "4px 0 0" }}>{t("allDriversLead", { n: drivers.length })}</p></div>
+              <a href="#request">{t("getPrices")} →</a>
+            </div>
+            <DriverCards drivers={drivers} />
+            <p className="muted small" style={{ marginTop: 10 }}>{t("allDriversNote")}</p>
+          </div>
+        </section>
+      )}
 
       <TransferTestimonials />
 

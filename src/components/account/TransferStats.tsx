@@ -6,13 +6,13 @@ import { supabase } from "@/lib/supabase";
 interface Totals {
   requests: number; priced: number; open: number; chosen: number; completed: number; expired: number; cancelled: number;
   passengers: number; offers: number; drivers: number; avg_price: number | null; median_first_price_min: number | null;
-  wa_clicks: number; wa_requests: number; rides: number; ride_clicks: number;
+  wa_clicks: number; wa_requests: number; wa_direct: number; rides: number; ride_clicks: number;
 }
 interface Stats {
   totals: Totals;
   weeks: { week: string; requests: number; priced: number; chosen: number; clicks: number }[];
   routes: { from: string; to: string; requests: number; priced: number; chosen: number; avg_price: number | null }[];
-  drivers: { name: string; offers: number; won: number; clicks: number; avg_price: number | null; pro: boolean }[];
+  drivers: { name: string; offers: number; won: number; clicks: number; direct: number; avg_price: number | null; pro: boolean }[];
 }
 
 const LAUNCH = "2026-12-02";
@@ -57,6 +57,7 @@ export function TransferStats() {
               [t("tsPriced"), x.priced, pct(x.priced, x.requests)],
               [t("tsChosen"), x.chosen, pct(x.chosen, x.priced) + " " + t("tsOfPriced")],
               [t("tsWa"), x.wa_clicks, t("tsWaReq", { n: x.wa_requests })],
+              [t("tsWaDirect"), x.wa_direct, t("tsWaDirectHint")],
               [t("tsOffers"), x.offers, t("tsDrivers", { n: x.drivers })],
               [t("tsAvg"), som(x.avg_price), ""],
               [t("tsFirst"), wait(x.median_first_price_min), t("tsMedian")],
@@ -88,9 +89,9 @@ export function TransferStats() {
 
           <h3>{t("tsByDriver")}</h3>
           <div className="st-wrap"><table className="drv-table st-table">
-            <thead><tr><th>{t("tsDriver")}</th><th className="num">{t("tsOffers")}</th><th className="num">{t("tsChosen")}</th><th className="num">WhatsApp</th><th className="num">{t("tsAvg")}</th></tr></thead>
+            <thead><tr><th>{t("tsDriver")}</th><th className="num">{t("tsOffers")}</th><th className="num">{t("tsChosen")}</th><th className="num" title={t("tsWaHint")}>{t("tsWaCol")}</th><th className="num" title={t("tsWaDirectHint")}>{t("tsWaDirectCol")}</th><th className="num">{t("tsAvg")}</th></tr></thead>
             <tbody>{s.drivers.map((d, i) => (
-              <tr key={i}><td>{d.name}{d.pro && <> <span className="tag pro">✓ PRO</span></>}</td><td className="num">{d.offers}</td><td className="num">{d.won || ""}</td><td className="num">{d.clicks || ""}</td><td className="num">{som(d.avg_price)}</td></tr>
+              <tr key={i}><td>{d.name}{d.pro && <> <span className="tag pro">✓ PRO</span></>}</td><td className="num">{d.offers || ""}</td><td className="num">{d.won || ""}</td><td className="num">{d.clicks || ""}</td><td className="num">{d.direct || ""}</td><td className="num">{d.avg_price ? som(d.avg_price) : ""}</td></tr>
             ))}</tbody>
           </table></div>
         </>
