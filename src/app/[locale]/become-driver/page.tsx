@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { PLAN_PRICES, driverFreeLabel, driverFreeNow, formatSom } from "@/lib/data";
-import { placeLabel } from "@/lib/transfers";
 import { DriverApplyForm } from "@/components/DriverApplyForm";
 import { ApplyForNote, OpenRequestsPublic } from "@/components/OpenRequestsPublic";
 import { PricingPlans } from "@/components/PricingPlans";
@@ -31,27 +29,13 @@ export default async function BecomeDriverPage({ params }: P) {
             <h1>{t("title")}</h1>
             <p className="lead">{t("lead")}</p>
             {driverFreeNow() && <p className="dj-free">{t("freePromo", { date: driverFreeLabel(locale) })}</p>}
-            <div className="acc-actions">
-              <a className="btn" href="#apply">{t("ctaApply")}</a>
-              <Link className="btn ghost" href="/cabinet">{t("ctaLogin")}</Link>
-            </div>
           </div>
-          {/* what a request looks like for a driver */}
-          <div className="dj-sample" aria-hidden="true">
-            <div className="dj-sample-head"><span>{t("sampleTitle")}</span><span className="tag st-published">{t("sampleNew")}</span></div>
-            <b className="dj-sample-route">{placeLabel("Аэропорт Манас (Бишкек)", locale)} → {placeLabel("Чолпон-Ата", locale)}</b>
-            <p className="muted">{t("sampleWhen")}</p>
-            <div className="dj-sample-price"><span>{t("samplePrice")}</span><b>4 500 сом</b></div>
-            <span className="btn sm">{t("sampleSend")}</span>
+          {/* the application right in the first screen, step by step (owner, Jan 2027) */}
+          <div className="dj-hero-form" id="apply" style={{ scrollMarginTop: 80 }}>
+            <h2>{t("heroFormTitle")}</h2>
+            <ApplyForNote />
+            <DriverApplyForm />
           </div>
-        </div>
-      </section>
-
-      <section className="block" id="requests" style={{ scrollMarginTop: 80 }}>
-        <div className="wrap" style={{ maxWidth: 860 }}>
-          <h2>{t("reqTitle")}</h2>
-          <p className="muted">{t("reqLead")}</p>
-          <OpenRequestsPublic />
         </div>
       </section>
 
@@ -66,6 +50,14 @@ export default async function BecomeDriverPage({ params }: P) {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="block" id="requests" style={{ scrollMarginTop: 80 }}>
+        <div className="wrap" style={{ maxWidth: 860 }}>
+          <h2>{t("reqTitle")}</h2>
+          <p className="muted">{t("reqLead")}</p>
+          <OpenRequestsPublic />
         </div>
       </section>
 
@@ -87,14 +79,6 @@ export default async function BecomeDriverPage({ params }: P) {
         </div>
       </section>
 
-      <section className="block" id="apply" style={{ scrollMarginTop: 80 }}>
-        <div className="wrap" style={{ maxWidth: 860 }}>
-          <h2>{t("formTitle")}</h2>
-          <p className="muted">{t("formLead")}</p>
-          <ApplyForNote />
-          <DriverApplyForm />
-        </div>
-      </section>
     </>
   );
 }

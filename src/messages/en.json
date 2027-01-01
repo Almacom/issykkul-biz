@@ -1503,7 +1503,14 @@
     "reqApply": "Fill in the application — once it is checked you can offer a price for {code} and every new request.",
     "reqPending": "Your application is still being checked — you can send prices once it is approved.",
     "reqLogin": "Already registered? Sign in and offer your price right here",
-    "errExists": "A driver with this e-mail or WhatsApp number is already registered. Sign in to your dashboard to change the car, photos and routes."
+    "errExists": "A driver with this e-mail or WhatsApp number is already registered. Sign in to your dashboard to change the car, photos and routes.",
+    "back": "Back",
+    "next": "Next",
+    "stepOf": "Step {n} of {total}",
+    "fAbout": "About you and your car",
+    "fAccountStep": "Your driver account",
+    "fHaveAccount": "Already registered?",
+    "heroFormTitle": "Driver application — 2 minutes"
   },
   "weather": {
     "towns": {

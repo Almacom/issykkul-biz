@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { SUPABASE_KEY, supabaseApiUrl } from "@/lib/supabase-config";
@@ -11,6 +11,8 @@ import { useAccount } from "./account/useAccount";
 import { Login } from "./account/Login";
 
 const MAX_PHOTOS = 5;
+/** Steps (owner, Jan 2027, like pro.yandex sign-up): a short first screen, then the car, the places, the account last. */
+const STEPS = 4;
 
 /** Application from /become-driver → public.apply_driver() (0014_driver_applications.sql): a pending driver listing. */
 export function DriverApplyForm() {
@@ -34,6 +36,19 @@ export function DriverApplyForm() {
     if (name || wa || model) setF((x) => ({ ...x, name: x.name || name, whatsapp: x.whatsapp || wa, model: x.model || model }));
   }, []);
   const [err, setErr] = useState("");
+  const [step, setStep] = useState(1);
+  const form = useRef<HTMLFormElement>(null);
+  const go = (n: number) => {
+    setErr(""); setStep(n);
+    requestAnimationFrame(() => form.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
+  };
+  /** «Далее»: the visible fields must be valid; photos and places are checked by hand */
+  function next() {
+    if (!form.current?.reportValidity()) return;
+    if (step === 2 && !photos.length) { setErr(t("errPhotos")); return; }
+    if (step === 3 && !cities.length) { setErr(t("errCities")); return; }
+    go(step + 1);
+  }
   const toggle = (xs: string[], set: (v: string[]) => void, x: string) => set(xs.includes(x) ? xs.filter((y) => y !== x) : [...xs, x]);
 
   async function addPhotos(files: FileList | null) {
@@ -45,6 +60,7 @@ export function DriverApplyForm() {
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
+    if (step < STEPS) { next(); return; }
     if (!cities.length) { setErr(t("errCities")); return; }
     if (!photos.length) { setErr(t("errPhotos")); return; }
     if (!session) {
@@ -107,28 +123,34 @@ export function DriverApplyForm() {
     </div>
   );
 
+  const nav = (
+    <div className="dj-nav">
+      {step > 1 && <button type="button" className="btn ghost" onClick={() => go(step - 1)}>{t("back")}</button>}
+      {step < STEPS
+        ? <button className="btn">{t("next")}</button>
+        : <button className="btn" disabled={state === "busy"}>{state === "busy" ? "…" : t("ctaSend")}</button>}
+    </div>
+  );
   return (
-    <form onSubmit={send} className="acc-form dj-form">
-      <fieldset className="acc-fs">
-        <legend><span className="dj-num sm">1</span> {t("fContact")}</legend>
-        <div className="acc-row">
-          <label>{t("fName")}<input required minLength={2} maxLength={80} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
-          <label>WhatsApp<input required type="tel" value={f.whatsapp} onChange={(e) => setF({ ...f, whatsapp: e.target.value })} placeholder="+996 555 123 456" /></label>
-        </div>
-        <label>{t("fEmail")}<input required type="email" autoComplete="email" readOnly={!!session} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
-        {!session ? (
-          <>
-            <div className="acc-row">
-              <label>{t("fPassword")}<input type="password" required minLength={8} autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></label>
-              <label>{t("fPassword2")}<input type="password" required minLength={8} autoComplete="new-password" value={f.password2} onChange={(e) => setF({ ...f, password2: e.target.value })} /></label>
-            </div>
-            <p className="muted small" style={{ margin: 0 }}>{t("fAccountHint")} <Link href="/login">{t("ctaLogin")}</Link></p>
-          </>
-        ) : <p className="muted small" style={{ margin: 0 }}>{t("fSignedInHint")}</p>}
-      </fieldset>
+    <form ref={form} onSubmit={send} className="acc-form dj-form">
+      <div className="dj-progress" aria-label={t("stepOf", { n: step, total: STEPS })}>
+        <span className="muted small">{t("stepOf", { n: step, total: STEPS })}</span>
+        <div className="dj-bar"><i style={{ width: `${(step / STEPS) * 100}%` }} /></div>
+      </div>
 
+      {step === 1 && (
       <fieldset className="acc-fs">
-        <legend><span className="dj-num sm">2</span> {t("fCar")}</legend>
+        <legend>{t("fAbout")}</legend>
+        <label>{t("fName")}<input required minLength={2} maxLength={80} autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
+        <label>WhatsApp<input required type="tel" autoComplete="tel" value={f.whatsapp} onChange={(e) => setF({ ...f, whatsapp: e.target.value })} placeholder="+996 555 123 456" /></label>
+        <label>{t("fModel")}<input required maxLength={80} value={f.model} onChange={(e) => setF({ ...f, model: e.target.value })} placeholder="Toyota Alphard" /></label>
+        {!session && <p className="muted small" style={{ margin: 0 }}>{t("fHaveAccount")} <Link href="/login?next=%2Fbecome-driver%23apply">{t("ctaLogin")}</Link></p>}
+      </fieldset>
+      )}
+
+      {step === 2 && (
+      <fieldset className="acc-fs">
+        <legend>{t("fCar")}</legend>
         <div className="dj-radio">
           <label className="acc-check"><input type="radio" checked={!f.company} onChange={() => setF({ ...f, company: false })} />{t("fSolo")}</label>
           <label className="acc-check"><input type="radio" checked={f.company} onChange={() => setF({ ...f, company: true })} />{t("fCompany")}</label>
@@ -144,23 +166,22 @@ export function DriverApplyForm() {
               {SEATS.map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
           </label>
+        </div>
+        <div className="acc-row">
           <label>{t("fDrive")}
             <select required value={f.drive} onChange={(e) => setF({ ...f, drive: e.target.value })}>
               <option value="" disabled>{t("fDrivePick")}</option>
               {DRIVES.map((d) => <option key={d} value={d}>{t(`d.${d}`)}</option>)}
             </select>
           </label>
-        </div>
-        <div className="acc-row">
-          <label>{t("fModel")}<input required maxLength={80} value={f.model} onChange={(e) => setF({ ...f, model: e.target.value })} placeholder="Toyota Alphard" /></label>
           <label>{t("fYear")}
             <select required value={f.year} onChange={(e) => setF({ ...f, year: e.target.value })}>
               <option value="" disabled>{t("fDrivePick")}</option>
               {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
             </select>
           </label>
-          <label>{t("fPlate")}<input required maxLength={20} value={f.plate} onChange={(e) => setF({ ...f, plate: e.target.value })} placeholder="01KG123ABC" /></label>
         </div>
+        <label>{t("fPlate")}<input required maxLength={20} value={f.plate} onChange={(e) => setF({ ...f, plate: e.target.value })} placeholder="01KG123ABC" /></label>
         <span className="rf-label">{t("fPhotos", { n: MAX_PHOTOS })}</span>
         <div className="rf-photos">
           {photos.map((p, i) => (
@@ -173,28 +194,44 @@ export function DriverApplyForm() {
           {photos.length < MAX_PHOTOS && <label className="rf-add">＋<input type="file" accept="image/*" multiple onChange={(e) => { addPhotos(e.target.files); e.target.value = ""; }} /></label>}
         </div>
       </fieldset>
+      )}
 
+      {step === 3 && (
       <fieldset className="acc-fs">
-        <legend><span className="dj-num sm">3</span> {t("fWhere")}</legend>
-        <span className="rf-label">{t("fLangs")}</span>
-        <div className="dj-chips">
-          {LANGS.map((l) => <button type="button" key={l} className={langs.includes(l) ? "on" : ""} onClick={() => toggle(langs, setLangs, l)}>{l}</button>)}
-        </div>
+        <legend>{t("fWhere")}</legend>
         <span className="rf-label">{t("fCities")}</span>
         <p className="muted small" style={{ margin: 0 }}>{t("fCitiesHint")}</p>
         <div className="dj-chips">
           {PLACES.map((p) => <button type="button" key={p.ru} className={cities.includes(p.ru) ? "on" : ""} onClick={() => toggle(cities, setCities, p.ru)}>{p[locale]}</button>)}
         </div>
+        <span className="rf-label">{t("fLangs")}</span>
+        <div className="dj-chips">
+          {LANGS.map((l) => <button type="button" key={l} className={langs.includes(l) ? "on" : ""} onClick={() => toggle(langs, setLangs, l)}>{l}</button>)}
+        </div>
       </fieldset>
+      )}
 
+      {step === 4 && (
       <fieldset className="acc-fs">
-        <legend><span className="dj-num sm">4</span> {t("fSend")}</legend>
+        <legend>{t("fAccountStep")}</legend>
+        <label>{t("fEmail")}<input required type="email" autoComplete="email" readOnly={!!session} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
+        {!session ? (
+          <>
+            <div className="acc-row">
+              <label>{t("fPassword")}<input type="password" required minLength={8} autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></label>
+              <label>{t("fPassword2")}<input type="password" required minLength={8} autoComplete="new-password" value={f.password2} onChange={(e) => setF({ ...f, password2: e.target.value })} /></label>
+            </div>
+            <p className="muted small" style={{ margin: 0 }}>{t("fAccountHint")} <Link href="/login">{t("ctaLogin")}</Link></p>
+          </>
+        ) : <p className="muted small" style={{ margin: 0 }}>{t("fSignedInHint")}</p>}
         <label className="acc-check"><input type="checkbox" required checked={f.agree} onChange={(e) => setF({ ...f, agree: e.target.checked })} />
           <span>{t.rich("fAgree", { terms: (c) => <Link href="/terms" target="_blank">{c}</Link> })}</span>
         </label>
-        {err && <p className="acc-error" style={{ margin: 0 }}>{err}</p>}
-        <button className="btn" disabled={state === "busy"}>{state === "busy" ? "…" : t("ctaSend")}</button>
       </fieldset>
+      )}
+
+      {err && <p className="acc-error" style={{ margin: 0 }}>{err}</p>}
+      {nav}
     </form>
   );
 }

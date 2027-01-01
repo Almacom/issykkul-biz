@@ -1305,3 +1305,15 @@ a:focus-visible .lm-pin circle{stroke:var(--lake);stroke-width:5}
 .btn.cta-btn{background:#fff;color:#0F5F99;font-size:17px;padding:15px 30px;box-shadow:0 8px 24px rgba(5,40,70,.3)}
 .btn.cta-btn:hover{background:#EAF5FD;color:#0B4C7C;transform:translateY(-1px)}
 .cta p:has(>.cta-btn){opacity:1}
+/* /become-driver: the application in the first screen, step by step (owner, Jan 2027) */
+.dj-hero-grid:has(.dj-hero-form){align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.dj-hero-form{border:1px solid var(--line);border-radius:18px;padding:22px 24px;background:var(--surface,#fff);box-shadow:0 18px 40px rgba(16,40,60,.12)}
+.dj-hero-form h2{font-size:20px;margin:0 0 12px}
+.dj-hero-form .acc-fs{border:0;padding:0;margin:0}
+.dj-hero-form .acc-fs legend{font-weight:700;font-size:16px;margin-bottom:8px;padding:0}
+.dj-progress{display:grid;gap:6px}
+.dj-bar{height:6px;border-radius:99px;background:var(--line)}
+.dj-bar i{display:block;height:100%;border-radius:99px;background:var(--lake);transition:width .25s}
+.dj-nav{display:flex;gap:10px}
+.dj-nav .btn:last-child{flex:1}
+@media (max-width:900px){.dj-hero-grid:has(.dj-hero-form){grid-template-columns:1fr}}
