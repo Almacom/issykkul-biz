@@ -179,11 +179,11 @@ input[type=range]{width:100%;accent-color:var(--lake)}
 .faq p{margin:8px 0 0;color:var(--muted)}
 
 /* owner CTA */
-.cta{border-radius:22px;background:var(--lake-deep);color:var(--bg);padding:40px;display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:center}
+.cta{border-radius:22px;background:linear-gradient(135deg,#1A7FC1 0%,#0F5F99 100%);color:#fff;padding:40px;display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:center}
 .cta h2{font-size:clamp(22px,3vw,32px)}
 .cta p{opacity:.9;margin:10px 0 0}
 .cta .nums{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.cta .nums div{background:rgba(255,255,255,.08);border-radius:14px;padding:14px}
+.cta .nums div{background:rgba(255,255,255,.14);border-radius:14px;padding:14px}
 .cta .nums b{font-family:var(--f-display);font-size:24px;display:block}
 @media (max-width:760px){.cta{grid-template-columns:1fr;padding:26px}}
 
@@ -1301,3 +1301,7 @@ a:focus-visible .lm-pin circle{stroke:var(--lake);stroke-width:5}
 .home-map{height:520px;margin:0 8px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#EEF2F5}
 .home-map>div{height:100%}
 @media (max-width:760px){.home-map{height:400px;margin:0 12px}}
+/* home owner block: the button is the brightest thing on the blue panel (owner, Jan 2027) */
+.btn.cta-btn{background:#fff;color:#0F5F99;font-size:17px;padding:15px 30px;box-shadow:0 8px 24px rgba(5,40,70,.3)}
+.btn.cta-btn:hover{background:#EAF5FD;color:#0B4C7C;transform:translateY(-1px)}
+.cta p:has(>.cta-btn){opacity:1}

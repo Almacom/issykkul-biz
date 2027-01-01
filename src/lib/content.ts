@@ -6,6 +6,7 @@
  * - On Cloudflare: read through the ASSETS binding.
  * - During `next build` / `next dev`: read from disk.
  */
+import { freshYear } from "@/lib/year";
 import type { Locale } from "@/i18n/routing";
 import { sanitizeHtml } from "./sanitize";
 import { reviewFromDb } from "./review-photos";
@@ -212,7 +213,11 @@ export const getStayIndex = async (): Promise<StaySummary[]> => {
   return Promise.all(list.map((s) => withEditedReviews(s, edited, revs.get(s.slug))));
 };
 
-export const getStayBySlug = async (slug: string, locale: Locale = "ru"): Promise<Stay | null> => {
+/** «цены 2026» in titles and descriptions → the current year (freshYear in src/lib/year.ts). */
+const fresh = <T extends { h1: string; seoTitle: string; seoDescription: string } | null>(x: T): T =>
+  x && { ...x, h1: freshYear(x.h1), seoTitle: freshYear(x.seoTitle), seoDescription: freshYear(x.seoDescription) };
+export const getStayBySlug = async (slug: string, locale: Locale = "ru"): Promise<Stay | null> => fresh(await stayBySlug(slug, locale));
+const stayBySlug = async (slug: string, locale: Locale): Promise<Stay | null> => {
   const [ruBase, db, hidden, tr] = await Promise.all([
     readContent<Stay>(`/content/stays/${slug}.json`), getDbListings(), getHiddenSlugs(), translator(locale, `stays/${slug}`),
   ]);
@@ -334,10 +339,11 @@ export const getArticleIndex = async (locale: Locale = "ru"): Promise<ArticleSum
       village: null, photo: o.photo, excerpt: plainText(o.html ?? "").slice(0, 180),
     });
   }
-  return list.map((a) => (isBrokenImage(a.photo) ? { ...a, photo: null } : a));
+  return list.map((a) => fresh(isBrokenImage(a.photo) ? { ...a, photo: null } : a));
 };
 
-export const getArticle = async (path: string, locale: Locale = "ru"): Promise<Article | null> => {
+export const getArticle = async (path: string, locale: Locale = "ru"): Promise<Article | null> => fresh(await articleByPath(path, locale));
+const articleByPath = async (path: string, locale: Locale): Promise<Article | null> => {
   const file = path.replace(/^\//, "").replace(/\//g, "__");
   const [ruBase, over, tr] = await Promise.all([readContent<Article>(`/content/articles/${file}.json`), getPageOverrides(), translator(locale, `articles/${file}`)]);
   const o = over.get(path);

@@ -282,13 +282,13 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
             <div>
               <h2>{t("home.ctaTitle")}</h2>
               <p>{t("home.ctaLead")}</p>
-              <p><Link className="btn sand" href="/pricing">{t("home.ctaButton")}</Link></p>
+              <p style={{ marginTop: 22 }}><Link className="btn cta-btn" href="/pricing">{t("home.ctaButton")}</Link></p>
             </div>
             <div className="nums">
               <div><b>0%</b>{t("home.cta1")}</div>
               <div><b>{t("home.cta2v")}</b>{t("home.cta2")}</div>
               <div><b>{t("home.cta3v")}</b>RU · EN · KG</div>
-              <div><b>{t("home.cta4v")}</b>{t("home.cta4")}</div>
+              <div><b>{t("home.factYearsN", { n: SITE_YEARS })}</b>{t("home.cta4")}</div>
             </div>
           </div>
         </div>
