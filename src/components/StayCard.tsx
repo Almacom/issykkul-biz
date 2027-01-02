@@ -19,6 +19,7 @@ export async function StayCard({ stay, villages, pick, eager }: { stay: StaySumm
         {stay.closedUntil
           ? <span className="badge closed">{t("stay.closedBadge")}</span>
           : stay.plan === "premium" ? <span className="badge">{t("stay.premium")}</span>
+          : stay.plan === "standard" ? <span className="badge verified" title={t("stay.verifiedHint")}>{t("stay.verified")}</span>
           : pick && isGuestPick(stay) ? <span className="badge pick">{t("stay.guestPick")}</span> : null}
       </div>
       <div className="body">
