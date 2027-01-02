@@ -183,6 +183,9 @@ function PageEditor({ path, override, uid, onClose }: { path: string; override?:
             <option value="">{t("staysAuto")}</option>
             <option value="none">{t("staysNone")}</option>
             {villages.map((v) => <option key={v.slug} value={v.slug}>{v.name.ru}</option>)}
+            {f.stay_village.includes(",") && (
+              <option value={f.stay_village}>{f.stay_village.split(",").map((x) => villages.find((v) => v.slug === x.trim())?.name.ru ?? x).join(", ")}</option>
+            )}
           </select>
         </label>
         <label className="acc-check"><input type="checkbox" checked={f.hidden} onChange={(e) => setF({ ...f, hidden: e.target.checked })} />{t("hideOnSite")}</label>

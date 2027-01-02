@@ -69,7 +69,12 @@ export default async function StayPage({ params }: P) {
   // photos added in the dashboard (data.gallery) are in no album: show them first in the viewer
   const inAlbums = new Set(albumGroups.flatMap((g) => g.urls));
   const loose = stay.photos.map((p) => img(p)!).filter((u, i, all) => u && !inAlbums.has(u) && all.indexOf(u) === i);
-  const groups: PhotoGroup[] = loose.length ? [{ title: "", urls: loose }, ...albumGroups] : albumGroups;
+  // vertical host videos go into the photo viewer (first group; the last top tile opens them), horizontal ones get a full-width block
+  const vertVideos = (stay.videos ?? []).filter((v) => v.vertical);
+  const wideVideos = (stay.videos ?? []).filter((v) => !v.vertical);
+  const posters = Object.fromEntries(vertVideos.map((v) => [v.src, v.poster ?? ""]));
+  const photoGroups: PhotoGroup[] = loose.length ? [{ title: "", urls: loose }, ...albumGroups] : albumGroups;
+  const groups: PhotoGroup[] = vertVideos.length ? [{ title: t("stay.videos"), urls: vertVideos.map((v) => v.src) }, ...photoGroups] : photoGroups;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -98,9 +103,13 @@ export default async function StayPage({ params }: P) {
           {landing && <> / <Link href={`/${landing}`}>{t(`types.${stay.type}`)}</Link></>}
           {v && <> / <Link href={{ pathname: "/stays", query: { village: v.slug } }}>{vName}</Link></>}
         </div>
-        <GalleryViewer groups={groups} name={stay.name}>
+        <GalleryViewer groups={groups} name={stay.name} posters={posters}>
           <div className="gallery">
-            {(gallery.length ? gallery : [null, null, null, null, null]).map((p, i) => (
+            {(gallery.length ? gallery : [null, null, null, null, null]).map((p, i) => vertVideos.length && i === 4 ? (
+              <div key={i} data-i={0} className="gal-vid">
+                <Photo src={vertVideos[0].poster ?? p} alt={`${stay.name} — ${t("stay.videos")}`} seed={i + stay.name.length} sizes="(max-width: 700px) calc(50vw - 20px), 25vw" />
+              </div>
+            ) : (
               <div key={i} data-i={p ? groups.flatMap((g) => g.urls).indexOf(img(p)!) : undefined}>
                 <Photo src={p} alt={`${stay.name} — ${i + 1}`} seed={i + stay.name.length} eager={i === 0} full={i === 0}
                   sizes={i === 0 ? "(max-width: 700px) calc(100vw - 32px), 60vw" : "(max-width: 700px) calc(50vw - 20px), 25vw"} />
@@ -145,12 +154,12 @@ export default async function StayPage({ params }: P) {
             </div>
             {locale !== "ru" && !stay.translated && <div className="notice">{t("guide.ruOnly")}</div>}
             <div className="prose" dangerouslySetInnerHTML={{ __html: withImageBase(stay.descriptionHtml) }} />
-            {!!stay.videos?.length && (
+            {!!wideVideos.length && (
               <div>
                 <h2 style={{ fontSize: 22, marginBottom: 10 }}>{t("stay.videos")}</h2>
                 <div className="stay-videos">
-                  {stay.videos.map((v) => (
-                    <video key={v.src} className={v.vertical ? "vertical" : undefined} src={v.src} poster={v.poster} controls playsInline preload="none" />
+                  {wideVideos.map((v) => (
+                    <video key={v.src} src={v.src} poster={v.poster} controls playsInline preload="none" />
                   ))}
                 </div>
               </div>
@@ -224,7 +233,7 @@ export default async function StayPage({ params }: P) {
                 waText={t("stay.waText", { name: stay.name })}
                 labels={{ whatsapp: t("stay.askWa"), telegram: t("stay.telegram"), showPhone: t("stay.showPhone") }} />
               <p className="note" style={{ margin: 0 }}>{stay.directContacts === false ? t(stay.claimed ? "stay.formOnlyHost" : "stay.formOnly") : t("stay.direct")}</p>
-              {!stay.claimed && (
+              {!stay.claimed && stay.plan === "start" && (
                 <div className="unclaimed">
                   <b>{t("stay.unclaimedTitle")}</b>
                   <span>{t("stay.unclaimedText")}</span>
