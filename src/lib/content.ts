@@ -16,6 +16,7 @@ import betterCovers from "./better-covers.json";
 import { thumbSrcSet } from "./thumbs";
 import { ARTICLE_FIELDS, INDEX_FIELDS, STAY_FIELDS, localize, translator } from "./i18n-content";
 import { effectivePlan, getDbListings, getDbReviews, getHiddenSlugs, getPageOverrides, getReviewOverrides, textToHtml, visibleContacts, type DbListing, type DbReview } from "./listings";
+import { withExtraVillages } from "@/lib/villages-extra";
 
 const memo = new Map<string, Promise<unknown>>();
 
@@ -149,7 +150,7 @@ export interface Testimonial { id: number; author: string; date: string; about: 
 /** Thanks from the agency's clients on the old site (scripts/migrate/collect_testimonials.py). */
 export const getTestimonials = async () => (await readContent<Testimonial[]>("/content/testimonials.json")) ?? [];
 
-export const getVillages = async () => (await readContent<Village[]>("/content/villages.json")) ?? [];
+export const getVillages = async () => withExtraVillages((await readContent<Village[]>("/content/villages.json")) ?? []);
 /* Migrated JSON + Supabase: owner edits and plans override the JSON; listings added on the new site are appended. */
 
 /** Adds reviews approved on the new site to the migrated count and average rating. */

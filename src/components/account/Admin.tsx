@@ -19,6 +19,7 @@ import { PaymentsAdmin } from "./PaymentsAdmin";
 import { RebuildButton } from "./RebuildButton";
 import { waNumber } from "@/lib/phone";
 import { isAgencyNumber } from "@/lib/listings";
+import { withExtraVillages } from "@/lib/villages-extra";
 
 type Tab = "stats" | "trstats" | "reports" | "claims" | "pending" | "drivers" | "payments" | "reviews" | "inquiries" | "transfers" | "all" | "admins" | "pages";
 const TABS: Tab[] = ["all", "stats", "trstats", "pages", "claims", "pending", "drivers", "payments", "reviews", "inquiries", "transfers", "reports", "admins"];
@@ -411,7 +412,7 @@ function QuickAdd({ onDone }: { onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   useEffect(() => {
-    if (open && !villages.length) fetch("/content/villages.json").then((r) => r.json()).then(setVillages).catch(() => {});
+    if (open && !villages.length) fetch("/content/villages.json").then((r) => r.json()).then((xs) => setVillages(withExtraVillages(xs))).catch(() => {});
   }, [open, villages.length]);
   async function add(e: React.FormEvent) {
     e.preventDefault();

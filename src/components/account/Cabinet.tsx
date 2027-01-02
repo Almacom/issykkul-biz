@@ -14,6 +14,7 @@ import { DriverRequests } from "./DriverRequests";
 import { MyTripsList } from "../MyTrips";
 import { RentalEditor } from "./RentalEditor";
 import { useSearchParams } from "next/navigation";
+import { withExtraVillages } from "@/lib/villages-extra";
 
 const STAY_TYPE_KEYS = ["guest", "cottage", "pansionat", "minipansionat", "hotel", "apartment", "resort", "sanatorium", "yurt"] as const;
 
@@ -372,7 +373,7 @@ function NewListing({ uid, onDone }: { uid: string; onDone: () => void }) {
   const [f, setF] = useState({ name: "", kind: "stay", type: "guest", village: "", whatsapp: "", phone: "", priceFrom: "", description: "", car: "", year: "", seats: "", plate: "" });
   const [villages, setVillages] = useState<{ slug: string; name: Record<string, string> }[]>([]);
   useEffect(() => {
-    if (show && !villages.length) fetch("/content/villages.json").then((r) => r.json()).then(setVillages).catch(() => {});
+    if (show && !villages.length) fetch("/content/villages.json").then((r) => r.json()).then((xs) => setVillages(withExtraVillages(xs))).catch(() => {});
   }, [show, villages.length]);
   // the WhatsApp given at registration
   useEffect(() => {

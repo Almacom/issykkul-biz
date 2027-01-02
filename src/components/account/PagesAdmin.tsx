@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
 import { RichEditor } from "./RichEditor";
+import { withExtraVillages } from "@/lib/villages-extra";
 
 interface PageRow { path: string; section: string; h1: string }
 interface Override {
@@ -125,7 +126,7 @@ function PageEditor({ path, override, uid, onClose }: { path: string; override?:
   const [f, setF] = useState({ h1: "", seo_title: "", seo_description: "", hidden: false, stay_village: "" });
   const [villages, setVillages] = useState<{ slug: string; name: { ru: string } }[]>([]);
   useEffect(() => {
-    fetch("/content/villages.json").then((r) => r.json()).then((xs: { slug: string; name: { ru: string } }[]) => setVillages(xs)).catch(() => {});
+    fetch("/content/villages.json").then((r) => r.json()).then((xs: { slug: string; name: { ru: string } }[]) => setVillages(withExtraVillages(xs))).catch(() => {});
   }, []);
   const [html, setHtml] = useState("");
   const [busy, setBusy] = useState(false);
