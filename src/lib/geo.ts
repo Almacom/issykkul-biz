@@ -53,7 +53,7 @@ export const VILLAGE_LATLNG: Record<string, [number, number]> = {
   ananyevo: [42.733, 77.665],
   karakol: [42.4907, 78.3936],
   "altyn-arashan": [42.375, 78.62],
-  sovetskoe: [42.6, 78.85],
+  sovetskoe: [42.658, 78.861],
   "kyzyl-suu": [42.343, 78.005],
   tamga: [42.155, 77.54],
   "togyz-bulak": [42.165, 77.4],

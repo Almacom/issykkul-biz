@@ -35,6 +35,7 @@ export interface DbListing {
     /** Owner-chosen catalogue cover, top-of-page photos and albums. */
     cover?: string; gallery?: string[]; albums?: { title: string; photos: string[] }[];
     rooms?: { name: string; description: string; photos: string[]; prices: { period: string; price: number; per: string }[] }[];
+    videos?: { src?: unknown; poster?: unknown; vertical?: unknown }[];
   };
   legacy_id: number | null;
   created_at: string;

@@ -97,6 +97,8 @@ export interface Stay extends StaySummary {
   priceNote: string;
   rooms: Room[];
   photos: string[];
+  /** Host videos (listing editor data.videos): MP4 in R2 with a poster frame, shown under the description. */
+  videos?: { src: string; poster?: string; vertical?: boolean }[];
   /** Object albums from the old site (grounds, beach, cafe…), shown before room photos. */
   albums?: { title: string; photos: string[] }[];
   cover?: string | null;
@@ -248,6 +250,9 @@ const stayBySlug = async (slug: string, locale: Locale): Promise<Stay | null> =>
     stay.h1 = t(r.name);
     stay.seoTitle = `${t(r.name)} — цены, фото, отзывы`;
   }
+  if (Array.isArray(r?.data?.videos)) stay.videos = r!.data.videos!
+    .filter((v) => typeof v?.src === "string" && /^https:\/\//.test(v.src))
+    .map((v) => ({ src: v.src as string, poster: typeof v.poster === "string" ? v.poster : undefined, vertical: v.vertical === true }));
   if (r?.data?.descriptionHtml) stay.descriptionHtml = sanitizeHtml(t(r.data.descriptionHtml));
   else if (r?.data?.description) stay.descriptionHtml = textToHtml(t(r.data.description));
   if (r?.data?.free || r?.data?.paid) {

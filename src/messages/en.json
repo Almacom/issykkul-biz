@@ -141,7 +141,7 @@
     "perNight": "per night",
     "from": "from {price}",
     "premium": "Premium",
-    "verified": "Verified",
+    "verified": "✓ Verified",
     "about": "About",
     "amenities": "Amenities",
     "seasonPrices": "Seasonal prices",
@@ -214,7 +214,9 @@
     "closedBadge": "Temporarily closed",
     "closedTitle": "Not taking guests until {date}",
     "closedText": "The hosts are taking a break. See other places nearby and message their hosts directly.",
-    "guestPick": "Guest favourite"
+    "guestPick": "Guest favourite",
+    "videos": "Videos",
+    "verifiedHint": "The host has confirmed the place and their contacts with Issykkul.Biz"
   },
   "transfers": {
     "title": "Transfers around Issyk-Kul",

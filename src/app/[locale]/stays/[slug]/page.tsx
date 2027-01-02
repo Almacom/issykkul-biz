@@ -114,6 +114,7 @@ export default async function StayPage({ params }: P) {
               <div>
                 <div className="meta" style={{ color: "var(--muted)", fontWeight: 700, fontSize: 14 }}>
                   {t(`types.${stay.type}`)} · {vName}{v ? ` · ${t(`shore.${v.shore}`)}` : ""}
+                  {stay.plan !== "start" && !stay.closedUntil && <span className="verified-tag" title={t("stay.verifiedHint")}>{t("stay.verified")}</span>}
                 </div>
                 <h1 style={{ marginTop: 6 }}>{locale === "ru" || stay.translated ? stay.h1 : stay.name}</h1>
                 {stay.closedUntil && <p className="closed-note">{t("stay.closedTitle", { date: closedDate })}</p>}
@@ -144,6 +145,16 @@ export default async function StayPage({ params }: P) {
             </div>
             {locale !== "ru" && !stay.translated && <div className="notice">{t("guide.ruOnly")}</div>}
             <div className="prose" dangerouslySetInnerHTML={{ __html: withImageBase(stay.descriptionHtml) }} />
+            {!!stay.videos?.length && (
+              <div>
+                <h2 style={{ fontSize: 22, marginBottom: 10 }}>{t("stay.videos")}</h2>
+                <div className="stay-videos">
+                  {stay.videos.map((v) => (
+                    <video key={v.src} className={v.vertical ? "vertical" : undefined} src={v.src} poster={v.poster} controls playsInline preload="none" />
+                  ))}
+                </div>
+              </div>
+            )}
             {stay.info && <StayFeatures info={stay.info} />}
             {stay.rooms.length > 0 && (
               <div>
