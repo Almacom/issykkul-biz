@@ -224,7 +224,7 @@ export default async function StayPage({ params }: P) {
                 waText={t("stay.waText", { name: stay.name })}
                 labels={{ whatsapp: t("stay.askWa"), telegram: t("stay.telegram"), showPhone: t("stay.showPhone") }} />
               <p className="note" style={{ margin: 0 }}>{stay.directContacts === false ? t(stay.claimed ? "stay.formOnlyHost" : "stay.formOnly") : t("stay.direct")}</p>
-              {!stay.claimed && (
+              {!stay.claimed && stay.plan === "start" && (
                 <div className="unclaimed">
                   <b>{t("stay.unclaimedTitle")}</b>
                   <span>{t("stay.unclaimedText")}</span>
