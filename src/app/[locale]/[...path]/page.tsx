@@ -182,7 +182,8 @@ export default async function TextPage({ params }: P) {
   // stays under an article: chosen in the admin (a village or none), else the old site's related stays
   const related = isLanding ? []
     : article?.stayVillage === "none" ? []
-    : article?.stayVillage ? stays.filter((s) => s.village === article.stayVillage).sort(byPromotion).slice(0, 8)
+    // several villages "a,b": nearest first (e.g. the Ala-Too Resort article: Sovetskoe, then Karakol)
+    : article?.stayVillage ? article.stayVillage.split(",").flatMap((v) => stays.filter((s) => s.village === v.trim()).sort(byPromotion)).slice(0, 8)
     : article?.relatedStays.length
       ? article.relatedStays.map((s) => stays.find((x) => x.slug === s)).filter((x): x is NonNullable<typeof x> => !!x).slice(0, 8)
       : [];
